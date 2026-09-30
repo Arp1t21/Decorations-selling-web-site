@@ -1,0 +1,110 @@
+.minimalContainer {
+  min-height: 85vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background-color: #fafafa;
+}
+
+.minimalBox {
+  width: 100%;
+  max-width: 340px;
+  background: #ffffff;
+  border-radius: 6px;
+  padding: 2.2rem 2rem;
+  border: 1px solid #eaeaea;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 1.8rem;
+}
+
+.minimalTitle {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: 1px;
+  color: #222;
+  margin: 0;
+}
+
+.errorText {
+  color: #d32f2f;
+  font-size: 0.82rem;
+  text-align: center;
+  margin-bottom: 1.2rem;
+  padding: 0.5rem;
+  background-color: #fde8e8;
+  border-radius: 4px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+}
+
+.minimalInput {
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  box-sizing: border-box;
+  background: #fff;
+  transition: border-color 0.2s;
+}
+
+.minimalInput:focus {
+  outline: none;
+  border-color: #111;
+}
+
+.submitBtn {
+  background: #111;
+  color: #fff;
+  border: none;
+  padding: 0.8rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  transition: opacity 0.2s, background-color 0.2s;
+  margin-top: 0.5rem;
+  font-family: inherit;
+}
+
+.submitBtn:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.submitBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.footerNote {
+  margin-top: 1.6rem;
+  text-align: center;
+}
+
+.backLink {
+  color: #999;
+  text-decoration: none;
+  font-size: 0.8rem;
+  transition: color 0.2s;
+}
+
+.backLink:hover {
+  color: #333;
+}

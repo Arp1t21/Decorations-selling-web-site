@@ -1,0 +1,266 @@
+.hero {
+  background: linear-gradient(180deg, #fbf9f6 0%, #f4eee6 100%);
+  padding: 6.5rem 2rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.heroContent {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.heroPretitle {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 3px;
+  color: #B8860B;
+  font-weight: 600;
+  margin-bottom: 1.2rem;
+}
+
+.heroTitle {
+  font-family: 'Montserrat', 'Playfair Display', sans-serif;
+  font-size: 3.5rem;
+  letter-spacing: 12px;
+  color: #111;
+  margin-bottom: 1.2rem;
+  font-weight: 700;
+}
+
+.heroSubtitle {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.05rem;
+  color: #666;
+  line-height: 1.8;
+  margin-bottom: 2.5rem;
+}
+
+.heroButtons {
+  display: flex;
+  justify-content: center;
+}
+
+.heroBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem 2.8rem;
+  background: #111;
+  color: white;
+  text-decoration: none;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.82rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 600;
+  border-radius: 2px;
+  transition: all 0.25s;
+}
+
+.heroBtn:hover {
+  background: #B8860B;
+}
+
+.section {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 5rem 2rem;
+}
+
+.sectionLight {
+  background: #fbfaf8;
+  padding: 5rem 2rem;
+}
+
+.sectionHeader {
+  text-align: center;
+  margin-bottom: 3.5rem;
+}
+
+.sectionBadge {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 2px;
+  color: #B8860B;
+  font-weight: 600;
+  text-transform: uppercase;
+  display: inline-block;
+  margin-bottom: 0.5rem;
+}
+
+.sectionTitle {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #111;
+  margin: 0 0 0.5rem 0;
+}
+
+.sectionSubtitle {
+  font-size: 0.95rem;
+  color: #777;
+  font-family: 'Montserrat', sans-serif;
+}
+
+.productsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 2.2rem;
+  row-gap: 3.5rem;
+}
+
+.moreWrap {
+  text-align: center;
+  margin-top: 4rem;
+}
+
+.viewAllBtn {
+  display: inline-block;
+  padding: 0.9rem 2.5rem;
+  border: 1px solid #111;
+  color: #111;
+  text-decoration: none;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-weight: 600;
+  transition: all 0.25s;
+}
+
+.viewAllBtn:hover {
+  background: #111;
+  color: #fff;
+}
+
+.categoriesGrid {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+}
+
+.categoryCard {
+  position: relative;
+  height: 320px;
+  overflow: hidden;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.categoryImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  transition: transform 0.6s ease;
+}
+
+.categoryCard:hover .categoryImage {
+  transform: scale(1.08);
+}
+
+.categoryOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.55) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 2rem;
+  transition: background 0.3s;
+}
+
+.categoryCard:hover .categoryOverlay {
+  background: linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.7) 100%);
+}
+
+.categoryName {
+  color: white;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
+}
+
+.categorySub {
+  color: #e0e0e0;
+  font-size: 0.78rem;
+  letter-spacing: 0.8px;
+}
+
+.valuesSection {
+  border-top: 1px solid #eee;
+  padding: 5rem 2rem;
+  background: #fff;
+}
+
+.valuesGrid {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3.5rem;
+}
+
+.valueItem {
+  text-align: center;
+  padding: 1rem;
+}
+
+.valueIcon {
+  color: #B8860B;
+  margin-bottom: 1.2rem;
+}
+
+.valueTitle {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #111;
+  margin-bottom: 0.7rem;
+}
+
+.valueText {
+  color: #666;
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+@media (max-width: 992px) {
+  .heroTitle {
+    font-size: 2.6rem;
+    letter-spacing: 6px;
+  }
+  .productsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .categoriesGrid {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .categoryCard {
+    height: 240px;
+  }
+  .valuesGrid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .productsGrid {
+    grid-template-columns: 1fr;
+  }
+}

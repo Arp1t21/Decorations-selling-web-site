@@ -1,0 +1,486 @@
+import { useState, useEffect, useMemo } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { 
+  fetchProducts, 
+  createProduct, 
+  updateProduct, 
+  deleteProduct, 
+  uploadImage,
+  categories as defaultCategories, 
+  collections as defaultCollections 
+} from '../../services/api';
+import { 
+  Plus, 
+  Edit2, 
+  Trash2, 
+  LogOut, 
+  Search, 
+  Upload, 
+  X, 
+  Check, 
+  AlertCircle, 
+  Eye, 
+  Image as ImageIcon 
+} from 'lucide-react';
+import styles from './AdminDashboard.module.css';
+
+const formatPrice = (price) => {
+  return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸';
+};
+
+const initialFormState = {
+  name: '',
+  price: '',
+  category: 'СЕРЬГИ',
+  collection: 'БАЗОВАЯ',
+  description: '',
+  image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&h=700&fit=crop',
+  in_stock: true,
+};
+
+const AdminDashboard = () => {
+  const { isAuthenticated, logout, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
+
+  const [productsList, setProductsList] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterCategory, setFilterCategory] = useState('Все');
+
+  // Modal states
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [formData, setFormData] = useState(initialFormState);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [deleteConfirmId, setDeleteConfirmId] = useState(null);
+  const [statusMessage, setStatusMessage] = useState(null);
+
+  // Redirect to login if not authenticated
+  useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      navigate('/admin/login');
+    }
+  }, [isAuthenticated, authLoading, navigate]);
+
+  const loadData = async () => {
+    setLoading(true);
+    try {
+      const data = await fetchProducts();
+      setProductsList(data);
+    } catch {
+      // ignore
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const showNotification = (text, type = 'success') => {
+    setStatusMessage({ text, type });
+    setTimeout(() => setStatusMessage(null), 3500);
+  };
+
+  const handleOpenCreateModal = () => {
+    setEditingProduct(null);
+    setFormData(initialFormState);
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEditModal = (product) => {
+    setEditingProduct(product);
+    setFormData({
+      name: product.name,
+      price: product.price,
+      category: product.category,
+      collection: product.collection,
+      description: product.description || '',
+      image: product.image,
+      in_stock: product.in_stock !== false,
+    });
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setEditingProduct(null);
+  };
+
+  const handleImageFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingImage(true);
+    try {
+      const url = await uploadImage(file);
+      setFormData((prev) => ({ ...prev, image: url }));
+      showNotification('Фотография успешно загружена');
+    } catch {
+      showNotification('Не удалось загрузить фотографию', 'error');
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!formData.name || !formData.price) {
+      showNotification('Пожалуйста, заполните название и стоимость', 'error');
+      return;
+    }
+
+    try {
+      if (editingProduct) {
+        // Edit existing product
+        await updateProduct(editingProduct.id, {
+          ...formData,
+          price: Number(formData.price),
+        });
+        showNotification(`Товар "${formData.name}" успешно обновлен`);
+      } else {
+        // Create new product
+        await createProduct({
+          ...formData,
+          price: Number(formData.price),
+        });
+        showNotification(`Новый товар "${formData.name}" успешно добавлен в продажу`);
+      }
+
+      handleCloseModal();
+      await loadData();
+    } catch {
+      showNotification('Произошла ошибка при сохранении', 'error');
+    }
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      await deleteProduct(id);
+      setDeleteConfirmId(null);
+      showNotification('Товар успешно удален из магазина');
+      await loadData();
+    } catch {
+      showNotification('Не удалось удалить товар', 'error');
+    }
+  };
+
+  const filteredProducts = useMemo(() => {
+    return productsList.filter((p) => {
+      const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesCat = filterCategory === 'Все' || p.category === filterCategory;
+      return matchesSearch && matchesCat;
+    });
+  }, [productsList, searchQuery, filterCategory]);
+
+  return (
+    <div className={styles.adminPage}>
+      {/* Шапка админ-панели */}
+      <header className={styles.adminHeader}>
+        <div className={styles.headerContainer}>
+          <div className={styles.brandGroup}>
+            <span className={styles.adminBadge}>АДМИНИСТРАТОР</span>
+            <h1 className={styles.headerTitle}>Управление товарами ARU STONE</h1>
+          </div>
+
+          <div className={styles.headerActions}>
+            <Link to="/" className={styles.viewSiteBtn} target="_blank">
+              <Eye size={16} /> Перейти на сайт
+            </Link>
+            <button onClick={logout} className={styles.logoutBtn} title="Выйти из системы">
+              <LogOut size={16} /> Выйти
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Уведомление */}
+      {statusMessage && (
+        <div className={`${styles.toast} ${statusMessage.type === 'error' ? styles.toastError : styles.toastSuccess}`}>
+          {statusMessage.type === 'error' ? <AlertCircle size={18} /> : <Check size={18} />}
+          <span>{statusMessage.text}</span>
+        </div>
+      )}
+
+      <main className={styles.mainContent}>
+        {/* Панель статистики и фильтров */}
+        <div className={styles.toolbar}>
+          <div className={styles.searchAndFilter}>
+            <div className={styles.searchWrapper}>
+              <Search size={16} className={styles.searchIcon} />
+              <input
+                type="text"
+                placeholder="Поиск по названию изделия..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className={styles.searchInput}
+              />
+            </div>
+
+            <select
+              value={filterCategory}
+              onChange={(e) => setFilterCategory(e.target.value)}
+              className={styles.categorySelect}
+            >
+              <option value="Все">Все категории</option>
+              {defaultCategories.map((cat) => (
+                <option key={cat} value={cat}>{cat}</option>
+              ))}
+            </select>
+          </div>
+
+          <button onClick={handleOpenCreateModal} className={styles.createBtn}>
+            <Plus size={18} /> Добавить товар
+          </button>
+        </div>
+
+        {/* Таблица товаров */}
+        <div className={styles.tableCard}>
+          <div className={styles.tableHeader}>
+            <h2 className={styles.tableTitle}>
+              Каталог украшений ({filteredProducts.length})
+            </h2>
+          </div>
+
+          {loading ? (
+            <div className={styles.loadingState}>Загрузка данных каталога...</div>
+          ) : filteredProducts.length === 0 ? (
+            <div className={styles.emptyState}>Товары не найдены</div>
+          ) : (
+            <div className={styles.tableResponsive}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Фото</th>
+                    <th>Название изделия</th>
+                    <th>Категория</th>
+                    <th>Коллекция</th>
+                    <th>Стоимость</th>
+                    <th>Наличие</th>
+                    <th className={styles.actionsCol}>Действия</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredProducts.map((product) => (
+                    <tr key={product.id}>
+                      <td className={styles.thumbCol}>
+                        <img 
+                          src={product.image} 
+                          alt={product.name} 
+                          className={styles.thumbImage} 
+                        />
+                      </td>
+                      <td className={styles.nameCol}>
+                        <strong>{product.name}</strong>
+                        {product.description && (
+                          <p className={styles.shortDesc}>{product.description}</p>
+                        )}
+                      </td>
+                      <td>
+                        <span className={styles.categoryBadge}>{product.category}</span>
+                      </td>
+                      <td>{product.collection}</td>
+                      <td className={styles.priceCol}>{formatPrice(product.price)}</td>
+                      <td>
+                        <span className={product.in_stock !== false ? styles.stockIn : styles.stockOut}>
+                          {product.in_stock !== false ? 'В наличии' : 'Под заказ'}
+                        </span>
+                      </td>
+                      <td className={styles.actionsCol}>
+                        <div className={styles.actionButtons}>
+                          <button
+                            onClick={() => handleOpenEditModal(product)}
+                            className={styles.editBtn}
+                            title="Редактировать параметры"
+                          >
+                            <Edit2 size={16} />
+                          </button>
+                          <button
+                            onClick={() => setDeleteConfirmId(product.id)}
+                            className={styles.deleteBtn}
+                            title="Удалить товар"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </main>
+
+      {/* Модальное окно создания / редактирования */}
+      {isModalOpen && (
+        <div className={styles.modalOverlay} onClick={handleCloseModal}>
+          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.modalHeader}>
+              <h3 className={styles.modalTitle}>
+                {editingProduct ? 'Редактировать параметры товара' : 'Добавить новый товар в продажу'}
+              </h3>
+              <button onClick={handleCloseModal} className={styles.modalCloseBtn}>
+                <X size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className={styles.modalForm}>
+              <div className={styles.formRow}>
+                <div className={styles.formGroup}>
+                  <label className={styles.formLabel}>Название изделия *</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    placeholder="Например: Серьги с малахитом"
+                    className={styles.formInput}
+                  />
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label className={styles.formLabel}>Стоимость (₸) *</label>
+                  <input
+                    type="number"
+                    required
+                    min="1"
+                    value={formData.price}
+                    onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                    placeholder="25000"
+                    className={styles.formInput}
+                  />
+                </div>
+              </div>
+
+              <div className={styles.formRow}>
+                <div className={styles.formGroup}>
+                  <label className={styles.formLabel}>Категория</label>
+                  <select
+                    value={formData.category}
+                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                    className={styles.formSelect}
+                  >
+                    {defaultCategories.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label className={styles.formLabel}>Коллекция</label>
+                  <select
+                    value={formData.collection}
+                    onChange={(e) => setFormData({ ...formData, collection: e.target.value })}
+                    className={styles.formSelect}
+                  >
+                    {defaultCollections.map((col) => (
+                      <option key={col} value={col}>{col}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className={styles.formGroup}>
+                <label className={styles.formLabel}>Описание изделия</label>
+                <textarea
+                  rows="3"
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  placeholder="Материалы, свойства камней, особенности ручной работы..."
+                  className={styles.formTextarea}
+                />
+              </div>
+
+              {/* Управление фотографией */}
+              <div className={styles.formGroup}>
+                <label className={styles.formLabel}>Фотография товара</label>
+                <div className={styles.imageControl}>
+                  {formData.image && (
+                    <img 
+                      src={formData.image} 
+                      alt="Превью" 
+                      className={styles.previewImage} 
+                    />
+                  )}
+                  <div className={styles.uploadInputs}>
+                    <input
+                      type="text"
+                      value={formData.image}
+                      onChange={(e) => setFormData({ ...formData, image: e.target.value })}
+                      placeholder="Ссылка на изображение (URL)"
+                      className={styles.formInput}
+                    />
+                    <label className={styles.fileUploadLabel}>
+                      <Upload size={16} />
+                      <span>{uploadingImage ? 'Загрузка фото...' : 'Загрузить файл с компьютера'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageFileChange}
+                        className={styles.hiddenFileInput}
+                        disabled={uploadingImage}
+                      />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div className={styles.checkboxGroup}>
+                <label className={styles.checkboxLabel}>
+                  <input
+                    type="checkbox"
+                    checked={formData.in_stock}
+                    onChange={(e) => setFormData({ ...formData, in_stock: e.target.checked })}
+                  />
+                  <span>Товар доступен к покупке (в наличии)</span>
+                </label>
+              </div>
+
+              <div className={styles.modalFooter}>
+                <button type="button" onClick={handleCloseModal} className={styles.cancelBtn}>
+                  Отмена
+                </button>
+                <button type="submit" className={styles.saveBtn}>
+                  {editingProduct ? 'Сохранить изменения' : 'Добавить в каталог'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Модальное окно подтверждения удаления */}
+      {deleteConfirmId && (
+        <div className={styles.modalOverlay} onClick={() => setDeleteConfirmId(null)}>
+          <div className={styles.confirmModal} onClick={(e) => e.stopPropagation()}>
+            <AlertCircle size={44} className={styles.confirmIcon} />
+            <h3 className={styles.confirmTitle}>Удалить данный товар?</h3>
+            <p className={styles.confirmText}>
+              Изделие будет навсегда удалено из каталога магазина и базы данных.
+            </p>
+            <div className={styles.confirmActions}>
+              <button 
+                onClick={() => setDeleteConfirmId(null)} 
+                className={styles.cancelBtn}
+              >
+                Отмена
+              </button>
+              <button 
+                onClick={() => handleDelete(deleteConfirmId)} 
+                className={styles.confirmDeleteBtn}
+              >
+                Да, удалить
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default AdminDashboard;

@@ -1,0 +1,110 @@
+.sidebar {
+  padding-right: 2.5rem;
+  width: 200px;
+  flex-shrink: 0;
+}
+
+.categoryList {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 2.5rem 0;
+  max-height: 380px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #777 #f0f0f0;
+}
+
+.categoryList::-webkit-scrollbar {
+  width: 5px;
+}
+
+.categoryList::-webkit-scrollbar-track {
+  background: #f5f5f5;
+  border-radius: 2px;
+}
+
+.categoryList::-webkit-scrollbar-thumb {
+  background: #777;
+  border-radius: 2px;
+}
+
+.categoryItem {
+  padding: 0.35rem 0;
+  cursor: pointer;
+  font-size: 0.82rem;
+  color: #777;
+  transition: all 0.2s;
+  font-family: 'Montserrat', sans-serif;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.categoryItem:first-child {
+  text-transform: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: #222;
+}
+
+.categoryItem:hover {
+  color: #000;
+}
+
+.categoryItemActive {
+  color: #000 !important;
+  font-weight: 600;
+}
+
+.collectionsTitle {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: #222;
+  font-weight: 600;
+  margin: 0 0 1rem 0;
+  font-family: 'Montserrat', sans-serif;
+}
+
+.collectionItem {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.5px;
+  color: #444;
+  cursor: pointer;
+  font-family: 'Montserrat', sans-serif;
+  user-select: none;
+}
+
+.checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #777;
+  border-radius: 1px;
+  outline: none;
+  cursor: pointer;
+  position: relative;
+  background-color: #fff;
+  transition: all 0.15s;
+}
+
+.checkbox:checked {
+  background-color: #111;
+  border-color: #111;
+}
+
+.checkbox:checked::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 4px;
+  width: 3px;
+  height: 7px;
+  border: solid white;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}

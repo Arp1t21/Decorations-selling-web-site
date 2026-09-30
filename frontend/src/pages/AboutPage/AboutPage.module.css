@@ -1,0 +1,51 @@
+.hero {
+  background: #f8f6f3;
+  padding: 4rem 2rem;
+  text-align: center;
+}
+.heroTitle {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5rem;
+  color: #333;
+  margin-bottom: 0.5rem;
+}
+.heroSubtitle {
+  color: #666;
+  font-size: 1rem;
+  letter-spacing: 2px;
+}
+.story {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 4rem 2rem;
+  text-align: center;
+}
+.storyText {
+  color: #555;
+  line-height: 2;
+  font-size: 1.05rem;
+}
+.values {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2rem 2rem 4rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3rem;
+  text-align: center;
+}
+.valueIcon {
+  color: #B8860B;
+  margin-bottom: 1rem;
+}
+.valueTitle {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  color: #333;
+  margin-bottom: 0.8rem;
+}
+.valueDesc {
+  color: #666;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
