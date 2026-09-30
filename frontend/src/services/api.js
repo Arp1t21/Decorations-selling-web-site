@@ -3,7 +3,7 @@ import { products as initialProducts, categories as defaultCategories, collectio
 const API_BASE = '/api';
 
 export const getAuthHeaders = () => {
-  const token = localStorage.getItem('aru_admin_token');
+  const token = localStorage.getItem('aru_auth_token') || localStorage.getItem('aru_admin_token');
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
@@ -149,6 +149,62 @@ export async function uploadImage(file) {
     reader.onerror = reject;
     reader.readAsDataURL(file);
   });
+}
+
+// Upload user avatar
+export async function uploadAvatar(file) {
+  try {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await fetch(`${API_BASE}/upload/avatar`, {
+      method: 'POST',
+      headers: {
+        ...getAuthHeaders(),
+      },
+      body: formData,
+    });
+    if (res.ok) {
+      const data = await res.json();
+      return data.url;
+    }
+  } catch {
+    // fallback
+  }
+
+  // Fallback to base64
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// Update user profile
+export async function updateUserProfile(profileData) {
+  try {
+    const res = await fetch(`${API_BASE}/auth/profile`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeaders(),
+      },
+      body: JSON.stringify(profileData),
+    });
+    if (res.ok) {
+      return await res.json();
+    }
+    const err = await res.json().catch(() => ({ detail: 'Ошибка при сохранении' }));
+    throw new Error(err.detail || 'Ошибка сохранения профиля');
+  } catch (err) {
+    // Offline / demo fallback
+    const savedUser = JSON.parse(localStorage.getItem('aru_demo_user') || '{}');
+    const updatedUser = { ...savedUser, ...profileData };
+    delete updatedUser.new_password;
+    delete updatedUser.current_password;
+    localStorage.setItem('aru_demo_user', JSON.stringify(updatedUser));
+    return { access_token: localStorage.getItem('aru_auth_token') || 'demo-token', user: updatedUser };
+  }
 }
 
 export { defaultCategories as categories, defaultCollections as collections };

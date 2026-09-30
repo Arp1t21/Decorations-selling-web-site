@@ -2,6 +2,7 @@
   max-width: 1320px;
   margin: 0 auto;
   padding: 2rem 2rem 5rem;
+  position: relative;
 }
 
 .breadcrumb {
@@ -38,6 +39,40 @@
   text-transform: uppercase;
 }
 
+.editingTag {
+  color: #B8860B;
+  font-weight: 600;
+  font-size: 0.85rem;
+  font-family: 'Montserrat', sans-serif;
+  letter-spacing: 0.5px;
+}
+
+.alertSuccess {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: #e8f5e9;
+  color: #2e7d32;
+  padding: 0.85rem 1.2rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  border: 1px solid #c8e6c9;
+  margin-bottom: 2rem;
+}
+
+.alertError {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: #ffebee;
+  color: #c62828;
+  padding: 0.85rem 1.2rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  border: 1px solid #ffcdd2;
+  margin-bottom: 2rem;
+}
+
 .productLayout {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
@@ -45,7 +80,12 @@
   align-items: start;
 }
 
+.imageCol {
+  position: relative;
+}
+
 .imageContainer {
+  position: relative;
   aspect-ratio: 1 / 1;
   overflow: hidden;
   background: #fdfdfd;
@@ -58,11 +98,238 @@
   object-fit: cover;
 }
 
+.changeImageOverlay {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  width: calc(100% - 24px);
+  display: flex;
+  justify-content: center;
+}
+
+.changePhotoBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(17, 17, 17, 0.88);
+  backdrop-filter: blur(4px);
+  color: #fff;
+  border: none;
+  padding: 0.65rem 1.2rem;
+  border-radius: 20px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.changePhotoBtn:hover:not(:disabled) {
+  background: #B8860B;
+  transform: translateY(-2px);
+}
+
+.changePhotoBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .infoCol {
   display: flex;
   flex-direction: column;
 }
 
+/* ========================================================
+   ИНЛАЙН ФОРМА РЕДАКТИРОВАНИЯ ДЛЯ АДМИНИСТРАТОРА
+   (Визуально сохраняет пропорции страницы покупателя)
+   ======================================================== */
+.editForm {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.editRowBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.editLabelSmall {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #B8860B;
+  font-family: 'Montserrat', sans-serif;
+}
+
+.inlineCollectionInput {
+  font-size: 0.85rem;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-family: 'Montserrat', sans-serif;
+  border: 1px dashed #d4af37;
+  background: #fffdfa;
+  padding: 0.45rem 0.75rem;
+  border-radius: 4px;
+}
+
+.inlineTitleInput {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #111;
+  border: 1px dashed #d4af37;
+  background: #fffdfa;
+  padding: 0.55rem 0.85rem;
+  border-radius: 4px;
+  width: 100%;
+}
+
+.inlineSelectInput {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-family: 'Montserrat', sans-serif;
+  background: #fff;
+  color: #222;
+}
+
+.priceInputGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.inlinePriceInput {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #111;
+  border: 1px dashed #d4af37;
+  background: #fffdfa;
+  padding: 0.45rem 0.75rem;
+  border-radius: 4px;
+  width: 180px;
+}
+
+.tengeSign {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #222;
+}
+
+.inlineTextarea {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.95rem;
+  color: #444;
+  line-height: 1.6;
+  border: 1px dashed #d4af37;
+  background: #fffdfa;
+  padding: 0.75rem;
+  border-radius: 4px;
+  resize: vertical;
+}
+
+.inlineCollectionInput:focus,
+.inlineTitleInput:focus,
+.inlineSelectInput:focus,
+.inlinePriceInput:focus,
+.inlineTextarea:focus {
+  outline: none;
+  border-color: #B8860B;
+  box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.15);
+  background: #ffffff;
+}
+
+.checkboxWrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  font-family: 'Montserrat', sans-serif;
+  cursor: pointer;
+  color: #333;
+}
+
+.checkboxWrapper input {
+  width: 18px;
+  height: 18px;
+  accent-color: #B8860B;
+  cursor: pointer;
+}
+
+.editActionsBar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid #eee;
+}
+
+.saveProductBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #2e7d32;
+  color: #ffffff;
+  border: none;
+  padding: 0.9rem 1.8rem;
+  border-radius: 4px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.saveProductBtn:hover:not(:disabled) {
+  background: #256628;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+}
+
+.saveProductBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cancelProductBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: transparent;
+  color: #666;
+  border: 1px solid #ccc;
+  padding: 0.9rem 1.5rem;
+  border-radius: 4px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cancelProductBtn:hover {
+  border-color: #111;
+  color: #111;
+  background: #f7f7f7;
+}
+
+/* ========================================================
+   ОБЫЧНЫЙ ВИД СТРАНИЦЫ ДЛЯ ПОКУПАТЕЛЕЙ
+   ======================================================== */
 .collection {
   font-size: 0.8rem;
   color: #888;
@@ -204,6 +471,79 @@
   background: #fffafa;
 }
 
+/* ========================================================
+   ТРЕБОВАНИЯ 4 и 5: ИКОНКА РЕДАКТИРОВАНИЯ СПРАВА СНИЗУ
+   ======================================================== */
+.bottomRightEditWrapper {
+  position: fixed;
+  bottom: 32px;
+  right: 32px;
+  z-index: 999;
+}
+
+.bottomRightEditBtn {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #111111;
+  color: #d4af37;
+  border: 2px solid #d4af37;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.bottomRightEditBtn:hover {
+  background: #B8860B;
+  color: #ffffff;
+  border-color: #B8860B;
+  transform: scale(1.1);
+  box-shadow: 0 8px 25px rgba(184, 134, 11, 0.45);
+}
+
+.editTooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 50%;
+  transform: translateX(50%);
+  background: #111111;
+  color: #ffffff;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  padding: 0.35rem 0.75rem;
+  border-radius: 5px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s, transform 0.2s;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.editTooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 5px;
+  border-style: solid;
+  border-color: #111111 transparent transparent transparent;
+}
+
+.bottomRightEditBtn:hover .editTooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(50%) translateY(-2px);
+}
+
 .relatedSection {
   margin-top: 6rem;
   padding-top: 3rem;
@@ -244,5 +584,9 @@
   }
   .relatedGrid {
     grid-template-columns: 1fr;
+  }
+  .bottomRightEditWrapper {
+    bottom: 20px;
+    right: 20px;
   }
 }

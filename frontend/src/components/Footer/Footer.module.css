@@ -98,29 +98,25 @@
   color: #ddd;
 }
 
+.contactLink {
+  color: #999;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+.contactLink:hover {
+  color: #B8860B;
+}
+
 .bottomBar {
   border-top: 1px solid #2d2d2d;
   margin-top: 2.5rem;
   padding-top: 1.5rem;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   color: #666;
   font-size: 0.78rem;
-}
-
-.adminQuietLink {
-  color: #383838;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  padding: 4px;
-  border-radius: 3px;
-  transition: color 0.3s;
-}
-
-.adminQuietLink:hover {
-  color: #666;
 }
 
 @media (max-width: 992px) {

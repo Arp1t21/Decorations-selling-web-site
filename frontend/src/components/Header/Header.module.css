@@ -112,6 +112,14 @@
 }
 
 /* Индивидуальные кнопки-текст для Избранное и Корзина */
+.tinyHeaderAvatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #B8860B;
+}
+
 .actionBtnText {
   display: inline-flex;
   align-items: center;

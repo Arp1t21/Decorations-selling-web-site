@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ShoppingBag, Check, Heart } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ShoppingBag, Check, Heart, Pencil } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useFavorites } from '../../context/FavoritesContext';
+import { useAuth } from '../../context/AuthContext';
 import styles from './ProductCard.module.css';
 
 const formatPrice = (price) => {
@@ -12,6 +13,8 @@ const formatPrice = (price) => {
 function ProductCard({ product }) {
   const { addToCart } = useCart();
   const { isFavorite, toggleFavorite } = useFavorites();
+  const { isAdmin } = useAuth();
+  const navigate = useNavigate();
   const [added, setAdded] = useState(false);
 
   const fav = isFavorite(product.id);
@@ -28,6 +31,12 @@ function ProductCard({ product }) {
     e.preventDefault();
     e.stopPropagation();
     toggleFavorite(product);
+  };
+
+  const handleAdminEdit = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    navigate(`/product/${product.id}?edit=true`);
   };
 
   return (
@@ -71,8 +80,28 @@ function ProductCard({ product }) {
           </button>
         </div>
         <h3 className={styles.name}>{product.name}</h3>
-        <p className={styles.collection}>Коллекция: {product.collection}</p>
-        <p className={styles.price}>{formatPrice(product.price)}</p>
+
+        {/* Название коллекции, ценник и иконка ручки для администратора */}
+        <div className={styles.bottomMeta}>
+          <div className={styles.collectionAndPrice}>
+            <p className={styles.collection}>Коллекция: {product.collection}</p>
+            <p className={styles.price}>{formatPrice(product.price)}</p>
+          </div>
+
+          {isAdmin && (
+            <div className={styles.editBtnContainer}>
+              <button
+                type="button"
+                className={styles.editPenBtn}
+                onClick={handleAdminEdit}
+                aria-label="Изменить"
+              >
+                <Pencil size={15} />
+                <span className={styles.editTooltip}>изменить</span>
+              </button>
+            </div>
+          )}
+        </div>
       </Link>
     </div>
   );

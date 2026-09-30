@@ -1,3 +1,4 @@
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 from sqlalchemy.orm import declarative_base
 from .config import DATABASE_URL, FALLBACK_SQLITE_URL
@@ -37,6 +38,20 @@ async def init_db():
     try:
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
+            # Безопасное добавление новых колонок для существующих таблиц
+            for col, col_type in [
+                ("avatar_url", "VARCHAR(500)"),
+                ("phone", "VARCHAR(50)"),
+                ("city", "VARCHAR(100)"),
+                ("address", "TEXT"),
+            ]:
+                try:
+                    await conn.execute(text(f"ALTER TABLE users ADD COLUMN IF NOT EXISTS {col} {col_type}"))
+                except Exception:
+                    try:
+                        await conn.execute(text(f"ALTER TABLE users ADD COLUMN {col} {col_type}"))
+                    except Exception:
+                        pass
         logger.info(f"База данных успешно подключена ({target_url})")
     except Exception as e:
         logger.warning(f"Ошибка подключения к {DATABASE_URL} ({e}). Переключаемся на локальную базу {FALLBACK_SQLITE_URL}...")

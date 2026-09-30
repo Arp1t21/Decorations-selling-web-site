@@ -4,6 +4,11 @@ from datetime import datetime
 
 # --- Схемы пользователя и авторизации ---
 
+class UserRegister(BaseModel):
+    username: str = Field(..., min_length=3, max_length=50)
+    email: Optional[str] = None
+    password: str = Field(..., min_length=4, max_length=100)
+
 class UserLogin(BaseModel):
     username: str
     password: str
@@ -12,11 +17,25 @@ class UserResponse(BaseModel):
     id: int
     username: str
     email: Optional[str] = None
+    avatar_url: Optional[str] = None
+    phone: Optional[str] = None
+    city: Optional[str] = None
+    address: Optional[str] = None
     is_admin: bool
     created_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True
+
+class UserProfileUpdate(BaseModel):
+    username: Optional[str] = None
+    email: Optional[str] = None
+    avatar_url: Optional[str] = None
+    phone: Optional[str] = None
+    city: Optional[str] = None
+    address: Optional[str] = None
+    current_password: Optional[str] = None
+    new_password: Optional[str] = None
 
 class Token(BaseModel):
     access_token: str

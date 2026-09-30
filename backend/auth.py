@@ -38,13 +38,14 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
 
-async def get_current_admin(
+async def get_current_user(
     token: Optional[str] = Depends(oauth2_scheme), 
     db: AsyncSession = Depends(get_db)
 ) -> User:
+    """Получение текущего авторизованного пользователя (клиента или администратора)"""
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Недействительный или истекший токен авторизации",
+        detail="Требуется авторизация в системе",
         headers={"WWW-Authenticate": "Bearer"},
     )
     if not token:
@@ -62,10 +63,18 @@ async def get_current_admin(
     result = await db.execute(select(User).where(User.username == username))
     user = result.scalars().first()
 
-    if user is None or not user.is_admin:
+    if user is None:
+        raise credentials_exception
+
+    return user
+
+async def get_current_admin(
+    current_user: User = Depends(get_current_user)
+) -> User:
+    """Проверка прав администратора"""
+    if not current_user.is_admin:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Недостаточно прав. Требуется доступ администратора",
         )
-
-    return user
+    return current_user

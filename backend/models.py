@@ -9,7 +9,11 @@ class User(Base):
     username = Column(String(50), unique=True, index=True, nullable=False)
     email = Column(String(100), nullable=True)
     hashed_password = Column(String(255), nullable=False)
-    is_admin = Column(Boolean, default=True)
+    avatar_url = Column(String(500), nullable=True)
+    phone = Column(String(50), nullable=True)
+    city = Column(String(100), nullable=True)
+    address = Column(Text, nullable=True)
+    is_admin = Column(Boolean, default=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     def __repr__(self):

@@ -12,9 +12,11 @@ import CartPage from './pages/CartPage/CartPage';
 import FavoritesPage from './pages/FavoritesPage/FavoritesPage';
 import AdminLoginPage from './pages/AdminPage/AdminLoginPage';
 import AdminDashboard from './pages/AdminPage/AdminDashboard';
+import AuthPage from './pages/AuthPage/AuthPage';
 import TermsPage from './pages/LegalPage/TermsPage';
 import PrivacyPage from './pages/LegalPage/PrivacyPage';
 import DeliveryPage from './pages/LegalPage/DeliveryPage';
+import NotificationBanner from './components/NotificationBanner/NotificationBanner';
 
 function AppLayout() {
   const location = useLocation();
@@ -22,6 +24,7 @@ function AppLayout() {
 
   return (
     <div className="app">
+      <NotificationBanner />
       {!isAdminRoute && <Header />}
       <main className="main-content">
         <Routes>
@@ -31,6 +34,9 @@ function AppLayout() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="/favorites" element={<FavoritesPage />} />
+          <Route path="/login" element={<AuthPage />} />
+          <Route path="/auth" element={<AuthPage />} />
+          <Route path="/profile" element={<AuthPage />} />
           <Route path="/admin/login" element={<AdminLoginPage />} />
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/terms" element={<TermsPage />} />

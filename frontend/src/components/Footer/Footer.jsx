@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Phone, Mail, MapPin, Lock, ShieldCheck } from 'lucide-react';
+import { Phone, Mail, MapPin, Send } from 'lucide-react';
 import styles from './Footer.module.css';
 
 function Footer() {
@@ -67,11 +67,15 @@ function Footer() {
             <h4 className={styles.columnTitle}>Контакты</h4>
             <div className={styles.contactItem}>
               <Phone size={16} />
-              <span>+7 (700) 123-45-67</span>
+              <a href="tel:+77001234567" className={styles.contactLink}>+7 (700) 123-45-67</a>
+            </div>
+            <div className={styles.contactItem}>
+              <Send size={16} />
+              <a href="https://t.me" target="_blank" rel="noopener noreferrer" className={styles.contactLink}>Telegram: @aru_stone</a>
             </div>
             <div className={styles.contactItem}>
               <Mail size={16} />
-              <span>info@arustone.kz</span>
+              <a href="mailto:info@arustone.kz" className={styles.contactLink}>info@arustone.kz</a>
             </div>
             <div className={styles.contactItem}>
               <MapPin size={16} />
@@ -88,10 +92,6 @@ function Footer() {
 
         <div className={styles.bottomBar}>
           <span>© 2024–2026 ARU STONE. ИП. Все права защищены.</span>
-          {/* Скрытая ссылка на вход для администратора */}
-          <Link to="/admin/login" className={styles.adminQuietLink} title="Вход" aria-label="Вход">
-            <Lock size={11} />
-          </Link>
         </div>
       </div>
     </footer>

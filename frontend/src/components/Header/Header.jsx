@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom';
-import { ShoppingBag, Heart, Send } from 'lucide-react';
+import { ShoppingBag, Heart, User } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useFavorites } from '../../context/FavoritesContext';
+import { useAuth } from '../../context/AuthContext';
 import styles from './Header.module.css';
 
 function Header() {
   const { getCartCount } = useCart();
   const { getFavoritesCount } = useFavorites();
+  const { user, isAuthenticated } = useAuth();
   const cartCount = getCartCount();
   const favoritesCount = getFavoritesCount();
 
@@ -36,23 +38,8 @@ function Header() {
             </Link>
           </div>
 
-          {/* Правая сторона навигации: Телефон, Telegram, «О НАС» и «КОРЗИНА» */}
+          {/* Правая сторона навигации: «О НАС», «КОРЗИНА» и «ВХОД / АККАУНТ» правее всех */}
           <div className={styles.rightGroup}>
-            <a href="tel:+77001234567" className={styles.phone}>
-              +7 (700) 123-45-67
-            </a>
-
-            <a 
-              href="https://t.me" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className={styles.tgLink}
-              aria-label="Telegram"
-              title="Написать в Telegram"
-            >
-              <Send size={13} />
-            </a>
-
             {/* «О НАС» на правой стороне */}
             <Link to="/about" className={styles.navLink}>О НАС</Link>
 
@@ -63,6 +50,21 @@ function Header() {
               {cartCount > 0 && (
                 <span className={styles.badge}>{cartCount}</span>
               )}
+            </Link>
+
+            {/* Иконка входа / профиля — расположена правее всех */}
+            <Link 
+              to="/login" 
+              className={styles.actionBtnText} 
+              aria-label={isAuthenticated ? "Личный кабинет" : "Вход в аккаунт"}
+              title={isAuthenticated ? `Личный кабинет (${user?.username})` : "Вход / Регистрация"}
+            >
+              {isAuthenticated && user?.avatar_url ? (
+                <img src={user.avatar_url} alt="" className={styles.tinyHeaderAvatar} />
+              ) : (
+                <User size={17} />
+              )}
+              <span>{isAuthenticated ? (user?.username || 'ПРОФИЛЬ') : 'ВОЙТИ'}</span>
             </Link>
           </div>
         </div>
