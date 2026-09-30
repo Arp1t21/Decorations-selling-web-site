@@ -11,10 +11,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+# Копируем исходный код в пакет /app/backend для корректной работы относительных импортов
+COPY . /app/backend
+WORKDIR /app
 
 # Создание папок для медиа и логов
-RUN mkdir -p uploads/products logs
+RUN mkdir -p /app/backend/uploads/products /app/backend/logs
 
 EXPOSE 8000
 
