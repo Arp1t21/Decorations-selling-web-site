@@ -32,3 +32,24 @@ class Product(Base):
 
     def __repr__(self):
         return f"<Product {self.name} ({self.price} ₸)>"
+
+
+class Order(Base):
+    __tablename__ = "orders"
+
+    id = Column(Integer, primary_key=True, index=True)
+    order_number = Column(String(50), unique=True, index=True, nullable=False)
+    customer_name = Column(String(150), nullable=False)
+    customer_phone = Column(String(50), nullable=False)
+    customer_email = Column(String(100), nullable=True)
+    delivery_address = Column(Text, nullable=True)
+    items_json = Column(Text, nullable=False) # JSON-строка со списком купленных товаров
+    total_amount = Column(Integer, nullable=False)
+    status = Column(String(50), default="pending", index=True) # pending (ожидает оплаты), paid (оплачен), shipped (отправлен), cancelled (отменен)
+    payment_method = Column(String(50), default="card") # card, kaspi_qr
+    payment_id = Column(String(100), nullable=True) # ID транзакции в банке / шлюзе
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=True)
+
+    def __repr__(self):
+        return f"<Order {self.order_number} ({self.total_amount} ₸) - {self.status}>"

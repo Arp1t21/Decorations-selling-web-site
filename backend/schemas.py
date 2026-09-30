@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Optional, List, Any
 from datetime import datetime
 
 # --- Схемы пользователя и авторизации ---
@@ -62,3 +62,47 @@ class ProductResponse(ProductBase):
 class FileUploadResponse(BaseModel):
     url: str
     filename: str
+
+
+# --- Схемы заказов и онлайн-оплаты для ИП ---
+
+class OrderItem(BaseModel):
+    product_id: int
+    name: str
+    price: int
+    quantity: int
+
+class OrderCreate(BaseModel):
+    customer_name: str = Field(..., min_length=2, max_length=150)
+    customer_phone: str = Field(..., min_length=7, max_length=50)
+    customer_email: Optional[str] = None
+    delivery_address: Optional[str] = None
+    items: List[OrderItem]
+    payment_method: str = "card" # card, kaspi_qr
+
+class OrderUpdateStatus(BaseModel):
+    status: str # pending, paid, shipped, cancelled
+
+class OrderResponse(BaseModel):
+    id: int
+    order_number: str
+    customer_name: str
+    customer_phone: str
+    customer_email: Optional[str] = None
+    delivery_address: Optional[str] = None
+    items_json: str
+    total_amount: int
+    status: str
+    payment_method: str
+    payment_id: Optional[str] = None
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+class PaymentSessionResponse(BaseModel):
+    order_number: str
+    total_amount: int
+    payment_url: str # Ссылка на защищенную страницу оплаты банка (3D-Secure)
+    status: str

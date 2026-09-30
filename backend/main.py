@@ -8,7 +8,7 @@ from .config import BASE_DIR, UPLOAD_DIR
 from .database import init_db, AsyncSessionLocal
 from .seed import seed_data
 from .logger import logger
-from .routers import auth, products, upload
+from .routers import auth, products, upload, orders, payments
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -43,7 +43,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 4. Раздача загруженных фотографий товаров (uploads/products)
+# Раздача загруженных фотографий товаров (uploads/products)
 uploads_root = BASE_DIR / "uploads"
 uploads_root.mkdir(parents=True, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=str(uploads_root)), name="uploads")
@@ -52,6 +52,8 @@ app.mount("/uploads", StaticFiles(directory=str(uploads_root)), name="uploads")
 app.include_router(auth.router)
 app.include_router(products.router)
 app.include_router(upload.router)
+app.include_router(orders.router)
+app.include_router(payments.router)
 
 @app.get("/api/health", tags=["Система"])
 async def health_check():

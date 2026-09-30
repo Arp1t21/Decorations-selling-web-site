@@ -12,6 +12,9 @@ import CartPage from './pages/CartPage/CartPage';
 import FavoritesPage from './pages/FavoritesPage/FavoritesPage';
 import AdminLoginPage from './pages/AdminPage/AdminLoginPage';
 import AdminDashboard from './pages/AdminPage/AdminDashboard';
+import TermsPage from './pages/LegalPage/TermsPage';
+import PrivacyPage from './pages/LegalPage/PrivacyPage';
+import DeliveryPage from './pages/LegalPage/DeliveryPage';
 
 function AppLayout() {
   const location = useLocation();
@@ -30,6 +33,9 @@ function AppLayout() {
           <Route path="/favorites" element={<FavoritesPage />} />
           <Route path="/admin/login" element={<AdminLoginPage />} />
           <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/delivery" element={<DeliveryPage />} />
         </Routes>
       </main>
       {!isAdminRoute && <Footer />}

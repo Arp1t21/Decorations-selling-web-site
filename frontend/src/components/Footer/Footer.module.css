@@ -1,20 +1,20 @@
 .footer {
   background: #1a1a1a;
   color: #ccc;
-  padding: 3rem 0 1.5rem;
+  padding: 3.5rem 0 1.5rem;
   margin-top: 4rem;
 }
 
 .footerInner {
-  max-width: 1280px;
+  max-width: 1320px;
   margin: 0 auto;
   padding: 0 2rem;
 }
 
 .footerGrid {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr;
-  gap: 3rem;
+  grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+  gap: 2.5rem;
 }
 
 .brandName {
@@ -28,7 +28,7 @@
 .brandDesc {
   color: #999;
   line-height: 1.6;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   margin: 0 0 1.5rem 0;
 }
 
@@ -48,19 +48,20 @@
 
 .columnTitle {
   color: white;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   text-transform: uppercase;
   letter-spacing: 1.5px;
-  margin: 0 0 1.5rem 0;
+  margin: 0 0 1.2rem 0;
   font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
 }
 
 .footerLink {
   color: #999;
   text-decoration: none;
   display: block;
-  margin-bottom: 0.8rem;
-  font-size: 0.9rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.85rem;
   transition: color 0.3s;
   font-family: 'Montserrat', sans-serif;
 }
@@ -73,24 +74,43 @@
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.8rem;
   color: #999;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+}
+
+.paymentBadges {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.2rem;
+  flex-wrap: wrap;
+}
+
+.payBadge {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 0.25rem 0.55rem;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #ddd;
 }
 
 .bottomBar {
-  border-top: 1px solid #333;
+  border-top: 1px solid #2d2d2d;
   margin-top: 2.5rem;
   padding-top: 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   color: #666;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
 }
 
 .adminQuietLink {
-  color: #444;
+  color: #383838;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -100,12 +120,18 @@
 }
 
 .adminQuietLink:hover {
-  color: #888;
+  color: #666;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 992px) {
+  .footerGrid {
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+}
+
+@media (max-width: 576px) {
   .footerGrid {
     grid-template-columns: 1fr;
-    gap: 2rem;
   }
 }

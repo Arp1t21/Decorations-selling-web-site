@@ -1,0 +1,82 @@
+.page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 6rem;
+  font-family: 'Montserrat', sans-serif;
+  color: #222;
+  line-height: 1.75;
+}
+
+.title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: #111;
+}
+
+.subtitle {
+  color: #777;
+  font-size: 0.9rem;
+  margin-bottom: 2.5rem;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 1rem;
+}
+
+.section {
+  margin-bottom: 2rem;
+}
+
+.sectionTitle {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #111;
+  margin: 1.8rem 0 0.8rem;
+}
+
+.text {
+  font-size: 0.92rem;
+  color: #444;
+  margin-bottom: 1rem;
+}
+
+.list {
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.listItem {
+  font-size: 0.92rem;
+  color: #444;
+  margin-bottom: 0.4rem;
+}
+
+.requisitesBox {
+  background: #fbf8f3;
+  border: 1px solid #e8dec9;
+  border-radius: 6px;
+  padding: 1.5rem;
+  margin-top: 2rem;
+}
+
+.requisitesTitle {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #111;
+  margin-bottom: 1rem;
+}
+
+.requisiteRow {
+  display: flex;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.requisiteLabel {
+  font-weight: 600;
+  min-width: 180px;
+  color: #333;
+}
+
+.requisiteValue {
+  color: #555;
+}
