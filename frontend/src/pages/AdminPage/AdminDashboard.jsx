@@ -36,7 +36,9 @@ const initialFormState = {
   collection: 'БАЗОВАЯ',
   description: '',
   image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&h=700&fit=crop',
+  images: [],
   in_stock: true,
+  expected_date: '',
 };
 
 const AdminDashboard = () => {
@@ -92,6 +94,7 @@ const AdminDashboard = () => {
 
   const handleOpenEditModal = (product) => {
     setEditingProduct(product);
+    const imgs = Array.isArray(product.images) && product.images.length > 0 ? product.images : [product.image];
     setFormData({
       name: product.name,
       price: product.price,
@@ -99,7 +102,9 @@ const AdminDashboard = () => {
       collection: product.collection,
       description: product.description || '',
       image: product.image,
+      images: imgs,
       in_stock: product.in_stock !== false,
+      expected_date: product.expected_date || '',
     });
     setIsModalOpen(true);
   };
@@ -285,7 +290,9 @@ const AdminDashboard = () => {
                       <td className={styles.priceCol}>{formatPrice(product.price)}</td>
                       <td>
                         <span className={product.in_stock !== false ? styles.stockIn : styles.stockOut}>
-                          {product.in_stock !== false ? 'В наличии' : 'Под заказ'}
+                          {product.in_stock !== false 
+                            ? 'В наличии' 
+                            : (product.expected_date ? `Ожидается: ${product.expected_date}` : 'Под заказ')}
                         </span>
                       </td>
                       <td className={styles.actionsCol}>
@@ -439,6 +446,21 @@ const AdminDashboard = () => {
                   <span>Товар доступен к покупке (в наличии)</span>
                 </label>
               </div>
+
+              {!formData.in_stock && (
+                <div className={styles.formGroup} style={{ marginTop: '0.8rem' }}>
+                  <label className={styles.formLabel}>Ожидаемая дата появления в наличии</label>
+                  <input
+                    type="date"
+                    value={formData.expected_date || ''}
+                    onChange={(e) => setFormData({ ...formData, expected_date: e.target.value })}
+                    className={styles.formInput}
+                  />
+                  <small style={{ color: '#888', fontSize: '0.75rem', marginTop: '4px', display: 'block' }}>
+                    Эта дата будет отображаться в специальном лейбле для покупателей
+                  </small>
+                </div>
+              )}
 
               <div className={styles.modalFooter}>
                 <button type="button" onClick={handleCloseModal} className={styles.cancelBtn}>

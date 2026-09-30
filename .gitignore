@@ -1,24 +1,42 @@
 # ==========================================
-# 1. Секреты и пароли (КРИТИЧНО)
+# 1. Секреты, пароли и ключи (КРИТИЧНО)
 # ==========================================
-# Файл .env содержит пароли к БД и секретные ключи JWT.
+# Файлы .env содержат пароли к БД, секретные ключи JWT и токены.
 # На GitHub должен попадать ТОЛЬКО .env.example!
 .env
+.env.*
 *.env
 *.env.local
 *.env.*.local
-!backend/.env.example
+!**/.env.example
+!*.env.example
+
+# Сертификаты, приватные ключи и токены оплаты
+*.pem
+*.key
+*.cert
+*.crt
+*.pfx
+*.p12
+secrets.json
+client_secret*.json
 
 # ==========================================
 # 2. База данных и локальные файлы
 # ==========================================
 *.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
 *.sqlite3
 backend/arustone.db
-backend/logs/*.log
+backend/logs/*
 !backend/logs/.gitkeep
 backend/uploads/products/*
 !backend/uploads/products/.gitkeep
+backend/uploads/*
+!backend/uploads/.gitkeep
 
 # ==========================================
 # 3. Python (Виртуальные окружения и кэш)
@@ -27,13 +45,28 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.so
+.Python
 .venv/
 venv/
 env/
 ENV/
 build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
 *.egg-info/
+.installed.cfg
+*.egg
 .pytest_cache/
+.mypy_cache/
 
 # ==========================================
 # 4. Node.js & React (Фронтенд)
@@ -48,6 +81,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+.eslintcache
 
 # ==========================================
 # 5. Редакторы и операционная система
@@ -59,6 +93,10 @@ pnpm-debug.log*
 *.njsproj
 *.sln
 *.sw?
+*.bak
 .DS_Store
 Thumbs.db
+ehthumbs.db
 desktop.ini
+$RECYCLE.BIN/
+

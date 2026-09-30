@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
-import { useParams, Link, useSearchParams } from 'react-router-dom';
+import { useParams, Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useAuth } from '../../context/AuthContext';
 import { 
   fetchProducts, 
   updateProduct, 
+  deleteProduct,
   uploadImage,
   categories as defaultCategories,
   collections as defaultCollections 
@@ -22,7 +23,14 @@ import {
   Save, 
   X, 
   Camera, 
-  AlertCircle 
+  AlertCircle,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Trash2,
+  Plus,
+  Star,
+  GripVertical
 } from 'lucide-react';
 import ProductCard from '../../components/ProductCard/ProductCard';
 import styles from './ProductPage.module.css';
@@ -31,9 +39,24 @@ const formatPrice = (price) => {
   return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸';
 };
 
+const formatExpectedDate = (dateStr) => {
+  if (!dateStr) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    const [y, m, d] = dateStr.split('-');
+    const months = [
+      'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+      'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+    ];
+    const monthName = months[parseInt(m, 10) - 1] || m;
+    return `${parseInt(d, 10)} ${monthName} ${y} г.`;
+  }
+  return dateStr;
+};
+
 const ProductPage = () => {
   const { id } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const { addToCart } = useCart();
   const { isFavorite, toggleFavorite } = useFavorites();
   const { isAdmin } = useAuth();
@@ -41,6 +64,7 @@ const ProductPage = () => {
   const [productsList, setProductsList] = useState([]);
   const [added, setAdded] = useState(false);
   const [quantity, setQuantity] = useState(1);
+  const [selectedImgIndex, setSelectedImgIndex] = useState(0);
 
   // Режим редактирования товара
   const isEditFromUrl = searchParams.get('edit') === 'true';
@@ -52,20 +76,33 @@ const ProductPage = () => {
   const [editCategory, setEditCategory] = useState('');
   const [editCollection, setEditCollection] = useState('');
   const [editDescription, setEditDescription] = useState('');
-  const [editImage, setEditImage] = useState('');
+  const [editImages, setEditImages] = useState([]); // массив до 10 фотографий
   const [editInStock, setEditInStock] = useState(true);
+  const [editExpectedDate, setEditExpectedDate] = useState('');
 
+  // Drag and Drop состояния для фотографий
+  const [draggedIdx, setDraggedIdx] = useState(null);
+  const [dragOverIdx, setDragOverIdx] = useState(null);
+
+  // Состояния сохранения и удаления
   const [saving, setSaving] = useState(false);
-  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [uploadingPhotos, setUploadingPhotos] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState({ type: '', text: '' });
 
-  const fileInputRef = useRef(null);
+  const multiFileInputRef = useRef(null);
 
   useEffect(() => {
     fetchProducts().then(setProductsList);
   }, []);
 
   const product = productsList.find(p => p.id === parseInt(id));
+
+  // Получаем список фотографий товара (до 10 штук)
+  const productImages = product 
+    ? (Array.isArray(product.images) && product.images.length > 0 ? product.images : [product.image])
+    : [];
 
   // Синхронизация полей редактирования с данными найденного товара
   useEffect(() => {
@@ -75,8 +112,12 @@ const ProductPage = () => {
       setEditCategory(product.category || 'СЕРЬГИ');
       setEditCollection(product.collection || 'БАЗОВАЯ');
       setEditDescription(product.description || '');
-      setEditImage(product.image || '');
+      const imgs = Array.isArray(product.images) && product.images.length > 0 
+        ? product.images 
+        : (product.image ? [product.image] : []);
+      setEditImages(imgs);
       setEditInStock(product.in_stock ?? true);
+      setEditExpectedDate(product.expected_date || '');
     }
   }, [product]);
 
@@ -88,6 +129,7 @@ const ProductPage = () => {
   }, [isEditFromUrl, isAdmin]);
 
   const fav = product ? isFavorite(product.id) : false;
+  const isOutOfStock = product ? (product.in_stock === false) : false;
 
   if (!product && productsList.length > 0) {
     return (
@@ -103,6 +145,7 @@ const ProductPage = () => {
   }
 
   const handleAddToCart = () => {
+    if (isOutOfStock) return;
     for (let i = 0; i < quantity; i++) {
       addToCart(product);
     }
@@ -122,32 +165,114 @@ const ProductPage = () => {
     setIsEditing(false);
     searchParams.delete('edit');
     setSearchParams(searchParams);
-    // Возвращаем исходные значения
+
+    // Сброс значений к исходным
     setEditName(product.name || '');
     setEditPrice(product.price ? String(product.price) : '');
     setEditCategory(product.category || 'СЕРЬГИ');
     setEditCollection(product.collection || 'БАЗОВАЯ');
     setEditDescription(product.description || '');
-    setEditImage(product.image || '');
+    setEditImages(productImages);
     setEditInStock(product.in_stock ?? true);
+    setEditExpectedDate(product.expected_date || '');
     setFeedbackMessage({ type: '', text: '' });
   };
 
-  // Загрузка нового фото товара
-  const handleImageFileChange = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  // Загрузка фотографий товара (поддержка мультизагрузки до 10 фото)
+  const handleMultiFileUpload = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
 
-    setUploadingPhoto(true);
-    try {
-      const url = await uploadImage(file);
-      setEditImage(url);
-      setFeedbackMessage({ type: 'success', text: 'Фотография успешно обновлена!' });
-    } catch (err) {
-      setFeedbackMessage({ type: 'error', text: 'Ошибка при загрузке фото' });
-    } finally {
-      setUploadingPhoto(false);
+    if (editImages.length + files.length > 10) {
+      setFeedbackMessage({ 
+        type: 'error', 
+        text: `Максимум 10 фотографий. Вы можете добавить еще ${10 - editImages.length} шт.` 
+      });
+      return;
     }
+
+    setUploadingPhotos(true);
+    setFeedbackMessage({ type: '', text: '' });
+
+    try {
+      const uploadedUrls = [];
+      for (const file of files) {
+        const url = await uploadImage(file);
+        uploadedUrls.push(url);
+      }
+      setEditImages(prev => [...prev, ...uploadedUrls].slice(0, 10));
+      setFeedbackMessage({ type: 'success', text: `Успешно загружено ${uploadedUrls.length} фото!` });
+    } catch (err) {
+      setFeedbackMessage({ type: 'error', text: 'Ошибка при загрузке фотографий' });
+    } finally {
+      setUploadingPhotos(false);
+      if (multiFileInputRef.current) {
+        multiFileInputRef.current.value = '';
+      }
+    }
+  };
+
+  // ==========================================
+  // DRAG & DROP ПЕРЕТАСКИВАНИЕ ФОТОГРАФИЙ МЫШКОЙ
+  // ==========================================
+  const handleDragStart = (e, index) => {
+    setDraggedIdx(index);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', String(index));
+  };
+
+  const handleDragOver = (e, index) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (dragOverIdx !== index) {
+      setDragOverIdx(index);
+    }
+  };
+
+  const handleDragLeave = () => {
+    setDragOverIdx(null);
+  };
+
+  const handleDrop = (e, targetIndex) => {
+    e.preventDefault();
+    if (draggedIdx === null || draggedIdx === targetIndex) {
+      setDraggedIdx(null);
+      setDragOverIdx(null);
+      return;
+    }
+
+    setEditImages(prev => {
+      const updated = [...prev];
+      const [draggedItem] = updated.splice(draggedIdx, 1);
+      updated.splice(targetIndex, 0, draggedItem);
+      return updated;
+    });
+
+    setDraggedIdx(null);
+    setDragOverIdx(null);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedIdx(null);
+    setDragOverIdx(null);
+  };
+
+  // Удаление отдельной фотографии из списка
+  const handleRemovePhoto = (indexToRemove) => {
+    if (editImages.length <= 1) {
+      setFeedbackMessage({ type: 'error', text: 'У товара должна оставаться хотя бы одна фотография' });
+      return;
+    }
+    setEditImages(prev => prev.filter((_, idx) => idx !== indexToRemove));
+  };
+
+  // Назначение фотографии главной (перенос на 1-ю позицию)
+  const handleSetPrimaryPhoto = (indexToPrimary) => {
+    setEditImages(prev => {
+      const item = prev[indexToPrimary];
+      const rest = prev.filter((_, idx) => idx !== indexToPrimary);
+      return [item, ...rest];
+    });
   };
 
   // Сохранение изменений товара
@@ -162,6 +287,10 @@ const ProductPage = () => {
       setFeedbackMessage({ type: 'error', text: 'Укажите корректную стоимость товара' });
       return;
     }
+    if (editImages.length === 0) {
+      setFeedbackMessage({ type: 'error', text: 'Добавьте хотя бы одну фотографию товара' });
+      return;
+    }
 
     setSaving(true);
     setFeedbackMessage({ type: '', text: '' });
@@ -173,8 +302,10 @@ const ProductPage = () => {
         category: editCategory,
         collection: editCollection.trim(),
         description: editDescription.trim(),
-        image: editImage,
+        image: editImages[0],
+        images: editImages,
         in_stock: editInStock,
+        expected_date: !editInStock ? editExpectedDate : null,
       };
 
       const result = await updateProduct(product.id, updatedData);
@@ -186,15 +317,45 @@ const ProductPage = () => {
       searchParams.delete('edit');
       setSearchParams(searchParams);
 
-      setFeedbackMessage({ type: 'success', text: 'Параметры товара успешно сохранены!' });
+      setFeedbackMessage({ type: 'success', text: 'Параметры товара и порядок фотографий успешно сохранены!' });
       setTimeout(() => {
         setFeedbackMessage({ type: '', text: '' });
-      }, 4000);
+      }, 4500);
     } catch (err) {
       setFeedbackMessage({ type: 'error', text: err.message || 'Ошибка сохранения товара' });
     } finally {
       setSaving(false);
     }
+  };
+
+  // Удаление товара администратором
+  const handleConfirmDelete = async () => {
+    setDeleting(true);
+    try {
+      await deleteProduct(product.id);
+      setShowDeleteModal(false);
+      navigate('/catalog', {
+        state: {
+          showSuccessBanner: true,
+          bannerMessage: `Товар «${product.name}» успешно удалён из каталога`,
+        },
+      });
+    } catch (err) {
+      setFeedbackMessage({ type: 'error', text: err.message || 'Ошибка при удалении товара' });
+      setDeleting(false);
+      setShowDeleteModal(false);
+    }
+  };
+
+  const currentDisplayImages = isEditing ? editImages : productImages;
+  const activeMainImage = currentDisplayImages[selectedImgIndex] || currentDisplayImages[0] || product.image;
+
+  const handlePrevMainImg = () => {
+    setSelectedImgIndex(prev => (prev - 1 + currentDisplayImages.length) % currentDisplayImages.length);
+  };
+
+  const handleNextMainImg = () => {
+    setSelectedImgIndex(prev => (prev + 1) % currentDisplayImages.length);
   };
 
   const relatedProducts = productsList
@@ -209,7 +370,7 @@ const ProductPage = () => {
         </Link>
         <span className={styles.divider}>/</span>
         {isEditing ? (
-          <span className={styles.editingTag}>[Режим редактирования]</span>
+          <span className={styles.editingTag}>[Режим редактирования товара]</span>
         ) : (
           <span className={styles.currentCategory}>{product.category}</span>
         )}
@@ -224,45 +385,168 @@ const ProductPage = () => {
       )}
       
       <div className={styles.productLayout}>
-        {/* Изображение товара */}
+        {/* Изображение товара и галерея до 10 фотографий */}
         <div className={styles.imageCol}>
-          <div className={styles.imageContainer}>
+          <div className={styles.mainImageContainer}>
             <img 
-              src={isEditing ? editImage : product.image} 
+              src={activeMainImage} 
               alt={isEditing ? editName : product.name} 
-              className={styles.productImage} 
+              className={`${styles.productImage} ${isOutOfStock ? styles.imageOutOfStock : ''}`} 
             />
 
-            {/* В режиме редактирования: кнопка смены фото поверх изображения */}
-            {isEditing && (
-              <div className={styles.changeImageOverlay}>
-                <button
-                  type="button"
-                  className={styles.changePhotoBtn}
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={uploadingPhoto}
-                >
-                  <Camera size={18} />
-                  <span>{uploadingPhoto ? 'Загрузка...' : 'Заменить фотографию'}</span>
-                </button>
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  style={{ display: 'none' }}
-                  accept="image/*"
-                  onChange={handleImageFileChange}
-                />
+            {/* Лейбл на фото при отсутствии в наличии */}
+            {isOutOfStock && !isEditing && (
+              <div className={styles.pageOutOfStockBadge}>
+                <span>НЕТ В НАЛИЧИИ</span>
               </div>
             )}
+
+            {/* Стрелки перелистывания фотографий */}
+            {currentDisplayImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  className={`${styles.galleryArrow} ${styles.galleryArrowPrev}`}
+                  onClick={handlePrevMainImg}
+                  aria-label="Предыдущее фото"
+                >
+                  <ChevronLeft size={22} />
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.galleryArrow} ${styles.galleryArrowNext}`}
+                  onClick={handleNextMainImg}
+                  aria-label="Следующее фото"
+                >
+                  <ChevronRight size={22} />
+                </button>
+                <div className={styles.counterBadge}>
+                  {selectedImgIndex + 1} / {currentDisplayImages.length}
+                </div>
+              </>
+            )}
           </div>
+
+          {/* Превью-миниатюры (до 10 фотографий) */}
+          {currentDisplayImages.length > 1 && (
+            <div className={styles.thumbnailsRow}>
+              {currentDisplayImages.map((imgUrl, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  className={`${styles.thumbBtn} ${idx === selectedImgIndex ? styles.thumbActive : ''}`}
+                  onClick={() => setSelectedImgIndex(idx)}
+                >
+                  <img src={imgUrl} alt={`Фото ${idx + 1}`} className={styles.thumbImg} />
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* В режиме редактирования: менеджер фотографий с поддержкой DRAG & DROP перетаскивания */}
+          {isEditing && (
+            <div className={styles.photoManagerBox}>
+              <div className={styles.photoManagerHeader}>
+                <div>
+                  <span className={styles.photoManagerTitle}>
+                    Фотографии товара ({editImages.length} из 10)
+                  </span>
+                  <p className={styles.dragHelpText}>
+                    💡 Зажмите и перетаскивайте фотографии мышкой, чтобы менять их порядок
+                  </p>
+                </div>
+
+                {editImages.length < 10 && (
+                  <button
+                    type="button"
+                    className={styles.addPhotosBtn}
+                    onClick={() => multiFileInputRef.current?.click()}
+                    disabled={uploadingPhotos}
+                  >
+                    <Plus size={16} />
+                    <span>{uploadingPhotos ? 'Загрузка...' : 'Добавить фото'}</span>
+                  </button>
+                )}
+                <input
+                  type="file"
+                  ref={multiFileInputRef}
+                  style={{ display: 'none' }}
+                  accept="image/*"
+                  multiple
+                  onChange={handleMultiFileUpload}
+                />
+              </div>
+
+              <div className={styles.editablePhotosGrid}>
+                {editImages.map((imgUrl, idx) => (
+                  <div 
+                    key={idx} 
+                    draggable={true}
+                    onDragStart={(e) => handleDragStart(e, idx)}
+                    onDragOver={(e) => handleDragOver(e, idx)}
+                    onDragLeave={handleDragLeave}
+                    onDrop={(e) => handleDrop(e, idx)}
+                    onDragEnd={handleDragEnd}
+                    className={`${styles.photoThumbCard} ${draggedIdx === idx ? styles.isDragging : ''} ${dragOverIdx === idx ? styles.isDragOver : ''}`}
+                    title="Зажмите и перетащите мышкой для смены порядка"
+                  >
+                    <img src={imgUrl} alt={`Миниатюра ${idx + 1}`} className={styles.photoThumbImg} />
+                    
+                    <div className={styles.dragHandleIcon}>
+                      <GripVertical size={14} />
+                    </div>
+
+                    {idx === 0 ? (
+                      <span className={styles.primaryBadge}>Главное</span>
+                    ) : (
+                      <button
+                        type="button"
+                        className={styles.setPrimaryBtn}
+                        onClick={() => handleSetPrimaryPhoto(idx)}
+                        title="Сделать главным фото"
+                      >
+                        <Star size={13} />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className={styles.deletePhotoBtn}
+                      onClick={() => handleRemovePhoto(idx)}
+                      title="Удалить фото"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
         
         {/* Информационная колонка (обычный вид или визуальное редактирование) */}
         <div className={styles.infoCol}>
+          {/* Требование 2: заметная плашка и кнопка «Изменить» для администратора при заходе на фулл страницу */}
+          {isAdmin && !isEditing && (
+            <div className={styles.adminBarTop}>
+              <div className={styles.adminRoleNotice}>
+                <ShieldCheck size={16} />
+                <span>Режим администратора</span>
+              </div>
+              <button
+                type="button"
+                className={styles.pageEditProductBtn}
+                onClick={handleStartEdit}
+                title="Редактировать параметры и фотографии этого изделия"
+              >
+                <Pencil size={15} />
+                <span>Изменить товар</span>
+              </button>
+            </div>
+          )}
+
           {isEditing ? (
             /* ========================================================
                ВИЗУАЛЬНОЕ РЕДАКТИРОВАНИЕ ДЛЯ АДМИНИСТРАТОРА
-               (выглядит так же, как карточка товара, но инпуты кликабельны)
                ======================================================== */
             <form onSubmit={handleSaveProduct} className={styles.editForm}>
               {/* Коллекция */}
@@ -321,6 +605,36 @@ const ProductPage = () => {
                   <span className={styles.tengeSign}>₸</span>
                 </div>
               </div>
+
+              {/* Наличие и дата появления (Требование 2) */}
+              <div className={styles.stockConfigCard}>
+                <label className={styles.checkboxWrapper}>
+                  <input
+                    type="checkbox"
+                    checked={editInStock}
+                    onChange={(e) => setEditInStock(e.target.checked)}
+                  />
+                  <span className={styles.checkboxTitle}>Товар в наличии</span>
+                </label>
+
+                {!editInStock && (
+                  <div className={styles.expectedDateEditBlock}>
+                    <label className={styles.expectedDateLabel}>
+                      <Clock size={15} />
+                      <span>Когда товар появится в наличии:</span>
+                    </label>
+                    <input
+                      type="date"
+                      value={editExpectedDate}
+                      onChange={(e) => setEditExpectedDate(e.target.value)}
+                      className={styles.expectedDateInput}
+                    />
+                    <span className={styles.dateHelperText}>
+                      Покупатели увидят аккуратный лейбл с датой поступления на карточке и странице товара
+                    </span>
+                  </div>
+                )}
+              </div>
               
               {/* Описание */}
               <div className={styles.editRowBlock}>
@@ -334,36 +648,38 @@ const ProductPage = () => {
                 />
               </div>
 
-              {/* Наличие */}
-              <div className={styles.editRowBlock}>
-                <label className={styles.checkboxWrapper}>
-                  <input
-                    type="checkbox"
-                    checked={editInStock}
-                    onChange={(e) => setEditInStock(e.target.checked)}
-                  />
-                  <span>Товар в наличии и доступен для заказа</span>
-                </label>
-              </div>
-
-              {/* Кнопки сохранения и отмены */}
+              {/* Кнопки сохранения, отмены и УДАЛЕНИЯ товара (Требование 4) */}
               <div className={styles.editActionsBar}>
-                <button 
-                  type="submit" 
-                  className={styles.saveProductBtn} 
-                  disabled={saving}
+                <div className={styles.leftEditActions}>
+                  <button 
+                    type="submit" 
+                    className={styles.saveProductBtn} 
+                    disabled={saving || deleting}
+                  >
+                    <Save size={18} />
+                    <span>{saving ? 'Сохранение...' : 'Сохранить изменения'}</span>
+                  </button>
+                  <button 
+                    type="button" 
+                    className={styles.cancelProductBtn} 
+                    onClick={handleCancelEdit}
+                    disabled={saving || deleting}
+                  >
+                    <X size={18} />
+                    <span>Отмена</span>
+                  </button>
+                </div>
+
+                {/* Кнопка удаления товара прямо на странице редактирования */}
+                <button
+                  type="button"
+                  className={styles.deleteProductBtn}
+                  onClick={() => setShowDeleteModal(true)}
+                  disabled={saving || deleting}
+                  title="Удалить товар из магазина"
                 >
-                  <Save size={18} />
-                  <span>{saving ? 'Сохранение...' : 'Сохранить изменения'}</span>
-                </button>
-                <button 
-                  type="button" 
-                  className={styles.cancelProductBtn} 
-                  onClick={handleCancelEdit}
-                  disabled={saving}
-                >
-                  <X size={18} />
-                  <span>Отмена</span>
+                  <Trash2 size={16} />
+                  <span>Удалить товар</span>
                 </button>
               </div>
             </form>
@@ -375,6 +691,25 @@ const ProductPage = () => {
               <div className={styles.collection}>Коллекция: {product.collection}</div>
               <h1 className={styles.productName}>{product.name}</h1>
               <div className={styles.price}>{formatPrice(product.price)}</div>
+
+              {/* Лейбл об отсутствии товара и дате поступления */}
+              {isOutOfStock && (
+                <div className={styles.outOfStockNoticeCard}>
+                  <div className={styles.outOfStockCardHeader}>
+                    <Clock size={18} className={styles.clockIconLarge} />
+                    <span className={styles.outOfStockStatusTitle}>ВРЕМЕННО НЕТ В НАЛИЧИИ</span>
+                  </div>
+                  {product.expected_date ? (
+                    <p className={styles.expectedDateInfoText}>
+                      Ожидаемая дата поступления в продажу: <strong>{formatExpectedDate(product.expected_date)}</strong>
+                    </p>
+                  ) : (
+                    <p className={styles.expectedDateInfoText}>
+                      Изделие находится в мастерской. Скоро будет доступно к заказу.
+                    </p>
+                  )}
+                </div>
+              )}
               
               <div className={styles.description}>
                 {product.description || 'Изысканное дизайнерское украшение ручной работы из натуральных полудрагоценных камней.'}
@@ -396,38 +731,47 @@ const ProductPage = () => {
               </div>
               
               <div className={styles.actions}>
-                <div className={styles.qtySelector}>
-                  <button 
-                    type="button" 
-                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    className={styles.qtyBtn}
-                  >
-                    -
-                  </button>
-                  <span className={styles.qtyNum}>{quantity}</span>
-                  <button 
-                    type="button" 
-                    onClick={() => setQuantity(quantity + 1)}
-                    className={styles.qtyBtn}
-                  >
-                    +
-                  </button>
-                </div>
+                {!isOutOfStock && (
+                  <div className={styles.qtySelector}>
+                    <button 
+                      type="button" 
+                      onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                      className={styles.qtyBtn}
+                    >
+                      -
+                    </button>
+                    <span className={styles.qtyNum}>{quantity}</span>
+                    <button 
+                      type="button" 
+                      onClick={() => setQuantity(quantity + 1)}
+                      className={styles.qtyBtn}
+                    >
+                      +
+                    </button>
+                  </div>
+                )}
 
-                <button 
-                  className={`${styles.addToCartBtn} ${added ? styles.addToCartBtnSuccess : ''}`} 
-                  onClick={handleAddToCart}
-                >
-                  {added ? (
-                    <>
-                      <Check size={18} /> Добавлено в корзину!
-                    </>
-                  ) : (
-                    <>
-                      <ShoppingBag size={18} /> Добавить в корзину
-                    </>
-                  )}
-                </button>
+                {!isOutOfStock ? (
+                  <button 
+                    className={`${styles.addToCartBtn} ${added ? styles.addToCartBtnSuccess : ''}`} 
+                    onClick={handleAddToCart}
+                  >
+                    {added ? (
+                      <>
+                        <Check size={18} /> Добавлено в корзину!
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingBag size={18} /> Добавить в корзину
+                      </>
+                    )}
+                  </button>
+                ) : (
+                  <div className={styles.outOfStockActionBtn}>
+                    <Clock size={18} />
+                    <span>Ожидается поступление {product.expected_date ? `(${formatExpectedDate(product.expected_date)})` : ''}</span>
+                  </div>
+                )}
 
                 <button
                   type="button"
@@ -443,7 +787,40 @@ const ProductPage = () => {
         </div>
       </div>
 
-      {/* Требования 4 и 5: справа снизу иконка изменения товара для администратора с надписью 'изменить' */}
+      {/* Модальное окно подтверждения удаления товара (Требование 4) */}
+      {showDeleteModal && (
+        <div className={styles.modalOverlay} onClick={() => !deleting && setShowDeleteModal(false)}>
+          <div className={styles.deleteModalCard} onClick={(e) => e.stopPropagation()}>
+            <AlertCircle size={44} className={styles.deleteModalIcon} />
+            <h3 className={styles.deleteModalTitle}>Удалить товар из магазина?</h3>
+            <p className={styles.deleteModalText}>
+              Вы собираетесь безвозвратно удалить украшение <strong>«{product.name}»</strong>. 
+              Товар будет стёрт из каталога и базы данных.
+            </p>
+            <div className={styles.deleteModalButtons}>
+              <button
+                type="button"
+                className={styles.cancelModalBtn}
+                onClick={() => setShowDeleteModal(false)}
+                disabled={deleting}
+              >
+                Отмена
+              </button>
+              <button
+                type="button"
+                className={styles.confirmDeleteBtn}
+                onClick={handleConfirmDelete}
+                disabled={deleting}
+              >
+                <Trash2 size={16} />
+                <span>{deleting ? 'Удаление...' : 'Да, удалить'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Иконка изменения товара внизу справа для администратора */}
       {isAdmin && !isEditing && (
         <div className={styles.bottomRightEditWrapper}>
           <button

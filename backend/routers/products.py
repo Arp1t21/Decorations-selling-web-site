@@ -55,8 +55,22 @@ async def create_new_product(
 ):
     """
     Создание нового товара в магазине (доступно только администратору).
+    Поддерживает список до 10 фотографий и дату поступления.
     """
-    new_product = Product(**product_data.model_dump())
+    data = product_data.model_dump()
+    images_list = data.pop("images", None)
+
+    if not data.get("image") and images_list:
+        data["image"] = images_list[0]
+    elif not data.get("image"):
+        data["image"] = "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&h=700&fit=crop"
+
+    new_product = Product(**data)
+    if images_list:
+        new_product.images = images_list
+    elif new_product.image:
+        new_product.images = [new_product.image]
+
     db.add(new_product)
     await db.commit()
     await db.refresh(new_product)
@@ -72,7 +86,7 @@ async def update_product_params(
     db: AsyncSession = Depends(get_db)
 ):
     """
-    Редактирование параметров товара: название, цена, категория, коллекция, описание, фото, наличие
+    Редактирование параметров товара: название, цена, категория, коллекция, описание, фото (до 10 шт), наличие и дата
     (доступно только администратору).
     """
     result = await db.execute(select(Product).where(Product.id == product_id))
@@ -84,8 +98,19 @@ async def update_product_params(
         )
 
     update_dict = product_update.model_dump(exclude_unset=True)
+    images_list = update_dict.pop("images", None)
+
     for field, value in update_dict.items():
         setattr(product, field, value)
+
+    if images_list is not None:
+        product.images = images_list
+        if images_list and not update_dict.get("image"):
+            product.image = images_list[0]
+    elif "image" in update_dict and update_dict["image"]:
+        current_imgs = product.images
+        if len(current_imgs) <= 1:
+            product.images = [update_dict["image"]]
 
     await db.commit()
     await db.refresh(product)

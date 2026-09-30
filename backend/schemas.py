@@ -54,8 +54,10 @@ class ProductBase(BaseModel):
     category: str = Field(..., min_length=1)
     collection: str = Field(..., min_length=1)
     description: Optional[str] = None
-    image: str
+    image: Optional[str] = None
+    images: Optional[List[str]] = Field(default_factory=list)
     in_stock: bool = True
+    expected_date: Optional[str] = None
 
 class ProductCreate(ProductBase):
     pass
@@ -67,10 +69,15 @@ class ProductUpdate(BaseModel):
     collection: Optional[str] = None
     description: Optional[str] = None
     image: Optional[str] = None
+    images: Optional[List[str]] = None
     in_stock: Optional[bool] = None
+    expected_date: Optional[str] = None
 
 class ProductResponse(ProductBase):
     id: int
+    image: str
+    images: List[str] = Field(default_factory=list)
+    expected_date: Optional[str] = None
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 

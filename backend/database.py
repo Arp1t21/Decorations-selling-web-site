@@ -52,6 +52,18 @@ async def init_db():
                         await conn.execute(text(f"ALTER TABLE users ADD COLUMN {col} {col_type}"))
                     except Exception:
                         pass
+
+            for col, col_type in [
+                ("images_json", "TEXT"),
+                ("expected_date", "VARCHAR(50)"),
+            ]:
+                try:
+                    await conn.execute(text(f"ALTER TABLE products ADD COLUMN IF NOT EXISTS {col} {col_type}"))
+                except Exception:
+                    try:
+                        await conn.execute(text(f"ALTER TABLE products ADD COLUMN {col} {col_type}"))
+                    except Exception:
+                        pass
         logger.info(f"База данных успешно подключена ({target_url})")
     except Exception as e:
         logger.warning(f"Ошибка подключения к {DATABASE_URL} ({e}). Переключаемся на локальную базу {FALLBACK_SQLITE_URL}...")

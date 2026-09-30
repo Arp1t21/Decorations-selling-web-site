@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useLocation } from 'react-router-dom';
+import { Check } from 'lucide-react';
 import { fetchProducts } from '../../services/api';
 import { categories, collections } from '../../data/products';
 import CategorySidebar from '../../components/CategorySidebar/CategorySidebar';
@@ -9,16 +10,27 @@ import styles from './CatalogPage.module.css';
 
 const CatalogPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
   const categoryQuery = searchParams.get('category') || 'Все';
   
   const [productsList, setProductsList] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOrder, setSortOrder] = useState('default');
   const [selectedCollections, setSelectedCollections] = useState([]);
+  const [successBanner, setSuccessBanner] = useState(location.state?.bannerMessage || '');
 
   useEffect(() => {
     fetchProducts().then(setProductsList);
   }, []);
+
+  useEffect(() => {
+    if (location.state?.bannerMessage) {
+      setSuccessBanner(location.state.bannerMessage);
+      const timer = setTimeout(() => setSuccessBanner(''), 4500);
+      window.history.replaceState({}, document.title);
+      return () => clearTimeout(timer);
+    }
+  }, [location.state]);
 
   const handleCategoryChange = (cat) => {
     if (cat === 'Все') {
@@ -54,6 +66,28 @@ const CatalogPage = () => {
 
   return (
     <div>
+      {successBanner && (
+        <div style={{
+          background: '#e8f5e9',
+          color: '#2e7d32',
+          border: '1px solid #c8e6c9',
+          padding: '0.85rem 1.25rem',
+          borderRadius: '6px',
+          maxWidth: '1320px',
+          margin: '1.5rem auto 0',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '0.6rem',
+          fontFamily: 'Montserrat, sans-serif',
+          fontSize: '0.9rem',
+          fontWeight: 500,
+          boxShadow: '0 2px 8px rgba(46, 125, 50, 0.1)',
+        }}>
+          <Check size={18} />
+          <span>{successBanner}</span>
+        </div>
+      )}
+
       <div className={styles.pageHeader}>
         <h1 className={styles.pageTitle}>ДИЗАЙНЕРСКИЕ ЮВЕЛИРНЫЕ УКРАШЕНИЯ</h1>
       </div>
