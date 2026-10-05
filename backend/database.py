@@ -8,11 +8,19 @@ Base = declarative_base()
 
 # Пробуем инициализировать движок PostgreSQL
 target_url = DATABASE_URL
+safe_log_url = target_url
+if "@" in safe_log_url:
+    prefix, suffix = safe_log_url.rsplit("@", 1)
+    if "://" in prefix:
+        proto, userpass = prefix.split("://", 1)
+        user = userpass.split(":")[0] if ":" in userpass else userpass
+        safe_log_url = f"{proto}://{user}:***@{suffix}"
+logger.info(f"Инициализация подключения к БД: {safe_log_url}")
 
 try:
     engine = create_async_engine(target_url, echo=False)
 except Exception as e:
-    logger.warning(f"Не удалось инициализировать движок для {target_url}: {e}. Используем локальный SQLite fallback.")
+    logger.warning(f"Не удалось инициализировать движок для {safe_log_url}: {e}. Используем локальный SQLite fallback.")
     target_url = FALLBACK_SQLITE_URL
     engine = create_async_engine(target_url, echo=False)
 
