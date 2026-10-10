@@ -80,3 +80,20 @@
 .requisiteValue {
   color: #555;
 }
+
+@media (max-width: 600px) {
+  .page {
+    padding: 1.5rem 1rem 3.5rem;
+  }
+  .title {
+    font-size: 1.4rem;
+  }
+  .requisiteRow {
+    flex-direction: column;
+    margin-bottom: 0.75rem;
+  }
+  .requisiteLabel {
+    min-width: 0;
+  }
+}
+

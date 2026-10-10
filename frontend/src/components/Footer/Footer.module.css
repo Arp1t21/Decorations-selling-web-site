@@ -127,7 +127,19 @@
 }
 
 @media (max-width: 576px) {
+  .footer {
+    padding: 2.5rem 0 1.5rem;
+    margin-top: 2.5rem;
+  }
+  .footerInner {
+    padding: 0 1.25rem;
+  }
   .footerGrid {
     grid-template-columns: 1fr;
+    gap: 1.8rem;
+  }
+  .brandDesc {
+    margin: 0 0 1rem 0;
   }
 }
+

@@ -636,3 +636,91 @@
 .confirmDeleteBtn:hover {
   background: #b71c1c;
 }
+
+/* Переключатель вкладок */
+.tabsContainer {
+  max-width: 1400px;
+  margin: 1.2rem auto 0;
+  padding: 0 2rem;
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.tabBtn {
+  padding: 0.65rem 1.4rem;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  background: #fff;
+  color: #333;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.tabBtn:hover {
+  border-color: #B8860B;
+}
+
+.tabBtnActive {
+  border-color: #B8860B !important;
+  background: #B8860B !important;
+  color: #fff !important;
+}
+
+@media (max-width: 768px) {
+  .adminHeader {
+    padding: 0.9rem 1rem;
+  }
+  .headerContainer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .headerActions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .tabsContainer {
+    padding: 0 1rem;
+    gap: 0.5rem;
+  }
+  .tabBtn {
+    padding: 0.55rem 0.9rem;
+    font-size: 0.82rem;
+  }
+  .mainContent {
+    padding: 1.25rem 1rem 3rem;
+  }
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+  .searchAndFilter {
+    max-width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+  }
+  .createBtn {
+    width: 100%;
+    justify-content: center;
+  }
+  .formRow {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
+  .modalContent {
+    max-height: 94vh;
+  }
+  .modalForm {
+    padding: 1rem;
+  }
+}
+

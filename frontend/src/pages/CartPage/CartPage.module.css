@@ -266,3 +266,53 @@
     gap: 2rem;
   }
 }
+
+@media (max-width: 560px) {
+  .page {
+    padding: 1.5rem 1rem 3.5rem;
+  }
+  .title {
+    font-size: 1.35rem;
+    margin-bottom: 1.5rem;
+  }
+  .cartItem {
+    grid-template-columns: 80px 1fr;
+    gap: 0.85rem;
+    padding: 1.2rem 0;
+  }
+  .itemImage {
+    width: 80px;
+    height: 80px;
+  }
+  .itemName {
+    font-size: 0.88rem;
+  }
+  .itemPrice {
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+  }
+  .itemSubtotal {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    grid-column: 1 / -1;
+    width: 100%;
+    border-top: 1px dashed #f0f0f0;
+    padding-top: 0.6rem;
+    margin-top: 0.2rem;
+  }
+  .subtotalPrice {
+    font-size: 0.95rem;
+  }
+  .summary {
+    padding: 1.25rem 1rem;
+  }
+  .summaryTitle {
+    font-size: 1.05rem;
+  }
+  .checkoutBtn {
+    padding: 0.9rem;
+    font-size: 0.78rem;
+  }
+}
+

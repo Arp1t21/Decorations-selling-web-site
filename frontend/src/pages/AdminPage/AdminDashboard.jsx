@@ -273,24 +273,11 @@ const AdminDashboard = () => {
       </header>
 
       {/* Переключатель вкладок: Каталог товаров / Заказы покупателей */}
-      <div style={{ maxWidth: '1400px', margin: '1.2rem auto 0', padding: '0 2rem', display: 'flex', gap: '0.8rem' }}>
+      <div className={styles.tabsContainer}>
         <button
           type="button"
           onClick={() => setActiveTab('products')}
-          style={{
-            padding: '0.65rem 1.4rem',
-            borderRadius: '6px',
-            border: activeTab === 'products' ? '1px solid #B8860B' : '1px solid #ddd',
-            background: activeTab === 'products' ? '#B8860B' : '#fff',
-            color: activeTab === 'products' ? '#fff' : '#333',
-            fontWeight: 600,
-            fontSize: '0.9rem',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            transition: 'all 0.2s',
-          }}
+          className={`${styles.tabBtn} ${activeTab === 'products' ? styles.tabBtnActive : ''}`}
         >
           <Package size={17} />
           <span>Каталог товаров ({productsList.length})</span>
@@ -299,20 +286,7 @@ const AdminDashboard = () => {
         <button
           type="button"
           onClick={() => setActiveTab('orders')}
-          style={{
-            padding: '0.65rem 1.4rem',
-            borderRadius: '6px',
-            border: activeTab === 'orders' ? '1px solid #B8860B' : '1px solid #ddd',
-            background: activeTab === 'orders' ? '#B8860B' : '#fff',
-            color: activeTab === 'orders' ? '#fff' : '#333',
-            fontWeight: 600,
-            fontSize: '0.9rem',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            transition: 'all 0.2s',
-          }}
+          className={`${styles.tabBtn} ${activeTab === 'orders' ? styles.tabBtnActive : ''}`}
         >
           <ShoppingBag size={17} />
           <span>Заказы покупателей ({ordersList.length})</span>

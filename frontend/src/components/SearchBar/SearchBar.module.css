@@ -58,3 +58,37 @@
 .sortSelect:focus {
   border-color: #999;
 }
+
+@media (max-width: 640px) {
+  .searchBar {
+    width: 100%;
+    margin-bottom: 1.25rem;
+  }
+
+  .controlsGroup {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+  }
+
+  .searchInputWrapper {
+    width: 100%;
+  }
+
+  .searchInput {
+    padding: 0.6rem 2.2rem 0.6rem 0.8rem;
+    font-size: 0.88rem;
+    border-radius: 6px;
+    background-color: #fff;
+  }
+
+  .sortSelect {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.85rem;
+    border-radius: 6px;
+    background-color: #fff;
+  }
+}
+

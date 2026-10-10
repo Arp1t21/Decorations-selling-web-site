@@ -406,3 +406,50 @@
   visibility: visible;
   transform: translateY(-2px);
 }
+
+@media (max-width: 768px) {
+  .arrowBtn {
+    opacity: 0.85;
+    width: 24px;
+    height: 24px;
+  }
+  .favoriteBtn {
+    width: 28px;
+    height: 28px;
+    top: 6px;
+    right: 6px;
+  }
+  .discountBadge, .outOfStockBadge {
+    top: 6px;
+    left: 6px;
+    padding: 0.16rem 0.42rem;
+    font-size: 0.65rem;
+  }
+  .name {
+    font-size: 0.82rem;
+    min-height: 2.3em;
+    margin-bottom: 0.2rem;
+  }
+  .collection {
+    font-size: 0.7rem;
+    margin-bottom: 0.2rem;
+  }
+  .price {
+    font-size: 0.86rem;
+  }
+  .oldPrice {
+    font-size: 0.74rem;
+  }
+  .cartIconBtn, .editPenBtn {
+    width: 28px;
+    height: 28px;
+  }
+  .btnTooltip {
+    display: none !important;
+  }
+  .dotsWrapper {
+    bottom: 5px;
+    padding: 2px 5px;
+  }
+}
+

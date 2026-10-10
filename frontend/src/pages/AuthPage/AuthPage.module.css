@@ -591,3 +591,22 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 480px) {
+  .container {
+    padding: 1.5rem 1rem;
+  }
+  .card {
+    padding: 1.5rem 1.2rem;
+    border-radius: 8px;
+  }
+  .brandTitle {
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+  }
+  .profileAvatarWrapper {
+    width: 60px;
+    height: 60px;
+  }
+}
+

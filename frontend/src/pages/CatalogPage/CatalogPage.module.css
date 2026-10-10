@@ -51,11 +51,29 @@
 }
 
 @media (max-width: 768px) {
+  .pageHeader {
+    padding: 1.4rem 0 1rem;
+  }
+  .pageTitle {
+    font-size: 0.95rem;
+    letter-spacing: 1.5px;
+  }
   .catalogLayout {
     flex-direction: column;
-    padding: 0 1rem 3rem;
+    padding: 0 0.85rem 3rem;
+    gap: 0.5rem;
   }
   .productsGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 0.8rem;
+    row-gap: 1.6rem;
   }
 }
+
+@media (max-width: 360px) {
+  .productsGrid {
+    column-gap: 0.5rem;
+    row-gap: 1.2rem;
+  }
+}
+

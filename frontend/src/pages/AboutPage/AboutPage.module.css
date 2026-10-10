@@ -49,3 +49,25 @@
   font-size: 0.9rem;
   line-height: 1.6;
 }
+
+@media (max-width: 768px) {
+  .hero {
+    padding: 2.8rem 1.25rem;
+  }
+  .heroTitle {
+    font-size: 1.8rem;
+  }
+  .story {
+    padding: 2.5rem 1.25rem;
+  }
+  .storyText {
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+  .values {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding: 1.5rem 1.25rem 3rem;
+  }
+}
+

@@ -254,3 +254,30 @@
 .actionBtn:hover {
   background: #B8860B;
 }
+
+@media (max-width: 480px) {
+  .modal {
+    padding: 1.35rem 1.1rem;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+  .row {
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  .modalTitle {
+    font-size: 1.15rem;
+  }
+  .amountBox {
+    padding: 0.75rem 0.9rem;
+    font-size: 0.85rem;
+  }
+  .amountBox strong {
+    font-size: 1.1rem;
+  }
+  .submitBtn {
+    padding: 0.85rem 1rem;
+    font-size: 0.82rem;
+  }
+}
+
