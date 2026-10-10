@@ -61,15 +61,6 @@ export function AuthProvider({ children }) {
       setUser(data.user);
       return data;
     } catch (error) {
-      // Демо fallback при выключенном бэкенде для admin/admin123
-      if (username === 'admin' && password === 'admin123') {
-        const dummyToken = 'demo-admin-token-' + Date.now();
-        localStorage.setItem('aru_auth_token', dummyToken);
-        setToken(dummyToken);
-        const dummyUser = { username: 'admin', is_admin: true };
-        setUser(dummyUser);
-        return { access_token: dummyToken, user: dummyUser };
-      }
       throw error;
     }
   }, []);

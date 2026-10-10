@@ -7,6 +7,8 @@ import {
   updateProduct, 
   deleteProduct, 
   uploadImage,
+  fetchOrders,
+  updateOrderStatus,
   categories as defaultCategories, 
   collections as defaultCollections 
 } from '../../services/api';
@@ -21,7 +23,10 @@ import {
   Check, 
   AlertCircle, 
   Eye, 
-  Image as ImageIcon 
+  Image as ImageIcon,
+  ShoppingBag,
+  Package,
+  RefreshCw
 } from 'lucide-react';
 import styles from './AdminDashboard.module.css';
 
@@ -57,6 +62,12 @@ const AdminDashboard = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState('Все');
 
+  // Orders tab states
+  const [activeTab, setActiveTab] = useState('products'); // 'products' | 'orders'
+  const [ordersList, setOrdersList] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [orderFilterStatus, setOrderFilterStatus] = useState('Все');
+
   // Modal states
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
@@ -84,9 +95,40 @@ const AdminDashboard = () => {
     }
   };
 
+  const loadOrders = async () => {
+    setOrdersLoading(true);
+    try {
+      const data = await fetchOrders(orderFilterStatus === 'Все' ? null : orderFilterStatus);
+      setOrdersList(data || []);
+    } catch {
+      // ignore
+    } finally {
+      setOrdersLoading(false);
+    }
+  };
+
   useEffect(() => {
     loadData();
+    loadOrders();
   }, []);
+
+  useEffect(() => {
+    if (activeTab === 'orders') {
+      loadOrders();
+    }
+  }, [activeTab, orderFilterStatus]);
+
+  const handleUpdateOrderStatus = async (orderNumber, newStatus) => {
+    try {
+      await updateOrderStatus(orderNumber, newStatus);
+      setOrdersList((prev) =>
+        prev.map((o) => (o.order_number === orderNumber ? { ...o, status: newStatus } : o))
+      );
+      showNotification(`Статус заказа ${orderNumber} обновлен: ${newStatus}`);
+    } catch {
+      showNotification('Не удалось изменить статус заказа', 'error');
+    }
+  };
 
   const showNotification = (text, type = 'success') => {
     setStatusMessage({ text, type });
@@ -230,142 +272,312 @@ const AdminDashboard = () => {
         </div>
       </header>
 
-      {/* Уведомление */}
-      {statusMessage && (
-        <div className={`${styles.toast} ${statusMessage.type === 'error' ? styles.toastError : styles.toastSuccess}`}>
-          {statusMessage.type === 'error' ? <AlertCircle size={18} /> : <Check size={18} />}
-          <span>{statusMessage.text}</span>
-        </div>
-      )}
+      {/* Переключатель вкладок: Каталог товаров / Заказы покупателей */}
+      <div style={{ maxWidth: '1400px', margin: '1.2rem auto 0', padding: '0 2rem', display: 'flex', gap: '0.8rem' }}>
+        <button
+          type="button"
+          onClick={() => setActiveTab('products')}
+          style={{
+            padding: '0.65rem 1.4rem',
+            borderRadius: '6px',
+            border: activeTab === 'products' ? '1px solid #B8860B' : '1px solid #ddd',
+            background: activeTab === 'products' ? '#B8860B' : '#fff',
+            color: activeTab === 'products' ? '#fff' : '#333',
+            fontWeight: 600,
+            fontSize: '0.9rem',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            transition: 'all 0.2s',
+          }}
+        >
+          <Package size={17} />
+          <span>Каталог товаров ({productsList.length})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('orders')}
+          style={{
+            padding: '0.65rem 1.4rem',
+            borderRadius: '6px',
+            border: activeTab === 'orders' ? '1px solid #B8860B' : '1px solid #ddd',
+            background: activeTab === 'orders' ? '#B8860B' : '#fff',
+            color: activeTab === 'orders' ? '#fff' : '#333',
+            fontWeight: 600,
+            fontSize: '0.9rem',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            transition: 'all 0.2s',
+          }}
+        >
+          <ShoppingBag size={17} />
+          <span>Заказы покупателей ({ordersList.length})</span>
+        </button>
+      </div>
 
       <main className={styles.mainContent}>
-        {/* Панель статистики и фильтров */}
-        <div className={styles.toolbar}>
-          <div className={styles.searchAndFilter}>
-            <div className={styles.searchWrapper}>
-              <Search size={16} className={styles.searchIcon} />
-              <input
-                type="text"
-                placeholder="Поиск по названию изделия..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className={styles.searchInput}
-              />
+        {activeTab === 'orders' ? (
+          <div className={styles.tableCard}>
+            <div className={styles.tableHeader} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+              <h2 className={styles.tableTitle}>
+                Поступившие заказы ({ordersList.length})
+              </h2>
+              <div style={{ display: 'flex', gap: '0.8rem', alignItems: 'center' }}>
+                <select
+                  value={orderFilterStatus}
+                  onChange={(e) => setOrderFilterStatus(e.target.value)}
+                  className={styles.categorySelect}
+                >
+                  <option value="Все">Все статусы</option>
+                  <option value="pending">Ожидает оплаты (pending)</option>
+                  <option value="paid">Оплачен (paid)</option>
+                  <option value="shipped">Отправлен (shipped)</option>
+                  <option value="cancelled">Отменен (cancelled)</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={loadOrders}
+                  className={styles.createBtn}
+                  style={{ background: '#f5f5f5', color: '#222', border: '1px solid #ccc', padding: '0.45rem 0.85rem' }}
+                >
+                  <RefreshCw size={14} /> Обновить
+                </button>
+              </div>
             </div>
 
-            <select
-              value={filterCategory}
-              onChange={(e) => setFilterCategory(e.target.value)}
-              className={styles.categorySelect}
-            >
-              <option value="Все">Все категории</option>
-              {defaultCategories.map((cat) => (
-                <option key={cat} value={cat}>{cat}</option>
-              ))}
-            </select>
-          </div>
-
-          <button onClick={handleOpenCreateModal} className={styles.createBtn}>
-            <Plus size={18} /> Добавить товар
-          </button>
-        </div>
-
-        {/* Таблица товаров */}
-        <div className={styles.tableCard}>
-          <div className={styles.tableHeader}>
-            <h2 className={styles.tableTitle}>
-              Каталог украшений ({filteredProducts.length})
-            </h2>
-          </div>
-
-          {loading ? (
-            <div className={styles.loadingState}>Загрузка данных каталога...</div>
-          ) : filteredProducts.length === 0 ? (
-            <div className={styles.emptyState}>Товары не найдены</div>
-          ) : (
-            <div className={styles.tableResponsive}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Фото</th>
-                    <th>Название изделия</th>
-                    <th>Категория</th>
-                    <th>Коллекция</th>
-                    <th>Стоимость</th>
-                    <th>Наличие</th>
-                    <th className={styles.actionsCol}>Действия</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredProducts.map((product) => (
-                    <tr key={product.id}>
-                      <td className={styles.thumbCol}>
-                        <img 
-                          src={product.image} 
-                          alt={product.name} 
-                          className={styles.thumbImage} 
-                        />
-                      </td>
-                      <td className={styles.nameCol}>
-                        <strong>{product.name}</strong>
-                        {product.material && (
-                          <div className={styles.tableMaterialTag}>{product.material}</div>
-                        )}
-                        {product.description && (
-                          <p className={styles.shortDesc}>{product.description}</p>
-                        )}
-                      </td>
-                      <td>
-                        <span className={styles.categoryBadge}>{product.category}</span>
-                      </td>
-                      <td>{product.collection}</td>
-                      <td className={styles.priceCol}>
-                        <div className={styles.tablePriceBlock}>
-                          <span className={product.old_price && product.old_price > product.price ? styles.tablePriceDiscount : ''}>
-                            {formatPrice(product.price)}
-                          </span>
-                          {product.old_price && product.old_price > product.price && (
-                            <div className={styles.tableOldPriceLine}>
-                              <span className={styles.tableOldPrice}>{formatPrice(product.old_price)}</span>
-                              <span className={styles.tableDiscountBadge}>
-                                -{product.discount_percent || Math.round((1 - product.price / product.old_price) * 100)}%
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                      </td>
-                      <td>
-                        <span className={product.in_stock !== false ? styles.stockIn : styles.stockOut}>
-                          {product.in_stock !== false 
-                            ? 'В наличии' 
-                            : (product.expected_date ? `Ожидается: ${product.expected_date}` : 'Под заказ')}
-                        </span>
-                      </td>
-                      <td className={styles.actionsCol}>
-                        <div className={styles.actionButtons}>
-                          <button
-                            onClick={() => handleOpenEditModal(product)}
-                            className={styles.editBtn}
-                            title="Редактировать параметры"
-                          >
-                            <Edit2 size={16} />
-                          </button>
-                          <button
-                            onClick={() => setDeleteConfirmId(product.id)}
-                            className={styles.deleteBtn}
-                            title="Удалить товар"
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        </div>
-                      </td>
+            {ordersLoading ? (
+              <div className={styles.loadingState}>Загрузка списка заказов...</div>
+            ) : ordersList.length === 0 ? (
+              <div className={styles.emptyState}>Заказы отсутствуют</div>
+            ) : (
+              <div className={styles.tableResponsive}>
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      <th>Номер заказа</th>
+                      <th>Покупатель</th>
+                      <th>Контакты и доставка</th>
+                      <th>Состав заказа</th>
+                      <th>Сумма</th>
+                      <th>Статус заказа</th>
                     </tr>
+                  </thead>
+                  <tbody>
+                    {ordersList.map((order) => {
+                      let items = [];
+                      try {
+                        items = JSON.parse(order.items_json || '[]');
+                      } catch {
+                        items = [];
+                      }
+                      return (
+                        <tr key={order.id}>
+                          <td>
+                            <strong>{order.order_number}</strong>
+                            <div style={{ fontSize: '0.75rem', color: '#888', marginTop: '2px' }}>
+                              {order.created_at ? new Date(order.created_at).toLocaleString('ru-RU') : '—'}
+                            </div>
+                          </td>
+                          <td>
+                            <strong>{order.customer_name}</strong>
+                          </td>
+                          <td>
+                            <div>📞 {order.customer_phone}</div>
+                            {order.customer_email && <div style={{ fontSize: '0.8rem', color: '#666' }}>✉️ {order.customer_email}</div>}
+                            {order.delivery_address && <div style={{ fontSize: '0.8rem', color: '#444', marginTop: '2px' }}>📍 {order.delivery_address}</div>}
+                          </td>
+                          <td>
+                            <div style={{ fontSize: '0.85rem' }}>
+                              {items.map((it, idx) => (
+                                <div key={idx} style={{ marginBottom: '2px' }}>
+                                  • {it.name} × {it.quantity} шт. ({formatPrice(it.price)})
+                                </div>
+                              ))}
+                            </div>
+                          </td>
+                          <td>
+                            <strong style={{ color: '#B8860B', fontSize: '1rem' }}>
+                              {formatPrice(order.total_amount)}
+                            </strong>
+                          </td>
+                          <td>
+                            <select
+                              value={order.status}
+                              onChange={(e) => handleUpdateOrderStatus(order.order_number, e.target.value)}
+                              style={{
+                                padding: '0.35rem 0.6rem',
+                                borderRadius: '4px',
+                                fontSize: '0.85rem',
+                                fontWeight: '600',
+                                border: '1px solid #ccc',
+                                cursor: 'pointer',
+                                background:
+                                  order.status === 'paid'
+                                    ? '#e6f7ec'
+                                    : order.status === 'shipped'
+                                    ? '#e6f0ff'
+                                    : order.status === 'cancelled'
+                                    ? '#fdf2f2'
+                                    : '#fff8e6',
+                                color:
+                                  order.status === 'paid'
+                                    ? '#27ae60'
+                                    : order.status === 'shipped'
+                                    ? '#2980b9'
+                                    : order.status === 'cancelled'
+                                    ? '#c0392b'
+                                    : '#d35400',
+                              }}
+                            >
+                              <option value="pending">Ожидает оплаты</option>
+                              <option value="paid">Оплачен</option>
+                              <option value="shipped">Отправлен</option>
+                              <option value="cancelled">Отменен</option>
+                            </select>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        ) : (
+          <>
+            {/* Панель статистики и фильтров */}
+            <div className={styles.toolbar}>
+              <div className={styles.searchAndFilter}>
+                <div className={styles.searchWrapper}>
+                  <Search size={16} className={styles.searchIcon} />
+                  <input
+                    type="text"
+                    placeholder="Поиск по названию изделия..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className={styles.searchInput}
+                  />
+                </div>
+
+                <select
+                  value={filterCategory}
+                  onChange={(e) => setFilterCategory(e.target.value)}
+                  className={styles.categorySelect}
+                >
+                  <option value="Все">Все категории</option>
+                  {defaultCategories.map((cat) => (
+                    <option key={cat} value={cat}>{cat}</option>
                   ))}
-                </tbody>
-              </table>
+                </select>
+              </div>
+
+              <button onClick={handleOpenCreateModal} className={styles.createBtn}>
+                <Plus size={18} /> Добавить товар
+              </button>
             </div>
-          )}
-        </div>
+
+            {/* Таблица товаров */}
+            <div className={styles.tableCard}>
+              <div className={styles.tableHeader}>
+                <h2 className={styles.tableTitle}>
+                  Каталог украшений ({filteredProducts.length})
+                </h2>
+              </div>
+
+              {loading ? (
+                <div className={styles.loadingState}>Загрузка данных каталога...</div>
+              ) : filteredProducts.length === 0 ? (
+                <div className={styles.emptyState}>Товары не найдены</div>
+              ) : (
+                <div className={styles.tableResponsive}>
+                  <table className={styles.table}>
+                    <thead>
+                      <tr>
+                        <th>Фото</th>
+                        <th>Название изделия</th>
+                        <th>Категория</th>
+                        <th>Коллекция</th>
+                        <th>Стоимость</th>
+                        <th>Наличие</th>
+                        <th className={styles.actionsCol}>Действия</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredProducts.map((product) => (
+                        <tr key={product.id}>
+                          <td className={styles.thumbCol}>
+                            <img 
+                              src={product.image} 
+                              alt={product.name} 
+                              className={styles.thumbImage} 
+                            />
+                          </td>
+                          <td className={styles.nameCol}>
+                            <strong>{product.name}</strong>
+                            {product.material && (
+                              <div className={styles.tableMaterialTag}>{product.material}</div>
+                            )}
+                            {product.description && (
+                              <p className={styles.shortDesc}>{product.description}</p>
+                            )}
+                          </td>
+                          <td>
+                            <span className={styles.categoryBadge}>{product.category}</span>
+                          </td>
+                          <td>{product.collection}</td>
+                          <td className={styles.priceCol}>
+                            <div className={styles.tablePriceBlock}>
+                              <span className={product.old_price && product.old_price > product.price ? styles.tablePriceDiscount : ''}>
+                                {formatPrice(product.price)}
+                              </span>
+                              {product.old_price && product.old_price > product.price && (
+                                <div className={styles.tableOldPriceLine}>
+                                  <span className={styles.tableOldPrice}>{formatPrice(product.old_price)}</span>
+                                  <span className={styles.tableDiscountBadge}>
+                                    -{product.discount_percent || Math.round((1 - product.price / product.old_price) * 100)}%
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                          </td>
+                          <td>
+                            <span className={product.in_stock !== false ? styles.stockIn : styles.stockOut}>
+                              {product.in_stock !== false 
+                                ? 'В наличии' 
+                                : (product.expected_date ? `Ожидается: ${product.expected_date}` : 'Под заказ')}
+                            </span>
+                          </td>
+                          <td className={styles.actionsCol}>
+                            <div className={styles.actionButtons}>
+                              <button
+                                onClick={() => handleOpenEditModal(product)}
+                                className={styles.editBtn}
+                                title="Редактировать параметры"
+                              >
+                                <Edit2 size={16} />
+                              </button>
+                              <button
+                                onClick={() => setDeleteConfirmId(product.id)}
+                                className={styles.deleteBtn}
+                                title="Удалить товар"
+                              >
+                                <Trash2 size={16} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </>
+        )}
       </main>
 
       {/* Модальное окно создания / редактирования */}

@@ -144,7 +144,7 @@ async def seed_data(db: AsyncSession):
         )
         db.add(admin)
         await db.commit()
-        logger.info(f"Создан администратор по умолчанию: {ADMIN_USERNAME} / {ADMIN_PASSWORD}")
+        logger.info(f"Создан администратор по умолчанию: {ADMIN_USERNAME}")
     else:
         logger.info(f"Администратор '{ADMIN_USERNAME}' уже существует в базе")
 

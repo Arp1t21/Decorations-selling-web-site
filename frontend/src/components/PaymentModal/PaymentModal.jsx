@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { CreditCard, Lock, CheckCircle2, X } from 'lucide-react';
+import { createOrder } from '../../services/api';
 import styles from './PaymentModal.module.css';
 
 function formatCardNumber(value) {
@@ -26,41 +27,80 @@ function formatExpiry(value) {
   return v;
 }
 
-export default function PaymentModal({ isOpen, onClose, totalAmount, onSuccess }) {
+export default function PaymentModal({ isOpen, onClose, totalAmount, cartItems = [], user = null, onSuccess }) {
   const [cardNumber, setCardNumber] = useState('');
-  const [cardHolder, setCardHolder] = useState('');
+  const [cardHolder, setCardHolder] = useState(user?.username ? user.username.toUpperCase() : '');
+  const [phone, setPhone] = useState(user?.phone || '');
+  const [address, setAddress] = useState(user?.address || user?.city || '');
   const [expiry, setExpiry] = useState('');
   const [cvv, setCvv] = useState('');
   const [processing, setProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [orderNumber, setOrderNumber] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    if (user) {
+      if (!cardHolder && user.username) setCardHolder(user.username.toUpperCase());
+      if (!phone && user.phone) setPhone(user.phone);
+      if (!address && (user.address || user.city)) setAddress(user.address || user.city);
+    }
+  }, [user]);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrorMsg('');
+
     if (!cardNumber || !cardHolder || !expiry || !cvv) {
-      alert('Пожалуйста, заполните все поля карты');
+      setErrorMsg('Пожалуйста, заполните все данные карты');
+      return;
+    }
+
+    if (!phone) {
+      setErrorMsg('Пожалуйста, укажите контактный телефон для доставки');
       return;
     }
 
     setProcessing(true);
 
-    // Simulate bank card payment processing
-    setTimeout(() => {
-      setProcessing(false);
+    try {
+      // 1. Формируем реальный заказ для бэкенда FastAPI + PostgreSQL
+      const orderPayload = {
+        customer_name: cardHolder.trim() || user?.username || 'Покупатель ARU STONE',
+        customer_phone: phone.trim(),
+        customer_email: user?.email || undefined,
+        delivery_address: address.trim() || 'Самовывоз / Уточнить при подтверждении',
+        items: cartItems.map(({ product, quantity }) => ({
+          product_id: product.id,
+          name: product.name,
+          price: product.price,
+          quantity: quantity,
+        })),
+        payment_method: 'card',
+      };
+
+      const result = await createOrder(orderPayload);
+      const confirmedNumber = result?.order_number || ('ARU-' + Date.now().toString().slice(-6));
+
+      setOrderNumber(confirmedNumber);
       setIsSuccess(true);
-      const randomOrder = 'ARU-' + Math.floor(100000 + Math.random() * 900000);
-      setOrderNumber(randomOrder);
+
       if (onSuccess) {
-        onSuccess(randomOrder);
+        onSuccess(confirmedNumber);
       }
-    }, 1500);
+    } catch (err) {
+      setErrorMsg(err.message || 'Ошибка оформления заказа');
+    } finally {
+      setProcessing(false);
+    }
   };
 
   const handleClose = () => {
     setIsSuccess(false);
     setProcessing(false);
+    setErrorMsg('');
     onClose();
   };
 
@@ -104,9 +144,38 @@ export default function PaymentModal({ isOpen, onClose, totalAmount, onSuccess }
               <strong>{formatPrice(totalAmount)}</strong>
             </div>
 
+            {errorMsg && (
+              <div style={{ color: '#c0392b', background: '#fdf2f2', padding: '0.6rem 0.8rem', borderRadius: '6px', fontSize: '0.85rem', marginBottom: '1rem', border: '1px solid #f5c6cb' }}>
+                {errorMsg}
+              </div>
+            )}
+
             <form onSubmit={handleSubmit} className={styles.form}>
               <div className={styles.field}>
-                <label className={styles.label}>Номер карты</label>
+                <label className={styles.label}>Телефон для связи *</label>
+                <input
+                  type="tel"
+                  placeholder="+7 (700) 123-45-67"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className={styles.input}
+                  required
+                />
+              </div>
+
+              <div className={styles.field}>
+                <label className={styles.label}>Адрес доставки (город, улица, дом)</label>
+                <input
+                  type="text"
+                  placeholder="г. Алматы, пр. Абая 52, кв. 14"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  className={styles.input}
+                />
+              </div>
+
+              <div className={styles.field}>
+                <label className={styles.label}>Номер карты *</label>
                 <div className={styles.inputWrapper}>
                   <input
                     type="text"

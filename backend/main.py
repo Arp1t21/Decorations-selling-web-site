@@ -1,3 +1,4 @@
+import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -34,10 +35,24 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-# Разрешаем CORS для запросов с фронтенда (React / Vite)
+# Разрешаем CORS для запросов с фронтенда (поддержка IP сервера, домена и localhost)
+cors_env = os.getenv("CORS_ORIGINS", "")
+allowed_origins = [orig.strip() for orig in cors_env.split(",") if orig.strip()] if cors_env else [
+    "http://89.126.193.200",
+    "https://89.126.193.200",
+    "http://aru-stone.kz",
+    "https://aru-stone.kz",
+    "http://www.aru-stone.kz",
+    "https://www.aru-stone.kz",
+    "http://localhost:3000",
+    "http://localhost:5173",
+    "http://127.0.0.1:3000",
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], # В продакшене можно указать конкретный домен https://arustone.kz
+    allow_origins=allowed_origins,
+    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1|89\.126\.193\.200|.*aru-stone\.kz)(:\d+)?",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

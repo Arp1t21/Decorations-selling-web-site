@@ -1,12 +1,13 @@
 import json
 import random
+from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, status
 from typing import List, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
 from ..database import get_db
-from ..models import Order, User
+from ..models import Order, Product, User
 from ..schemas import OrderCreate, OrderResponse, OrderUpdateStatus, PaymentSessionResponse
 from ..auth import get_current_admin
 from ..logger import logger
@@ -20,7 +21,7 @@ async def create_order_and_payment_session(
 ):
     """
     Создание заказа покупателем и генерация платёжной сессии.
-    1. Рассчитывает точную сумму заказа в ₸;
+    1. Рассчитывает точную сумму заказа в ₸, проверяя актуальные цены в базе данных;
     2. Генерирует уникальный номер заказа (ARU-XXXXXX);
     3. Сохраняет заказ в базе данных PostgreSQL со статусом 'pending';
     4. Возвращает ссылку на оплату.
@@ -31,12 +32,33 @@ async def create_order_and_payment_session(
             detail="Корзина не может быть пустой",
         )
 
-    # Расчёт суммы заказа
-    total_amount = sum(item.price * item.quantity for item in order_data.items)
-    order_number = f"ARU-{random.randint(100000, 999999)}"
+    # Верификация цен по базе данных (защита от изменения цен на клиенте)
+    product_ids = [item.product_id for item in order_data.items]
+    result = await db.execute(select(Product).where(Product.id.in_(product_ids)))
+    products_db = {p.id: p for p in result.scalars().all()}
+
+    verified_items = []
+    total_amount = 0
+    for item in order_data.items:
+        db_product = products_db.get(item.product_id)
+        # Если товар найден в базе — берем подтвержденную цену из БД, иначе цену из запроса
+        price = db_product.price if db_product else max(item.price, 0)
+        name = db_product.name if db_product else item.name
+        qty = max(item.quantity, 1)
+        total_amount += price * qty
+        verified_items.append({
+            "product_id": item.product_id,
+            "name": name,
+            "price": price,
+            "quantity": qty
+        })
+
+    # Уникальный номер заказа с временным штампом для исключения коллизий
+    now_str = datetime.now().strftime("%y%m%d%H%M")
+    order_number = f"ARU-{now_str}-{random.randint(100, 999)}"
 
     # Сериализация списка товаров в JSON для надёжного хранения
-    items_serialized = json.dumps([item.model_dump() for item in order_data.items], ensure_ascii=False)
+    items_serialized = json.dumps(verified_items, ensure_ascii=False)
 
     new_order = Order(
         order_number=order_number,

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
+import { useAuth } from '../../context/AuthContext';
 import { Trash2, Plus, Minus, ShoppingBag, ShieldCheck } from 'lucide-react';
 import PaymentModal from '../../components/PaymentModal/PaymentModal';
 import styles from './CartPage.module.css';
@@ -11,6 +12,7 @@ const formatPrice = (price) => {
 
 const CartPage = () => {
   const { cartItems, removeFromCart, updateQuantity, getCartTotal, clearCart } = useCart();
+  const { user } = useAuth();
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
 
   const handleCheckout = () => {
@@ -119,6 +121,8 @@ const CartPage = () => {
         isOpen={isPaymentOpen}
         onClose={() => setIsPaymentOpen(false)}
         totalAmount={getCartTotal()}
+        cartItems={cartItems}
+        user={user}
         onSuccess={handlePaymentSuccess}
       />
     </div>

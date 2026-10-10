@@ -79,8 +79,8 @@ export default function AuthPage() {
         setAuthError('Пароли не совпадают');
         return;
       }
-      if (password.length < 4) {
-        setAuthError('Пароль должен содержать не менее 4 символов');
+      if (password.length < 6) {
+        setAuthError('Пароль должен содержать не менее 6 символов');
         return;
       }
 
@@ -536,12 +536,18 @@ export default function AuthPage() {
             <input
               type="password"
               required
+              minLength={isRegisterTab ? 6 : undefined}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Введите пароль"
+              placeholder={isRegisterTab ? "Придумайте надежный пароль (от 6 символов)" : "Введите пароль"}
               className={styles.input}
               autoComplete={isRegisterTab ? 'new-password' : 'current-password'}
             />
+            {isRegisterTab && (
+              <span className={styles.inputHint}>
+                Используйте уникальный пароль, чтобы браузер не выдавал предупреждений об общеизвестных утечках.
+              </span>
+            )}
           </div>
 
           {isRegisterTab && (
@@ -550,6 +556,7 @@ export default function AuthPage() {
               <input
                 type="password"
                 required
+                minLength={6}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Повторите пароль"

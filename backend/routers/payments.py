@@ -1,3 +1,4 @@
+import os
 from fastapi import APIRouter, Depends, HTTPException, status, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
@@ -18,6 +19,20 @@ async def payment_gateway_webhook(request: Request, db: AsyncSession = Depends(g
     3. Автоматически переводит статус в 'paid' (Оплачен);
     4. Записывает ID транзакции банка в базу данных PostgreSQL.
     """
+    secret_key = os.getenv("PAYMENT_SECRET_KEY")
+    if secret_key:
+        auth_token = (
+            request.headers.get("X-Payment-Signature")
+            or request.headers.get("X-Signature")
+            or request.headers.get("Authorization")
+        )
+        if not auth_token or secret_key not in auth_token:
+            logger.warning(f"Несанкционированная попытка вызова платёжного вебхука")
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Недействительная цифровая подпись платёжного шлюза",
+            )
+
     try:
         payload = await request.json()
     except Exception:

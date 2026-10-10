@@ -125,17 +125,21 @@ async def update_user_profile(
 
     # Если меняется пароль
     if data.new_password:
-        if len(data.new_password) < 4:
+        if len(data.new_password) < 6:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Новый пароль должен содержать минимум 4 символа",
+                detail="Новый пароль должен содержать минимум 6 символов",
             )
-        if data.current_password:
-            if not verify_password(data.current_password, current_user.hashed_password):
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="Неверный текущий пароль",
-                )
+        if not data.current_password:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Для смены пароля необходимо указать текущий пароль",
+            )
+        if not verify_password(data.current_password, current_user.hashed_password):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Неверный текущий пароль",
+            )
         current_user.hashed_password = get_password_hash(data.new_password)
 
     await db.commit()

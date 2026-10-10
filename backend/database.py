@@ -1,7 +1,7 @@
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 from sqlalchemy.orm import declarative_base
-from .config import DATABASE_URL, FALLBACK_SQLITE_URL
+from .config import DATABASE_URL, FALLBACK_SQLITE_URL, is_in_docker
 from .logger import logger
 
 Base = declarative_base()
@@ -20,6 +20,9 @@ logger.info(f"Инициализация подключения к БД: {safe_l
 try:
     engine = create_async_engine(target_url, echo=False)
 except Exception as e:
+    if is_in_docker:
+        logger.error(f"Не удалось инициализировать движок PostgreSQL в Docker ({safe_log_url}): {e}")
+        raise e
     logger.warning(f"Не удалось инициализировать движок для {safe_log_url}: {e}. Используем локальный SQLite fallback.")
     target_url = FALLBACK_SQLITE_URL
     engine = create_async_engine(target_url, echo=False)
@@ -81,6 +84,9 @@ async def init_db():
                         pass
         logger.info(f"База данных успешно подключена ({target_url})")
     except Exception as e:
+        if is_in_docker:
+            logger.error(f"Критическая ошибка подключения к PostgreSQL в Docker: {DATABASE_URL} ({e}).")
+            raise e
         logger.warning(f"Ошибка подключения к {DATABASE_URL} ({e}). Переключаемся на локальную базу {FALLBACK_SQLITE_URL}...")
         engine = create_async_engine(FALLBACK_SQLITE_URL, echo=False)
         AsyncSessionLocal = async_sessionmaker(
