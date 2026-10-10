@@ -79,6 +79,13 @@ const ProductPage = () => {
   const [editImages, setEditImages] = useState([]); // массив до 10 фотографий
   const [editInStock, setEditInStock] = useState(true);
   const [editExpectedDate, setEditExpectedDate] = useState('');
+  const [editMaterial, setEditMaterial] = useState('');
+  const [editWeight, setEditWeight] = useState('');
+  const [editLength, setEditLength] = useState('');
+  const [editSize, setEditSize] = useState('');
+  const [editExtraDetails, setEditExtraDetails] = useState('');
+  const [editOldPrice, setEditOldPrice] = useState('');
+  const [editDiscountPercent, setEditDiscountPercent] = useState('');
 
   // Drag and Drop состояния для фотографий
   const [draggedIdx, setDraggedIdx] = useState(null);
@@ -118,6 +125,13 @@ const ProductPage = () => {
       setEditImages(imgs);
       setEditInStock(product.in_stock ?? true);
       setEditExpectedDate(product.expected_date || '');
+      setEditMaterial(product.material || '');
+      setEditWeight(product.weight || '');
+      setEditLength(product.length || '');
+      setEditSize(product.size || '');
+      setEditExtraDetails(product.extra_details || '');
+      setEditOldPrice(product.old_price ? String(product.old_price) : '');
+      setEditDiscountPercent(product.discount_percent ? String(product.discount_percent) : '');
     }
   }, [product]);
 
@@ -130,6 +144,17 @@ const ProductPage = () => {
 
   const fav = product ? isFavorite(product.id) : false;
   const isOutOfStock = product ? (product.in_stock === false) : false;
+  const hasProductDiscount = Boolean(
+    (product?.old_price && product?.old_price > product?.price) || 
+    (product?.discount_percent && product?.discount_percent > 0)
+  );
+  const productDiscountPercent = product?.discount_percent 
+    ? product.discount_percent 
+    : (product?.old_price && product?.price ? Math.round(((product.old_price - product.price) / product.old_price) * 100) : null);
+
+  const hasSpecifications = Boolean(
+    product && (product.material || product.weight || product.length || product.size || product.extra_details)
+  );
 
   if (!product && productsList.length > 0) {
     return (
@@ -175,6 +200,13 @@ const ProductPage = () => {
     setEditImages(productImages);
     setEditInStock(product.in_stock ?? true);
     setEditExpectedDate(product.expected_date || '');
+    setEditMaterial(product.material || '');
+    setEditWeight(product.weight || '');
+    setEditLength(product.length || '');
+    setEditSize(product.size || '');
+    setEditExtraDetails(product.extra_details || '');
+    setEditOldPrice(product.old_price ? String(product.old_price) : '');
+    setEditDiscountPercent(product.discount_percent ? String(product.discount_percent) : '');
     setFeedbackMessage({ type: '', text: '' });
   };
 
@@ -296,6 +328,14 @@ const ProductPage = () => {
     setFeedbackMessage({ type: '', text: '' });
 
     try {
+      let numOldPrice = editOldPrice ? Number(editOldPrice) : null;
+      let numDiscount = editDiscountPercent ? Number(editDiscountPercent) : null;
+      if (numOldPrice && numOldPrice > numPrice && !numDiscount) {
+        numDiscount = Math.round(((numOldPrice - numPrice) / numOldPrice) * 100);
+      } else if (numDiscount && numDiscount > 0 && !numOldPrice) {
+        numOldPrice = Math.round(numPrice / (1 - numDiscount / 100));
+      }
+
       const updatedData = {
         name: editName.trim(),
         price: numPrice,
@@ -306,6 +346,13 @@ const ProductPage = () => {
         images: editImages,
         in_stock: editInStock,
         expected_date: !editInStock ? editExpectedDate : null,
+        material: editMaterial.trim() || null,
+        weight: editWeight.trim() || null,
+        length: editLength.trim() || null,
+        size: editSize.trim() || null,
+        extra_details: editExtraDetails.trim() || null,
+        old_price: numOldPrice,
+        discount_percent: numDiscount,
       };
 
       const result = await updateProduct(product.id, updatedData);
@@ -606,6 +653,112 @@ const ProductPage = () => {
                 </div>
               </div>
 
+              {/* Скидка на товар (необязательно) */}
+              <div className={styles.adminSectionCard}>
+                <div className={styles.adminSectionHeader}>
+                  <span className={styles.adminSectionTitle}>Скидка на товар (необязательно)</span>
+                </div>
+                <div className={styles.editRowGrid}>
+                  <div className={styles.editSubGroup}>
+                    <label className={styles.editLabelSmall}>Старая цена до скидки (₸):</label>
+                    <input
+                      type="number"
+                      value={editOldPrice}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setEditOldPrice(val);
+                        if (val && editPrice && Number(val) > Number(editPrice)) {
+                          setEditDiscountPercent(String(Math.round(((Number(val) - Number(editPrice)) / Number(val)) * 100)));
+                        }
+                      }}
+                      className={styles.inlinePriceInput}
+                      placeholder="Напр.: 35000"
+                      min="1"
+                    />
+                  </div>
+                  <div className={styles.editSubGroup}>
+                    <label className={styles.editLabelSmall}>Процент скидки (%):</label>
+                    <input
+                      type="number"
+                      value={editDiscountPercent}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setEditDiscountPercent(val);
+                        if (val && editPrice && Number(val) > 0 && Number(val) < 100) {
+                          setEditOldPrice(String(Math.round(Number(editPrice) / (1 - Number(val) / 100))));
+                        }
+                      }}
+                      className={styles.inlinePriceInput}
+                      placeholder="Напр.: 20"
+                      min="1"
+                      max="99"
+                    />
+                  </div>
+                </div>
+                <span className={styles.helperNoticeText}>
+                  Если указать старую цену выше текущей, на карточке и странице товара появится скидочный бейдж и перечеркнутая цена.
+                </span>
+              </div>
+
+              {/* Характеристики украшения (необязательно) */}
+              <div className={styles.adminSectionCard}>
+                <div className={styles.adminSectionHeader}>
+                  <span className={styles.adminSectionTitle}>Характеристики изделия (необязательно)</span>
+                </div>
+                <div className={styles.editRowGrid}>
+                  <div className={styles.editSubGroup}>
+                    <label className={styles.editLabelSmall}>Материал:</label>
+                    <input
+                      type="text"
+                      value={editMaterial}
+                      onChange={(e) => setEditMaterial(e.target.value)}
+                      className={styles.inlineTextInput}
+                      placeholder="Напр.: Малахит, позолота 18K"
+                    />
+                  </div>
+                  <div className={styles.editSubGroup}>
+                    <label className={styles.editLabelSmall}>Вес:</label>
+                    <input
+                      type="text"
+                      value={editWeight}
+                      onChange={(e) => setEditWeight(e.target.value)}
+                      className={styles.inlineTextInput}
+                      placeholder="Напр.: 14.5 г"
+                    />
+                  </div>
+                  <div className={styles.editSubGroup}>
+                    <label className={styles.editLabelSmall}>Длина:</label>
+                    <input
+                      type="text"
+                      value={editLength}
+                      onChange={(e) => setEditLength(e.target.value)}
+                      className={styles.inlineTextInput}
+                      placeholder="Напр.: 45 см (+5 см)"
+                    />
+                  </div>
+                  <div className={styles.editSubGroup}>
+                    <label className={styles.editLabelSmall}>Размер:</label>
+                    <input
+                      type="text"
+                      value={editSize}
+                      onChange={(e) => setEditSize(e.target.value)}
+                      className={styles.inlineTextInput}
+                      placeholder="Напр.: 17.5 или Универсальный"
+                    />
+                  </div>
+                </div>
+                <div className={styles.editSubGroupFull}>
+                  <label className={styles.editLabelSmall}>Другое / Дополнительно:</label>
+                  <input
+                    type="text"
+                    value={editExtraDetails}
+                    onChange={(e) => setEditExtraDetails(e.target.value)}
+                    className={styles.inlineTextInput}
+                    placeholder="Напр.: Замок: карабин с фирменной гравировкой"
+                  />
+                </div>
+              </div>
+
               {/* Наличие и дата появления (Требование 2) */}
               <div className={styles.stockConfigCard}>
                 <label className={styles.checkboxWrapper}>
@@ -690,7 +843,24 @@ const ProductPage = () => {
             <>
               <div className={styles.collection}>Коллекция: {product.collection}</div>
               <h1 className={styles.productName}>{product.name}</h1>
-              <div className={styles.price}>{formatPrice(product.price)}</div>
+              
+              {/* Блок цены с поддержкой скидок */}
+              <div className={styles.priceContainer}>
+                <span className={`${styles.price} ${hasProductDiscount ? styles.priceWithDiscount : ''}`}>
+                  {formatPrice(product.price)}
+                </span>
+                {hasProductDiscount && product.old_price && (
+                  <div className={styles.discountMetaInline}>
+                    <span className={styles.oldPrice}>{formatPrice(product.old_price)}</span>
+                    <span className={styles.discountBadge}>-{productDiscountPercent}%</span>
+                  </div>
+                )}
+              </div>
+              {hasProductDiscount && product.old_price && (
+                <div className={styles.savingsNotice}>
+                  Экономия: <strong>{formatPrice(product.old_price - product.price)}</strong>
+                </div>
+              )}
 
               {/* Лейбл об отсутствии товара и дате поступления */}
               {isOutOfStock && (
@@ -714,6 +884,50 @@ const ProductPage = () => {
               <div className={styles.description}>
                 {product.description || 'Изысканное дизайнерское украшение ручной работы из натуральных полудрагоценных камней.'}
               </div>
+
+              {/* Характеристики изделия (Материал, Вес, Длина, Размер, Другое) */}
+              {hasSpecifications && (
+                <div className={styles.specificationsCard}>
+                  <h3 className={styles.specificationsHeading}>Характеристики изделия</h3>
+                  <div className={styles.specificationsList}>
+                    {product.material && (
+                      <div className={styles.specRow}>
+                        <span className={styles.specKey}>Материал</span>
+                        <span className={styles.specDots}></span>
+                        <span className={styles.specVal}>{product.material}</span>
+                      </div>
+                    )}
+                    {product.weight && (
+                      <div className={styles.specRow}>
+                        <span className={styles.specKey}>Вес</span>
+                        <span className={styles.specDots}></span>
+                        <span className={styles.specVal}>{product.weight}</span>
+                      </div>
+                    )}
+                    {product.length && (
+                      <div className={styles.specRow}>
+                        <span className={styles.specKey}>Длина</span>
+                        <span className={styles.specDots}></span>
+                        <span className={styles.specVal}>{product.length}</span>
+                      </div>
+                    )}
+                    {product.size && (
+                      <div className={styles.specRow}>
+                        <span className={styles.specKey}>Размер</span>
+                        <span className={styles.specDots}></span>
+                        <span className={styles.specVal}>{product.size}</span>
+                      </div>
+                    )}
+                    {product.extra_details && (
+                      <div className={styles.specRow}>
+                        <span className={styles.specKey}>Дополнительно</span>
+                        <span className={styles.specDots}></span>
+                        <span className={styles.specVal}>{product.extra_details}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
 
               <div className={styles.features}>
                 <div className={styles.featureItem}>

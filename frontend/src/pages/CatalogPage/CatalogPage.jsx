@@ -44,7 +44,15 @@ const CatalogPage = () => {
   const filteredProducts = useMemo(() => {
     let result = productsList;
     if (categoryQuery !== 'Все') {
-      result = result.filter(p => p.category === categoryQuery);
+      if (categoryQuery === 'СКИДКИ') {
+        result = result.filter(p => 
+          (p.old_price && p.old_price > p.price) || 
+          (p.discount_percent && p.discount_percent > 0) || 
+          p.category === 'СКИДКИ'
+        );
+      } else {
+        result = result.filter(p => p.category === categoryQuery);
+      }
     }
     if (searchQuery) {
       result = result.filter(p => p.name.toLowerCase().includes(searchQuery.toLowerCase()));

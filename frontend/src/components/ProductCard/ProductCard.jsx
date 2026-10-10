@@ -40,6 +40,10 @@ function ProductCard({ product }) {
   const currentImage = imagesList[activeImgIndex] || product.image;
   const hasMultipleImages = imagesList.length > 1;
   const isOutOfStock = product.in_stock === false;
+  const hasDiscount = Boolean((product.old_price && product.old_price > product.price) || (product.discount_percent && product.discount_percent > 0));
+  const discountPercent = product.discount_percent 
+    ? product.discount_percent 
+    : (product.old_price && product.price ? Math.round(((product.old_price - product.price) / product.old_price) * 100) : null);
 
   const fav = isFavorite(product.id);
 
@@ -87,6 +91,13 @@ function ProductCard({ product }) {
             className={`${styles.image} ${isOutOfStock ? styles.imageOutOfStock : ''}`}
             loading="lazy"
           />
+
+          {/* Лейбл скидки */}
+          {hasDiscount && !isOutOfStock && (
+            <div className={styles.discountBadge}>
+              <span>-{discountPercent}%</span>
+            </div>
+          )}
 
           {/* Лейбл, если товара нет в наличии с ожидаемой датой поступления */}
           {isOutOfStock && (
@@ -156,7 +167,19 @@ function ProductCard({ product }) {
         <div className={styles.bottomMeta}>
           <div className={styles.collectionAndPrice}>
             <p className={styles.collection}>Коллекция: {product.collection}</p>
-            <p className={styles.price}>{formatPrice(product.price)}</p>
+            {product.material && (
+              <span className={styles.specBadgeTag} title={product.material}>
+                {product.material}
+              </span>
+            )}
+            <div className={styles.priceContainer}>
+              <span className={`${styles.price} ${hasDiscount ? styles.priceWithDiscount : ''}`}>
+                {formatPrice(product.price)}
+              </span>
+              {hasDiscount && product.old_price && (
+                <span className={styles.oldPrice}>{formatPrice(product.old_price)}</span>
+              )}
+            </div>
 
             {/* Лейбл с датой появления в наличии под ценой */}
             {isOutOfStock && product.expected_date && (

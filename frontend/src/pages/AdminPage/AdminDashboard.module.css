@@ -280,6 +280,56 @@
   white-space: nowrap;
 }
 
+.tablePriceBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.tablePriceDiscount {
+  color: #d32f2f;
+  font-weight: 700;
+}
+
+.tableOldPriceLine {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.tableOldPrice {
+  font-size: 0.76rem;
+  color: #999;
+  text-decoration: line-through;
+  font-weight: 400;
+}
+
+.tableDiscountBadge {
+  background: #ffebee;
+  color: #c62828;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.1rem 0.35rem;
+  border-radius: 3px;
+  border: 1px solid #ffcdd2;
+}
+
+.tableMaterialTag {
+  display: inline-block;
+  background: #fdfaf3;
+  color: #8c6b1f;
+  border: 1px solid #faeecd;
+  padding: 0.15rem 0.45rem;
+  border-radius: 3px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  margin-top: 0.25rem;
+  max-width: 250px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .stockIn {
   color: #2e7d32;
   font-weight: 600;
@@ -413,6 +463,21 @@
   font-size: 0.8rem;
   font-weight: 600;
   color: #333;
+}
+
+.optionalHint {
+  font-size: 0.74rem;
+  color: #888;
+  font-weight: 400;
+}
+
+.sectionSubtitle {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #222;
+  margin-top: 0.4rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid #eee;
 }
 
 .formInput, .formSelect, .formTextarea {

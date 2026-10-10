@@ -64,6 +64,13 @@ async def init_db():
             for col, col_type in [
                 ("images_json", "TEXT"),
                 ("expected_date", "VARCHAR(50)"),
+                ("material", "VARCHAR(200)"),
+                ("weight", "VARCHAR(100)"),
+                ("length", "VARCHAR(100)"),
+                ("size", "VARCHAR(100)"),
+                ("extra_details", "TEXT"),
+                ("old_price", "INTEGER"),
+                ("discount_percent", "INTEGER"),
             ]:
                 try:
                     await conn.execute(text(f"ALTER TABLE products ADD COLUMN IF NOT EXISTS {col} {col_type}"))

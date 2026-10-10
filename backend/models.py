@@ -35,6 +35,13 @@ class Product(Base):
     images_json = Column(Text, nullable=True) # JSON-список до 10 фотографий товара
     in_stock = Column(Boolean, default=True)
     expected_date = Column(String(50), nullable=True) # Дата, когда товар появится в наличии
+    material = Column(String(200), nullable=True) # Материал изделия
+    weight = Column(String(100), nullable=True) # Вес изделия
+    length = Column(String(100), nullable=True) # Длина изделия
+    size = Column(String(100), nullable=True) # Размер изделия
+    extra_details = Column(Text, nullable=True) # Другое / Дополнительные детали
+    old_price = Column(Integer, nullable=True) # Старая цена до скидки
+    discount_percent = Column(Integer, nullable=True) # Процент скидки
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=True)
 

@@ -3,6 +3,7 @@ import { ShoppingBag, Heart, User } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useAuth } from '../../context/AuthContext';
+import aruStoneLogo from '../../assets/AruStone.png';
 import styles from './Header.module.css';
 
 function Header() {
@@ -31,10 +32,10 @@ function Header() {
             </Link>
           </nav>
 
-          {/* Строго по центру: ARU STONE */}
+          {/* Строго по центру: Логотип ARU STONE */}
           <div className={styles.centerLogoWrapper}>
-            <Link to="/" className={styles.logo}>
-              ARU STONE
+            <Link to="/" className={styles.logoLink} aria-label="ARU STONE Главная">
+              <img src={aruStoneLogo} alt="ARU STONE" className={styles.logoImg} />
             </Link>
           </div>
 

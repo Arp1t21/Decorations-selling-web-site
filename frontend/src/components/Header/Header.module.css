@@ -52,21 +52,25 @@
   flex-shrink: 0;
 }
 
-.logo {
-  font-family: 'Montserrat', 'Playfair Display', sans-serif;
-  font-size: 2.1rem;
-  font-weight: 700;
-  letter-spacing: 10px;
-  color: #111;
+.logoLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-decoration: none;
-  text-align: center;
   margin: 0 1rem;
-  transition: opacity 0.2s;
-  white-space: nowrap;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.logo:hover {
+.logoLink:hover {
   opacity: 0.85;
+}
+
+.logoImg {
+  height: 42px;
+  width: auto;
+  max-width: 250px;
+  object-fit: contain;
+  display: block;
 }
 
 /* Правая секция: Телефон, Telegram, О нас, Корзина */
@@ -181,9 +185,11 @@
   .leftGroup .navLink, .rightGroup .navLink {
     display: none;
   }
-  .logo {
-    letter-spacing: 5px;
-    font-size: 1.5rem;
+  .logoImg {
+    height: 30px;
+    max-width: 170px;
+  }
+  .logoLink {
     margin: 0;
   }
   .actionBtnText span {

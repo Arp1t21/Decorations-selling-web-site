@@ -58,6 +58,13 @@ class ProductBase(BaseModel):
     images: Optional[List[str]] = Field(default_factory=list)
     in_stock: bool = True
     expected_date: Optional[str] = None
+    material: Optional[str] = None
+    weight: Optional[str] = None
+    length: Optional[str] = None
+    size: Optional[str] = None
+    extra_details: Optional[str] = None
+    old_price: Optional[int] = None
+    discount_percent: Optional[int] = None
 
 class ProductCreate(ProductBase):
     pass
@@ -72,6 +79,13 @@ class ProductUpdate(BaseModel):
     images: Optional[List[str]] = None
     in_stock: Optional[bool] = None
     expected_date: Optional[str] = None
+    material: Optional[str] = None
+    weight: Optional[str] = None
+    length: Optional[str] = None
+    size: Optional[str] = None
+    extra_details: Optional[str] = None
+    old_price: Optional[int] = None
+    discount_percent: Optional[int] = None
 
 class ProductResponse(ProductBase):
     id: int

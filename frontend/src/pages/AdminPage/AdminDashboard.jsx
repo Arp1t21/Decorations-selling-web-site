@@ -39,6 +39,13 @@ const initialFormState = {
   images: [],
   in_stock: true,
   expected_date: '',
+  material: '',
+  weight: '',
+  length: '',
+  size: '',
+  extra_details: '',
+  old_price: '',
+  discount_percent: '',
 };
 
 const AdminDashboard = () => {
@@ -105,6 +112,13 @@ const AdminDashboard = () => {
       images: imgs,
       in_stock: product.in_stock !== false,
       expected_date: product.expected_date || '',
+      material: product.material || '',
+      weight: product.weight || '',
+      length: product.length || '',
+      size: product.size || '',
+      extra_details: product.extra_details || '',
+      old_price: product.old_price ? String(product.old_price) : '',
+      discount_percent: product.discount_percent ? String(product.discount_percent) : '',
     });
     setIsModalOpen(true);
   };
@@ -138,19 +152,34 @@ const AdminDashboard = () => {
     }
 
     try {
+      const numPrice = Number(formData.price);
+      let numOldPrice = formData.old_price ? Number(formData.old_price) : null;
+      let numDiscount = formData.discount_percent ? Number(formData.discount_percent) : null;
+      if (numOldPrice && numOldPrice > numPrice && !numDiscount) {
+        numDiscount = Math.round(((numOldPrice - numPrice) / numOldPrice) * 100);
+      } else if (numDiscount && numDiscount > 0 && !numOldPrice) {
+        numOldPrice = Math.round(numPrice / (1 - numDiscount / 100));
+      }
+
+      const payload = {
+        ...formData,
+        price: numPrice,
+        material: formData.material?.trim() || null,
+        weight: formData.weight?.trim() || null,
+        length: formData.length?.trim() || null,
+        size: formData.size?.trim() || null,
+        extra_details: formData.extra_details?.trim() || null,
+        old_price: numOldPrice,
+        discount_percent: numDiscount,
+      };
+
       if (editingProduct) {
         // Edit existing product
-        await updateProduct(editingProduct.id, {
-          ...formData,
-          price: Number(formData.price),
-        });
+        await updateProduct(editingProduct.id, payload);
         showNotification(`Товар "${formData.name}" успешно обновлен`);
       } else {
         // Create new product
-        await createProduct({
-          ...formData,
-          price: Number(formData.price),
-        });
+        await createProduct(payload);
         showNotification(`Новый товар "${formData.name}" успешно добавлен в продажу`);
       }
 
@@ -279,6 +308,9 @@ const AdminDashboard = () => {
                       </td>
                       <td className={styles.nameCol}>
                         <strong>{product.name}</strong>
+                        {product.material && (
+                          <div className={styles.tableMaterialTag}>{product.material}</div>
+                        )}
                         {product.description && (
                           <p className={styles.shortDesc}>{product.description}</p>
                         )}
@@ -287,7 +319,21 @@ const AdminDashboard = () => {
                         <span className={styles.categoryBadge}>{product.category}</span>
                       </td>
                       <td>{product.collection}</td>
-                      <td className={styles.priceCol}>{formatPrice(product.price)}</td>
+                      <td className={styles.priceCol}>
+                        <div className={styles.tablePriceBlock}>
+                          <span className={product.old_price && product.old_price > product.price ? styles.tablePriceDiscount : ''}>
+                            {formatPrice(product.price)}
+                          </span>
+                          {product.old_price && product.old_price > product.price && (
+                            <div className={styles.tableOldPriceLine}>
+                              <span className={styles.tableOldPrice}>{formatPrice(product.old_price)}</span>
+                              <span className={styles.tableDiscountBadge}>
+                                -{product.discount_percent || Math.round((1 - product.price / product.old_price) * 100)}%
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </td>
                       <td>
                         <span className={product.in_stock !== false ? styles.stockIn : styles.stockOut}>
                           {product.in_stock !== false 
@@ -363,6 +409,52 @@ const AdminDashboard = () => {
                 </div>
               </div>
 
+              {/* Скидка на товар */}
+              <div className={styles.formRow}>
+                <div className={styles.formGroup}>
+                  <label className={styles.formLabel}>
+                    Старая цена до скидки (₸) <span className={styles.optionalHint}>(необязательно)</span>
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={formData.old_price}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      const updated = { ...formData, old_price: val };
+                      if (val && formData.price && Number(val) > Number(formData.price)) {
+                        updated.discount_percent = String(Math.round(((Number(val) - Number(formData.price)) / Number(val)) * 100));
+                      }
+                      setFormData(updated);
+                    }}
+                    placeholder="Например: 32000"
+                    className={styles.formInput}
+                  />
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label className={styles.formLabel}>
+                    Скидка (%) <span className={styles.optionalHint}>(необязательно)</span>
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="99"
+                    value={formData.discount_percent}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      const updated = { ...formData, discount_percent: val };
+                      if (val && formData.price && Number(val) > 0 && Number(val) < 100) {
+                        updated.old_price = String(Math.round(Number(formData.price) / (1 - Number(val) / 100)));
+                      }
+                      setFormData(updated);
+                    }}
+                    placeholder="Например: 20"
+                    className={styles.formInput}
+                  />
+                </div>
+              </div>
+
               <div className={styles.formRow}>
                 <div className={styles.formGroup}>
                   <label className={styles.formLabel}>Категория</label>
@@ -389,6 +481,65 @@ const AdminDashboard = () => {
                     ))}
                   </select>
                 </div>
+              </div>
+
+              {/* Характеристики украшения (необязательно к заполнению) */}
+              <div className={styles.sectionSubtitle}>
+                Характеристики изделия <span className={styles.optionalHint}>(необязательно)</span>
+              </div>
+              <div className={styles.formRow}>
+                <div className={styles.formGroup}>
+                  <label className={styles.formLabel}>Материал</label>
+                  <input
+                    type="text"
+                    value={formData.material}
+                    onChange={(e) => setFormData({ ...formData, material: e.target.value })}
+                    placeholder="Напр.: Малахит, позолота 18K"
+                    className={styles.formInput}
+                  />
+                </div>
+                <div className={styles.formGroup}>
+                  <label className={styles.formLabel}>Вес</label>
+                  <input
+                    type="text"
+                    value={formData.weight}
+                    onChange={(e) => setFormData({ ...formData, weight: e.target.value })}
+                    placeholder="Напр.: 14.5 г"
+                    className={styles.formInput}
+                  />
+                </div>
+              </div>
+              <div className={styles.formRow}>
+                <div className={styles.formGroup}>
+                  <label className={styles.formLabel}>Длина</label>
+                  <input
+                    type="text"
+                    value={formData.length}
+                    onChange={(e) => setFormData({ ...formData, length: e.target.value })}
+                    placeholder="Напр.: 45 см (+5 см)"
+                    className={styles.formInput}
+                  />
+                </div>
+                <div className={styles.formGroup}>
+                  <label className={styles.formLabel}>Размер</label>
+                  <input
+                    type="text"
+                    value={formData.size}
+                    onChange={(e) => setFormData({ ...formData, size: e.target.value })}
+                    placeholder="Напр.: 17.5 или Универсальный"
+                    className={styles.formInput}
+                  />
+                </div>
+              </div>
+              <div className={styles.formGroup}>
+                <label className={styles.formLabel}>Другое / Дополнительно</label>
+                <input
+                  type="text"
+                  value={formData.extra_details}
+                  onChange={(e) => setFormData({ ...formData, extra_details: e.target.value })}
+                  placeholder="Напр.: Замок: карабин с фирменной гравировкой"
+                  className={styles.formInput}
+                />
               </div>
 
               <div className={styles.formGroup}>
