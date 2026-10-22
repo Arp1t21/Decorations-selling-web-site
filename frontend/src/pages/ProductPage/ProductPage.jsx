@@ -33,6 +33,7 @@ import {
   GripVertical
 } from 'lucide-react';
 import ProductCard from '../../components/ProductCard/ProductCard';
+import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
 import styles from './ProductPage.module.css';
 
 const formatPrice = (price) => {
@@ -436,9 +437,10 @@ const ProductPage = () => {
         <div className={styles.imageCol}>
           <div className={styles.mainImageContainer}>
             <img 
-              src={activeMainImage} 
+              src={activeMainImage || FALLBACK_JEWELRY_IMAGE} 
               alt={isEditing ? editName : product.name} 
               className={`${styles.productImage} ${isOutOfStock ? styles.imageOutOfStock : ''}`} 
+              onError={handleImageError()}
             />
 
             {/* Лейбл на фото при отсутствии в наличии */}
@@ -484,7 +486,7 @@ const ProductPage = () => {
                   className={`${styles.thumbBtn} ${idx === selectedImgIndex ? styles.thumbActive : ''}`}
                   onClick={() => setSelectedImgIndex(idx)}
                 >
-                  <img src={imgUrl} alt={`Фото ${idx + 1}`} className={styles.thumbImg} />
+                  <img src={imgUrl || FALLBACK_JEWELRY_IMAGE} alt={`Фото ${idx + 1}`} className={styles.thumbImg} onError={handleImageError()} />
                 </button>
               ))}
             </div>
@@ -537,7 +539,7 @@ const ProductPage = () => {
                     className={`${styles.photoThumbCard} ${draggedIdx === idx ? styles.isDragging : ''} ${dragOverIdx === idx ? styles.isDragOver : ''}`}
                     title="Зажмите и перетащите мышкой для смены порядка"
                   >
-                    <img src={imgUrl} alt={`Миниатюра ${idx + 1}`} className={styles.photoThumbImg} />
+                    <img src={imgUrl || FALLBACK_JEWELRY_IMAGE} alt={`Миниатюра ${idx + 1}`} className={styles.photoThumbImg} onError={handleImageError()} />
                     
                     <div className={styles.dragHandleIcon}>
                       <GripVertical size={14} />

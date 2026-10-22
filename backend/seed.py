@@ -108,7 +108,7 @@ INITIAL_PRODUCTS = [
         "category": "СЕРТИФИКАТЫ",
         "collection": "БАЗОВАЯ",
         "description": "Электронный или дизайнерский подарочный сертификат в фирменном конверте с сургучной печатью Aru Stone.",
-        "image": "https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop"
+        "image": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop"
     },
     {
         "name": "Серьги-капли с аметистом СКИДКИ",
@@ -124,7 +124,7 @@ INITIAL_PRODUCTS = [
         "category": "НОВИНКИ",
         "collection": "ДИКАЯ ПРИРОДА",
         "description": "Новинка сезона — трансформируемое колье-галстук с переливающимися камнями тигрового глаза.",
-        "image": "https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop"
+        "image": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop"
     }
 ]
 
@@ -167,4 +167,23 @@ async def seed_data(db: AsyncSession):
         await db.commit()
         logger.info(f"В базу данных успешно загружено {len(INITIAL_PRODUCTS)} стартовых товаров")
     else:
-        logger.info(f"В каталоге уже содержится {len(existing_products)} товаров")
+        # Автоматическое исправление устаревших/битых ссылок Unsplash в существующих товарах
+        URL_REPLACEMENTS = {
+            "https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop",
+            "https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop",
+        }
+        updated_count = 0
+        for p in existing_products:
+            if p.image in URL_REPLACEMENTS:
+                p.image = URL_REPLACEMENTS[p.image]
+                updated_count += 1
+            if p.images:
+                new_images = [URL_REPLACEMENTS.get(img, img) for img in p.images]
+                if new_images != p.images:
+                    p.images = new_images
+                    updated_count += 1
+        if updated_count > 0:
+            await db.commit()
+            logger.info(f"Автоматически обновлено {updated_count} устаревших ссылок на изображения в базе данных")
+        else:
+            logger.info(f"В каталоге уже содержится {len(existing_products)} товаров")

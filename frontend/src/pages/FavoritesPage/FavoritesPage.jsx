@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useCart } from '../../context/CartContext';
 import { Heart, Trash2, ShoppingBag } from 'lucide-react';
+import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
 import styles from './FavoritesPage.module.css';
 
 const formatPrice = (price) => {
@@ -42,7 +43,12 @@ const FavoritesPage = () => {
         {favorites.map((product) => (
           <div key={product.id} className={styles.itemCard}>
             <Link to={`/product/${product.id}`} className={styles.imageLink}>
-              <img src={product.image} alt={product.name} className={styles.image} />
+              <img 
+                src={product.image || FALLBACK_JEWELRY_IMAGE} 
+                alt={product.name} 
+                className={styles.image} 
+                onError={handleImageError()}
+              />
             </Link>
 
             <div className={styles.details}>

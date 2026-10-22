@@ -29,6 +29,7 @@ import {
   RefreshCw
 } from 'lucide-react';
 import styles from './AdminDashboard.module.css';
+import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
 
 const formatPrice = (price) => {
   return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸';
@@ -485,9 +486,10 @@ const AdminDashboard = () => {
                         <tr key={product.id}>
                           <td className={styles.thumbCol}>
                             <img 
-                              src={product.image} 
+                              src={product.image || FALLBACK_JEWELRY_IMAGE} 
                               alt={product.name} 
                               className={styles.thumbImage} 
+                              onError={handleImageError()}
                             />
                           </td>
                           <td className={styles.nameCol}>
@@ -745,9 +747,10 @@ const AdminDashboard = () => {
                 <div className={styles.imageControl}>
                   {formData.image && (
                     <img 
-                      src={formData.image} 
+                      src={formData.image || FALLBACK_JEWELRY_IMAGE} 
                       alt="Превью" 
                       className={styles.previewImage} 
+                      onError={handleImageError()}
                     />
                   )}
                   <div className={styles.uploadInputs}>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { fetchProducts } from '../../services/api';
 import ProductCard from '../../components/ProductCard/ProductCard';
 import { Sparkles, Gem, Award, ArrowRight } from 'lucide-react';
+import { handleImageError } from '../../utils/imageFallback';
 import styles from './HomePage.module.css';
 
 const HomePage = () => {
@@ -63,6 +64,7 @@ const HomePage = () => {
               src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=600&h=400&fit=crop" 
               alt="Серьги" 
               className={styles.categoryImage} 
+              onError={handleImageError()}
             />
             <div className={styles.categoryOverlay}>
               <span className={styles.categoryName}>Серьги</span>
@@ -74,6 +76,7 @@ const HomePage = () => {
               src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600&h=400&fit=crop" 
               alt="Браслеты" 
               className={styles.categoryImage} 
+              onError={handleImageError()}
             />
             <div className={styles.categoryOverlay}>
               <span className={styles.categoryName}>Браслеты</span>
@@ -85,6 +88,7 @@ const HomePage = () => {
               src="https://images.unsplash.com/photo-1603561591411-07134e71a2a9?w=600&h=400&fit=crop" 
               alt="Кольца" 
               className={styles.categoryImage} 
+              onError={handleImageError()}
             />
             <div className={styles.categoryOverlay}>
               <span className={styles.categoryName}>Кольца</span>

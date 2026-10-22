@@ -4,6 +4,7 @@ import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { Trash2, Plus, Minus, ShoppingBag, ShieldCheck } from 'lucide-react';
 import PaymentModal from '../../components/PaymentModal/PaymentModal';
+import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
 import styles from './CartPage.module.css';
 
 const formatPrice = (price) => {
@@ -47,7 +48,12 @@ const CartPage = () => {
           {cartItems.map(({ product, quantity }) => (
             <div key={product.id} className={styles.cartItem}>
               <Link to={`/product/${product.id}`} className={styles.itemImageLink}>
-                <img src={product.image} alt={product.name} className={styles.itemImage} />
+                <img 
+                  src={product.image || FALLBACK_JEWELRY_IMAGE} 
+                  alt={product.name} 
+                  className={styles.itemImage} 
+                  onError={handleImageError()}
+                />
               </Link>
               
               <div className={styles.itemDetails}>

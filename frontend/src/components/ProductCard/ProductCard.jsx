@@ -4,6 +4,7 @@ import { ShoppingBag, Check, Heart, Pencil, ChevronLeft, ChevronRight, Clock } f
 import { useCart } from '../../context/CartContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useAuth } from '../../context/AuthContext';
+import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
 import styles from './ProductCard.module.css';
 
 const formatPrice = (price) => {
@@ -86,10 +87,11 @@ function ProductCard({ product }) {
       <Link to={`/product/${product.id}`} className={styles.card}>
         <div className={styles.imageContainer}>
           <img
-            src={currentImage}
+            src={currentImage || FALLBACK_JEWELRY_IMAGE}
             alt={product.name}
             className={`${styles.image} ${isOutOfStock ? styles.imageOutOfStock : ''}`}
             loading="lazy"
+            onError={handleImageError()}
           />
 
           {/* Лейбл скидки */}

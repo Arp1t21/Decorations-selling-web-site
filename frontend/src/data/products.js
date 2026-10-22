@@ -228,9 +228,9 @@ export const products = [
     category: 'СЕРТИФИКАТЫ',
     collection: 'БАЗОВАЯ',
     description: 'Электронный или дизайнерский подарочный сертификат в фирменном конверте с сургучной печатью Aru Stone.',
-    image: 'https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop',
+    image: 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop',
     images: [
-      'https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop'
+      'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop'
     ],
     in_stock: true,
   },
@@ -255,9 +255,9 @@ export const products = [
     category: 'НОВИНКИ',
     collection: 'ДИКАЯ ПРИРОДА',
     description: 'Новинка сезона — трансформируемое колье-галстук с переливающимися камнями тигрового глаза.',
-    image: 'https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop',
+    image: 'https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop',
     images: [
-      'https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop',
+      'https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop',
       'https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=600&h=700&fit=crop'
     ],
     in_stock: true,
