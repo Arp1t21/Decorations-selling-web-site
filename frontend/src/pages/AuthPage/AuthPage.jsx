@@ -1,576 +1,786 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import {
+  Eye,
+  EyeOff,
+  LogOut,
+  Upload,
+  Check,
+  AlertCircle,
+  ShieldCheck,
+  ArrowRight,
+  Package,
+  Heart,
+  Lock,
+  User as UserIcon,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useFavorites } from '../../context/FavoritesContext';
-import { uploadAvatar, updateUserProfile } from '../../services/api';
-import { 
-  User, 
-  LogOut, 
-  Heart, 
-  ShoppingBag, 
-  ShieldCheck, 
-  ArrowRight, 
-  Camera, 
-  Save, 
-  KeyRound, 
-  UserCheck, 
-  Settings, 
-  Sparkles,
-  Check,
-  AlertCircle
-} from 'lucide-react';
+import { uploadAvatar, updateUserProfile, fetchMyOrders } from '../../services/api';
+import { formatPrice, formatDateTime, formatDateShort, getOrderStatusLabel } from '../../utils/format';
 import styles from './AuthPage.module.css';
 
+function parseOrderItems(itemsJson) {
+  if (!itemsJson) return [];
+  try {
+    const parsed = JSON.parse(itemsJson);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function AuthPage() {
-  const { user, isAuthenticated, isAdmin, login, register, logout, updateUser } = useAuth();
+  const { user, isAuthenticated, isAdmin, loading, login, register, logout, updateUser } = useAuth();
   const { getCartCount } = useCart();
   const { getFavoritesCount } = useFavorites();
   const navigate = useNavigate();
 
-  // Состояния для форм входа / регистрации
-  const [isRegisterTab, setIsRegisterTab] = useState(false);
+  // Auth form state
+  const [authMode, setAuthMode] = useState('login');
+  const [authUsername, setAuthUsername] = useState('');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [showAuthPassword, setShowAuthPassword] = useState(false);
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState('');
+
+  // Cabinet navigation & feedback
+  const [activeTab, setActiveTab] = useState('profile');
+  const [statusMessage, setStatusMessage] = useState({ type: '', text: '' });
+
+  // Profile form state
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [authError, setAuthError] = useState('');
-  const [authLoading, setAuthLoading] = useState(false);
-
-  // Состояния для редактирования профиля
-  const [activeTab, setActiveTab] = useState('info'); // 'info' | 'security'
-  const [editUsername, setEditUsername] = useState('');
-  const [editEmail, setEditEmail] = useState('');
-  const [editPhone, setEditPhone] = useState('');
-  const [editCity, setEditCity] = useState('');
-  const [editAddress, setEditAddress] = useState('');
-
-  // Состояния для смены пароля
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmNewPassword, setConfirmNewPassword] = useState('');
-
-  // Сообщения профиля
-  const [profileSuccess, setProfileSuccess] = useState('');
-  const [profileError, setProfileError] = useState('');
+  const [phone, setPhone] = useState('');
+  const [city, setCity] = useState('');
+  const [address, setAddress] = useState('');
+  const [avatarUrl, setAvatarUrl] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const avatarInputRef = useRef(null);
 
-  const fileInputRef = useRef(null);
+  // Security / password form state
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [savingPassword, setSavingPassword] = useState(false);
 
-  // Инициализация полей профиля данными пользователя
+  // Orders history state
+  const [orders, setOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersError, setOrdersError] = useState('');
+
+  useEffect(() => {
+    document.title = isAuthenticated
+      ? `Личный кабинет — ${user?.username || 'ARU STONE'}`
+      : 'Вход и регистрация — ARU STONE';
+    return () => {
+      document.title = 'ARU STONE — Украшения ручной работы';
+    };
+  }, [isAuthenticated, user?.username]);
+
   useEffect(() => {
     if (user) {
-      setEditUsername(user.username || '');
-      setEditEmail(user.email || '');
-      setEditPhone(user.phone || '');
-      setEditCity(user.city || '');
-      setEditAddress(user.address || '');
+      setUsername(user.username || '');
+      setEmail(user.email || '');
+      setPhone(user.phone || '');
+      setCity(user.city || '');
+      setAddress(user.address || '');
+      setAvatarUrl(user.avatar_url || '');
     }
   }, [user]);
 
-  // Обработка авторизации и регистрации
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setOrders([]);
+      return;
+    }
+    let active = true;
+    setOrdersLoading(true);
+    setOrdersError('');
+    fetchMyOrders()
+      .then((list) => {
+        if (active) setOrders(Array.isArray(list) ? list : []);
+      })
+      .catch((err) => {
+        if (active) setOrdersError(err.message || 'Не удалось загрузить историю заказов');
+      })
+      .finally(() => {
+        if (active) setOrdersLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated]);
+
+  const showStatus = (type, text) => {
+    setStatusMessage({ type, text });
+    if (type === 'success') {
+      setTimeout(() => {
+        setStatusMessage((prev) => (prev.text === text ? { type: '', text: '' } : prev));
+      }, 4500);
+    }
+  };
+
   const handleAuthSubmit = async (e) => {
     e.preventDefault();
     setAuthError('');
 
-    if (isRegisterTab) {
-      if (password !== confirmPassword) {
-        setAuthError('Пароли не совпадают');
-        return;
-      }
-      if (password.length < 6) {
-        setAuthError('Пароль должен содержать не менее 6 символов');
-        return;
-      }
+    const cleanUser = authUsername.trim();
+    if (cleanUser.length < 3) {
+      setAuthError('Логин должен содержать не менее 3 символов');
+      return;
+    }
+    if (authMode === 'register' && authPassword.length < 6) {
+      setAuthError('Пароль должен содержать не менее 6 символов');
+      return;
+    }
+    if (!authPassword) {
+      setAuthError('Введите пароль');
+      return;
+    }
 
-      setAuthLoading(true);
-      try {
-        await register(username, email || undefined, password);
-        // Требование 1: перекидывает на главную страницу и сверху выпадает зеленое окно
-        navigate('/', {
-          state: {
-            showSuccessBanner: true,
-            bannerMessage: 'Вы успешно зарегистрировались!',
-          },
-        });
-      } catch (err) {
-        setAuthError(err.message || 'Ошибка при регистрации');
-      } finally {
-        setAuthLoading(false);
+    setAuthLoading(true);
+    try {
+      if (authMode === 'login') {
+        await login(cleanUser, authPassword);
+      } else {
+        await register(cleanUser, authEmail.trim(), authPassword);
       }
-    } else {
-      setAuthLoading(true);
-      try {
-        const res = await login(username, password);
-        // Требование 3: при входе в админ аккаунт, не показывать профиль, а перекидывать на главную страницу
-        if (res?.user?.is_admin) {
-          navigate('/', {
-            state: {
-              showSuccessBanner: true,
-              bannerMessage: 'Вы вошли как администратор. Теперь вы можете редактировать товары прямо на сайте!',
-            },
-          });
-        } else {
-          navigate('/', {
-            state: {
-              showSuccessBanner: true,
-              bannerMessage: `Добро пожаловать, ${res?.user?.username || 'покупатель'}!`,
-            },
-          });
-        }
-      } catch (err) {
-        setAuthError(err.message || 'Неверный логин или пароль');
-      } finally {
-        setAuthLoading(false);
-      }
+      setAuthPassword('');
+      navigate('/profile', { replace: true });
+    } catch (err) {
+      setAuthError(err.message || 'Ошибка авторизации');
+    } finally {
+      setAuthLoading(false);
     }
   };
 
-  // Загрузка аватарки
-  const handleAvatarUpload = async (e) => {
+  const handleAvatarFileChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     setUploadingAvatar(true);
-    setProfileError('');
-    setProfileSuccess('');
-
+    setStatusMessage({ type: '', text: '' });
     try {
-      const avatarUrl = await uploadAvatar(file);
-      const res = await updateUserProfile({ avatar_url: avatarUrl });
-      updateUser({ avatar_url: avatarUrl }, res.access_token);
-      setProfileSuccess('Фотография профиля успешно обновлена!');
+      const uploadedUrl = await uploadAvatar(file);
+      setAvatarUrl(uploadedUrl);
+      const res = await updateUserProfile({ avatar_url: uploadedUrl });
+      updateUser(res.user, res.access_token);
+      showStatus('success', 'Фотография профиля обновлена');
     } catch (err) {
-      setProfileError(err.message || 'Не удалось загрузить фото');
+      showStatus('error', err.message || 'Не удалось загрузить фотографию');
     } finally {
       setUploadingAvatar(false);
+      if (avatarInputRef.current) avatarInputRef.current.value = '';
     }
   };
 
-  // Сохранение личных данных (юзернейм, email, телефон, адрес)
-  const handleSaveInfo = async (e) => {
+  const handleProfileSave = async (e) => {
     e.preventDefault();
-    setProfileError('');
-    setProfileSuccess('');
+    setStatusMessage({ type: '', text: '' });
+
+    const cleanUsername = username.trim();
+    if (cleanUsername.length < 3) {
+      showStatus('error', 'Имя пользователя должно содержать минимум 3 символа');
+      return;
+    }
+
     setSavingProfile(true);
-
     try {
-      const res = await updateUserProfile({
-        username: editUsername,
-        email: editEmail || undefined,
-        phone: editPhone || undefined,
-        city: editCity || undefined,
-        address: editAddress || undefined,
-      });
-
+      const payload = {
+        username: cleanUsername,
+        email: email.trim() || null,
+        phone: phone.trim(),
+        city: city.trim(),
+        address: address.trim(),
+        avatar_url: avatarUrl || null,
+      };
+      const res = await updateUserProfile(payload);
       updateUser(res.user, res.access_token);
-      setProfileSuccess('Личные данные успешно сохранены!');
+      showStatus('success', 'Личные данные сохранены');
     } catch (err) {
-      setProfileError(err.message || 'Ошибка при сохранении данных');
+      showStatus('error', err.message || 'Не удалось сохранить изменения');
     } finally {
       setSavingProfile(false);
     }
   };
 
-  // Смена пароля
-  const handleChangePassword = async (e) => {
+  const handlePasswordSave = async (e) => {
     e.preventDefault();
-    setProfileError('');
-    setProfileSuccess('');
+    setStatusMessage({ type: '', text: '' });
 
-    if (newPassword.length < 4) {
-      setProfileError('Новый пароль должен содержать от 4 символов');
+    if (!currentPassword) {
+      showStatus('error', 'Укажите текущий пароль');
       return;
     }
-    if (newPassword !== confirmNewPassword) {
-      setProfileError('Новые пароли не совпадают');
+    if (newPassword.length < 6) {
+      showStatus('error', 'Новый пароль должен содержать минимум 6 символов');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      showStatus('error', 'Новый пароль и подтверждение не совпадают');
       return;
     }
 
-    setSavingProfile(true);
+    setSavingPassword(true);
     try {
       const res = await updateUserProfile({
-        current_password: currentPassword || undefined,
+        current_password: currentPassword,
         new_password: newPassword,
       });
-
       updateUser(res.user, res.access_token);
       setCurrentPassword('');
       setNewPassword('');
-      setConfirmNewPassword('');
-      setProfileSuccess('Пароль успешно изменён!');
+      setConfirmPassword('');
+      showStatus('success', 'Пароль обновлён. Ранее выданные сессии завершены.');
     } catch (err) {
-      setProfileError(err.message || 'Не удалось обновить пароль');
+      showStatus('error', err.message || 'Не удалось обновить пароль');
     } finally {
-      setSavingProfile(false);
+      setSavingPassword(false);
     }
   };
 
-  // ==========================================
-  // ВИД ПРОФИЛЯ (ЕСЛИ ПОЛЬЗОВАТЕЛЬ АВТОРИЗОВАН)
-  // ==========================================
-  if (isAuthenticated && user) {
-    const cartCount = getCartCount();
-    const favCount = getFavoritesCount();
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+  };
 
+  if (loading) {
+    return <div className={styles.loadingState}>Загрузка кабинета...</div>;
+  }
+
+  if (!isAuthenticated) {
     return (
-      <div className={styles.profileContainer}>
-        {/* Карточка заголовка с аватаром */}
-        <div className={styles.profileHeaderCard}>
-          <div className={styles.avatarSection}>
-            <div className={styles.avatarCircleWrapper}>
-              {user.avatar_url ? (
-                <img src={user.avatar_url} alt={user.username} className={styles.avatarImg} />
-              ) : (
-                <div className={styles.avatarPlaceholder}>
-                  <User size={44} />
-                </div>
-              )}
+      <section className={styles.authPage}>
+        <div className={styles.authSpread}>
+          <aside className={styles.authEditorialPane}>
+            <span className={styles.eyebrow}>ARU STONE ATELIER</span>
+            <h1 className={styles.editorialHeading}>
+              Украшения из природных камней с личной историей
+            </h1>
+            <p className={styles.editorialCopy}>
+              Авторизация в личном кабинете позволяет отслеживать статус ваших заказов,
+              хранить адрес доставки для быстрого оформления и сохранять подборки изделий.
+            </p>
+            <dl className={styles.atelierFacts}>
+              <div className={styles.atelierFactRow}>
+                <dt>История покупок</dt>
+                <dd>Все оформленные заказы и их актуальные статусы в одном разделе</dd>
+              </div>
+              <div className={styles.atelierFactRow}>
+                <dt>Быстрый заказ</dt>
+                <dd>Сохранённые телефон и адрес подставляются автоматически при оплате</dd>
+              </div>
+              <div className={styles.atelierFactRow}>
+                <dt>Ручная работа</dt>
+                <dd>Каждое украшение собирается и проверяется вручную мастерами ателье</dd>
+              </div>
+            </dl>
+          </aside>
 
-              {/* Кнопка смены фотографии */}
+          <div className={styles.authFormPane}>
+            <div className={styles.authTabRow} role="tablist">
               <button
                 type="button"
-                className={styles.uploadAvatarBtn}
-                onClick={() => fileInputRef.current?.click()}
-                disabled={uploadingAvatar}
-                title="Загрузить новое фото"
-                aria-label="Загрузить фото"
+                role="tab"
+                aria-selected={authMode === 'login'}
+                className={`${styles.authTab} ${authMode === 'login' ? styles.authTabActive : ''}`}
+                onClick={() => {
+                  setAuthMode('login');
+                  setAuthError('');
+                }}
               >
-                <Camera size={16} />
+                Вход
               </button>
-              <input
-                type="file"
-                ref={fileInputRef}
-                style={{ display: 'none' }}
-                accept="image/*"
-                onChange={handleAvatarUpload}
-              />
+              <button
+                type="button"
+                role="tab"
+                aria-selected={authMode === 'register'}
+                className={`${styles.authTab} ${authMode === 'register' ? styles.authTabActive : ''}`}
+                onClick={() => {
+                  setAuthMode('register');
+                  setAuthError('');
+                }}
+              >
+                Регистрация
+              </button>
             </div>
 
-            <div className={styles.userMainInfo}>
-              <div className={styles.userNameRow}>
-                <h1 className={styles.profileUsername}>{user.username}</h1>
-                <span className={isAdmin ? styles.adminBadge : styles.userBadge}>
-                  {isAdmin ? 'Администратор' : 'Покупатель'}
-                </span>
+            <h2 className={styles.formHeading}>
+              {authMode === 'login' ? 'Добро пожаловать' : 'Создание профиля'}
+            </h2>
+            <p className={styles.formSubheading}>
+              {authMode === 'login'
+                ? 'Введите логин и пароль вашего аккаунта'
+                : 'Заполните данные для доступа к личному кабинету'}
+            </p>
+
+            {authError && (
+              <div className={styles.feedbackError} role="alert">
+                <AlertCircle size={16} />
+                <span>{authError}</span>
               </div>
-              <p className={styles.profileEmail}>{user.email || 'Email не указан'}</p>
-              {uploadingAvatar && (
-                <span className={styles.uploadingNote}>Загрузка фотографии...</span>
-              )}
-            </div>
-          </div>
+            )}
 
-          {/* Быстрая статистика */}
-          <div className={styles.statsRow}>
-            <Link to="/favorites" className={styles.statBox}>
-              <Heart size={20} className={styles.statIcon} />
-              <div className={styles.statVal}>{favCount}</div>
-              <div className={styles.statLabel}>Избранное</div>
-            </Link>
-            <Link to="/cart" className={styles.statBox}>
-              <ShoppingBag size={20} className={styles.statIcon} />
-              <div className={styles.statVal}>{cartCount}</div>
-              <div className={styles.statLabel}>Корзина</div>
-            </Link>
-          </div>
-        </div>
-
-        {/* Уведомления об успехе или ошибке */}
-        {profileSuccess && (
-          <div className={styles.alertSuccess}>
-            <Check size={18} />
-            <span>{profileSuccess}</span>
-          </div>
-        )}
-        {profileError && (
-          <div className={styles.alertError}>
-            <AlertCircle size={18} />
-            <span>{profileError}</span>
-          </div>
-        )}
-
-        {/* Кнопка для администратора: переход в старую страницу управления (Требование 6) */}
-        {isAdmin && (
-          <div className={styles.adminSpecialCard}>
-            <div className={styles.adminCardInfo}>
-              <div className={styles.adminCardHeader}>
-                <ShieldCheck size={22} className={styles.adminShieldIcon} />
-                <h3>Панель управления товарами</h3>
+            <form onSubmit={handleAuthSubmit} className={styles.form}>
+              <div className={styles.fieldGroup}>
+                <label className={styles.label} htmlFor="auth-username">
+                  Логин *
+                </label>
+                <input
+                  id="auth-username"
+                  type="text"
+                  autoComplete="username"
+                  value={authUsername}
+                  onChange={(e) => setAuthUsername(e.target.value)}
+                  className={styles.input}
+                  placeholder="Например: aigerim"
+                  required
+                />
               </div>
-              <p>
-                Классическая таблица для создания новых украшений, загрузки фото, редактирования категорий и управления складом.
-              </p>
-            </div>
-            <Link to="/admin" className={styles.adminToOldPageBtn}>
-              Открыть панель администратора <ArrowRight size={16} />
-            </Link>
-          </div>
-        )}
 
-        {/* Основной блок настроек профиля */}
-        <div className={styles.settingsCard}>
-          <div className={styles.settingsTabs}>
-            <button
-              type="button"
-              className={`${styles.settingsTabBtn} ${activeTab === 'info' ? styles.settingsTabActive : ''}`}
-              onClick={() => setActiveTab('info')}
-            >
-              <UserCheck size={17} />
-              <span>Личные данные</span>
-            </button>
-            <button
-              type="button"
-              className={`${styles.settingsTabBtn} ${activeTab === 'security' ? styles.settingsTabActive : ''}`}
-              onClick={() => setActiveTab('security')}
-            >
-              <KeyRound size={17} />
-              <span>Безопасность</span>
-            </button>
-          </div>
-
-          {/* Вкладка 1: Личные данные (Имя, Email, Телефон, Адрес) */}
-          {activeTab === 'info' && (
-            <form onSubmit={handleSaveInfo} className={styles.formSection}>
-              <div className={styles.formGrid}>
-                <div className={styles.inputGroup}>
-                  <label className={styles.inputLabel}>Имя пользователя (Юзернейм) *</label>
+              {authMode === 'register' && (
+                <div className={styles.fieldGroup}>
+                  <label className={styles.label} htmlFor="auth-email">
+                    E-mail
+                  </label>
                   <input
-                    type="text"
-                    required
-                    value={editUsername}
-                    onChange={(e) => setEditUsername(e.target.value)}
-                    className={styles.textInput}
-                    placeholder="Ваш юзернейм"
-                  />
-                  <span className={styles.inputHint}>Отображается в шапке и в ваших отзывах</span>
-                </div>
-
-                <div className={styles.inputGroup}>
-                  <label className={styles.inputLabel}>Электронная почта (e-mail)</label>
-                  <input
+                    id="auth-email"
                     type="email"
-                    value={editEmail}
-                    onChange={(e) => setEditEmail(e.target.value)}
-                    className={styles.textInput}
-                    placeholder="example@mail.kz"
+                    autoComplete="email"
+                    value={authEmail}
+                    onChange={(e) => setAuthEmail(e.target.value)}
+                    className={styles.input}
+                    placeholder="name@example.com"
                   />
-                  <span className={styles.inputHint}>Для чеков и уведомлений о статусе заказа</span>
                 </div>
+              )}
 
-                <div className={styles.inputGroup}>
-                  <label className={styles.inputLabel}>Номер телефона</label>
+              <div className={styles.fieldGroup}>
+                <label className={styles.label} htmlFor="auth-password">
+                  Пароль *
+                </label>
+                <div className={styles.passwordWrap}>
                   <input
-                    type="tel"
-                    value={editPhone}
-                    onChange={(e) => setEditPhone(e.target.value)}
-                    className={styles.textInput}
-                    placeholder="+7 (700) 123-45-67"
-                  />
-                  <span className={styles.inputHint}>Для связи курьера при доставке</span>
-                </div>
-
-                <div className={styles.inputGroup}>
-                  <label className={styles.inputLabel}>Город доставки</label>
-                  <input
-                    type="text"
-                    value={editCity}
-                    onChange={(e) => setEditCity(e.target.value)}
-                    className={styles.textInput}
-                    placeholder="Например: Алматы"
-                  />
-                </div>
-
-                <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
-                  <label className={styles.inputLabel}>Адрес доставки (улица, дом, квартира)</label>
-                  <textarea
-                    rows={2}
-                    value={editAddress}
-                    onChange={(e) => setEditAddress(e.target.value)}
-                    className={styles.textArea}
-                    placeholder="Например: пр. Абая 52, кв. 14, подъезд 2"
-                  />
-                </div>
-              </div>
-
-              <div className={styles.formActions}>
-                <button type="submit" className={styles.saveBtn} disabled={savingProfile}>
-                  <Save size={16} />
-                  <span>{savingProfile ? 'Сохранение...' : 'Сохранить изменения'}</span>
-                </button>
-              </div>
-            </form>
-          )}
-
-          {/* Вкладка 2: Безопасность (Пароль) */}
-          {activeTab === 'security' && (
-            <form onSubmit={handleChangePassword} className={styles.formSection}>
-              <div className={styles.formGrid}>
-                <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
-                  <label className={styles.inputLabel}>Текущий пароль</label>
-                  <input
-                    type="password"
-                    value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
-                    className={styles.textInput}
-                    placeholder="Введите текущий пароль для подтверждения"
-                  />
-                </div>
-
-                <div className={styles.inputGroup}>
-                  <label className={styles.inputLabel}>Новый пароль *</label>
-                  <input
-                    type="password"
+                    id="auth-password"
+                    type={showAuthPassword ? 'text' : 'password'}
+                    autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
+                    value={authPassword}
+                    onChange={(e) => setAuthPassword(e.target.value)}
+                    className={styles.input}
+                    placeholder={authMode === 'register' ? 'Минимум 6 символов' : 'Введите пароль'}
                     required
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    className={styles.textInput}
-                    placeholder="Минимум 4 символа"
                   />
+                  <button
+                    type="button"
+                    className={styles.eyeBtn}
+                    onClick={() => setShowAuthPassword((prev) => !prev)}
+                    aria-label={showAuthPassword ? 'Скрыть пароль' : 'Показать пароль'}
+                  >
+                    {showAuthPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
                 </div>
-
-                <div className={styles.inputGroup}>
-                  <label className={styles.inputLabel}>Подтверждение нового пароля *</label>
-                  <input
-                    type="password"
-                    required
-                    value={confirmNewPassword}
-                    onChange={(e) => setConfirmNewPassword(e.target.value)}
-                    className={styles.textInput}
-                    placeholder="Повторите новый пароль"
-                  />
-                </div>
+                {authMode === 'register' && (
+                  <span className={styles.fieldHint}>Минимум 6 символов</span>
+                )}
               </div>
 
-              <div className={styles.formActions}>
-                <button type="submit" className={styles.saveBtn} disabled={savingProfile}>
-                  <KeyRound size={16} />
-                  <span>{savingProfile ? 'Обновление...' : 'Обновить пароль'}</span>
-                </button>
-              </div>
+              <button type="submit" className={styles.primaryBtn} disabled={authLoading}>
+                {authLoading
+                  ? 'Подождите...'
+                  : authMode === 'login'
+                    ? 'Войти в кабинет'
+                    : 'Создать аккаунт'}
+              </button>
             </form>
-          )}
-        </div>
 
-        {/* Нижняя панель действий */}
-        <div className={styles.bottomBarActions}>
-          <Link to="/catalog" className={styles.returnCatalogBtn}>
-            <Sparkles size={16} />
-            <span>Перейти к покупкам в каталог</span>
-          </Link>
-
-          <button onClick={logout} className={styles.logoutBtn}>
-            <LogOut size={16} />
-            <span>Выйти из аккаунта</span>
-          </button>
+            <div className={styles.authFooterNote}>
+              <span>Продолжая, вы соглашаетесь с</span>{' '}
+              <Link to="/privacy">политикой конфиденциальности</Link>.
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
     );
   }
 
-  // ==========================================
-  // ВИД ФОРМЫ (ВХОД / РЕГИСТРАЦИЯ)
-  // ==========================================
+  const userInitial = (user?.username || 'A').slice(0, 1).toUpperCase();
+  const favCount = getFavoritesCount();
+  const cartCount = getCartCount();
+
   return (
-    <div className={styles.container}>
-      <div className={styles.card}>
-        <h1 className={styles.brandTitle}>ARU STONE</h1>
-
-        {/* Переключатель табов: Вход / Регистрация */}
-        <div className={styles.tabs}>
-          <button
-            type="button"
-            className={`${styles.tabBtn} ${!isRegisterTab ? styles.tabBtnActive : ''}`}
-            onClick={() => {
-              setIsRegisterTab(false);
-              setAuthError('');
-            }}
-          >
-            Вход
-          </button>
-          <button
-            type="button"
-            className={`${styles.tabBtn} ${isRegisterTab ? styles.tabBtnActive : ''}`}
-            onClick={() => {
-              setIsRegisterTab(true);
-              setAuthError('');
-            }}
-          >
-            Регистрация
-          </button>
-        </div>
-
-        {authError && <div className={styles.errorAlert}>{authError}</div>}
-
-        <form onSubmit={handleAuthSubmit} className={styles.form}>
-          <div className={styles.field}>
-            <label className={styles.label}>Логин (Имя пользователя) *</label>
-            <input
-              type="text"
-              required
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="Например: aizhan"
-              className={styles.input}
-              autoComplete="username"
-            />
+    <section className={styles.cabinetPage}>
+      <div className={styles.cabinetContainer}>
+        <header className={styles.cabinetHeader}>
+          <div>
+            <span className={styles.eyebrow}>ЛИЧНЫЙ КАБИНЕТ</span>
+            <h1 className={styles.cabinetTitle}>Здравствуйте, {user?.username}</h1>
+            <p className={styles.cabinetMeta}>
+              {user?.created_at ? `В клубе ARU STONE с ${formatDateShort(user.created_at)}` : 'Профиль покупателя'}
+              {isAdmin ? ' · Администратор' : ''}
+            </p>
           </div>
+          <div className={styles.headerActions}>
+            {isAdmin && (
+              <Link to="/admin" className={styles.studioOutlineLink}>
+                <ShieldCheck size={15} />
+                <span>Студия управления</span>
+              </Link>
+            )}
+            <button type="button" onClick={handleLogout} className={styles.logoutOutlineBtn}>
+              <LogOut size={15} />
+              <span>Выйти</span>
+            </button>
+          </div>
+        </header>
 
-          {isRegisterTab && (
-            <div className={styles.field}>
-              <label className={styles.label}>Электронная почта (e-mail)</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="aizhan@mail.kz"
-                className={styles.input}
-                autoComplete="email"
-              />
+        <div className={styles.cabinetGrid}>
+          <aside className={styles.sidebar}>
+            <div className={styles.identityBlock}>
+              <div className={styles.avatarFrame}>
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt={user?.username} className={styles.avatarImg} />
+                ) : (
+                  <span className={styles.avatarMonogram}>{userInitial}</span>
+                )}
+              </div>
+              <div className={styles.identityInfo}>
+                <div className={styles.identityName}>{user?.username}</div>
+                <div className={styles.identityContact}>{user?.email || 'E-mail не указан'}</div>
+                <input
+                  ref={avatarInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarFileChange}
+                  className={styles.hiddenFileInput}
+                />
+                <button
+                  type="button"
+                  className={styles.uploadAvatarTextBtn}
+                  onClick={() => avatarInputRef.current?.click()}
+                  disabled={uploadingAvatar}
+                >
+                  <Upload size={13} />
+                  <span>{uploadingAvatar ? 'Загрузка...' : 'Обновить фото'}</span>
+                </button>
+              </div>
             </div>
-          )}
 
-          <div className={styles.field}>
-            <label className={styles.label}>Пароль *</label>
-            <input
-              type="password"
-              required
-              minLength={isRegisterTab ? 6 : undefined}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={isRegisterTab ? "Придумайте надежный пароль (от 6 символов)" : "Введите пароль"}
-              className={styles.input}
-              autoComplete={isRegisterTab ? 'new-password' : 'current-password'}
-            />
-            {isRegisterTab && (
-              <span className={styles.inputHint}>
-                Используйте уникальный пароль, чтобы браузер не выдавал предупреждений об общеизвестных утечках.
-              </span>
+            <nav className={styles.sideNav} aria-label="Разделы кабинета">
+              <button
+                type="button"
+                className={`${styles.sideNavItem} ${activeTab === 'profile' ? styles.sideNavItemActive : ''}`}
+                onClick={() => setActiveTab('profile')}
+              >
+                <UserIcon size={16} />
+                <span>Личные данные</span>
+              </button>
+              <button
+                type="button"
+                className={`${styles.sideNavItem} ${activeTab === 'orders' ? styles.sideNavItemActive : ''}`}
+                onClick={() => setActiveTab('orders')}
+              >
+                <Package size={16} />
+                <span>Мои заказы</span>
+                <span className={styles.navCount}>{orders.length}</span>
+              </button>
+              <button
+                type="button"
+                className={`${styles.sideNavItem} ${activeTab === 'security' ? styles.sideNavItemActive : ''}`}
+                onClick={() => setActiveTab('security')}
+              >
+                <Lock size={16} />
+                <span>Безопасность</span>
+              </button>
+            </nav>
+
+            <div className={styles.quickSummaryList}>
+              <Link to="/favorites" className={styles.quickSummaryRow}>
+                <span className={styles.quickSummaryLabel}>
+                  <Heart size={14} /> Избранное
+                </span>
+                <span className={styles.quickSummaryVal}>{favCount}</span>
+              </Link>
+              <Link to="/cart" className={styles.quickSummaryRow}>
+                <span>Корзина</span>
+                <span className={styles.quickSummaryVal}>{cartCount}</span>
+              </Link>
+            </div>
+          </aside>
+
+          <div className={styles.workspace}>
+            {statusMessage.text && (
+              <div
+                className={
+                  statusMessage.type === 'error'
+                    ? styles.feedbackError
+                    : styles.feedbackSuccess
+                }
+                role="status"
+              >
+                {statusMessage.type === 'error' ? <AlertCircle size={16} /> : <Check size={16} />}
+                <span>{statusMessage.text}</span>
+              </div>
+            )}
+
+            {activeTab === 'profile' && (
+              <section className={styles.sectionBlock}>
+                <div className={styles.sectionHeader}>
+                  <h2 className={styles.sectionTitle}>Личные данные и доставка</h2>
+                  <p className={styles.sectionDesc}>
+                    Контактные данные используются для связи и автоматически подставляются при оформлении заказа.
+                  </p>
+                </div>
+
+                <form onSubmit={handleProfileSave} className={styles.form}>
+                  <div className={styles.twoColFields}>
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.label} htmlFor="prof-username">
+                        Имя пользователя *
+                      </label>
+                      <input
+                        id="prof-username"
+                        type="text"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        className={styles.input}
+                        required
+                      />
+                    </div>
+
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.label} htmlFor="prof-email">
+                        E-mail
+                      </label>
+                      <input
+                        id="prof-email"
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className={styles.input}
+                        placeholder="name@example.com"
+                      />
+                    </div>
+
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.label} htmlFor="prof-phone">
+                        Телефон
+                      </label>
+                      <input
+                        id="prof-phone"
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        className={styles.input}
+                        placeholder="+7 (700) 000-00-00"
+                      />
+                    </div>
+
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.label} htmlFor="prof-city">
+                        Город
+                      </label>
+                      <input
+                        id="prof-city"
+                        type="text"
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        className={styles.input}
+                        placeholder="Алматы"
+                      />
+                    </div>
+                  </div>
+
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.label} htmlFor="prof-address">
+                      Адрес доставки
+                    </label>
+                    <textarea
+                      id="prof-address"
+                      rows={2}
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
+                      className={styles.textarea}
+                      placeholder="Улица, дом, квартира или ориентир для курьера"
+                    />
+                  </div>
+
+                  <div className={styles.formActionsRow}>
+                    <button type="submit" className={styles.primaryBtn} disabled={savingProfile}>
+                      {savingProfile ? 'Сохранение...' : 'Сохранить изменения'}
+                    </button>
+                  </div>
+                </form>
+              </section>
+            )}
+
+            {activeTab === 'orders' && (
+              <section className={styles.sectionBlock}>
+                <div className={styles.sectionHeader}>
+                  <h2 className={styles.sectionTitle}>Мои заказы</h2>
+                  <p className={styles.sectionDesc}>
+                    История оформленных заказов, привязанных к вашему аккаунту.
+                  </p>
+                </div>
+
+                {ordersLoading ? (
+                  <div className={styles.mutedPlaceholder}>Загрузка истории заказов...</div>
+                ) : ordersError ? (
+                  <div className={styles.feedbackError}>
+                    <AlertCircle size={16} />
+                    <span>{ordersError}</span>
+                  </div>
+                ) : orders.length === 0 ? (
+                  <div className={styles.emptyOrdersBox}>
+                    <p className={styles.emptyOrdersTitle}>У вас пока нет оформленных заказов</p>
+                    <p className={styles.emptyOrdersSub}>
+                      Выберите украшения в каталоге — после оформления они появятся в этом разделе.
+                    </p>
+                    <Link to="/catalog" className={styles.inlineActionLink}>
+                      <span>Перейти в каталог</span>
+                      <ArrowRight size={15} />
+                    </Link>
+                  </div>
+                ) : (
+                  <div className={styles.ordersLedger}>
+                    {orders.map((order) => {
+                      const items = parseOrderItems(order.items_json);
+                      return (
+                        <article key={order.id} className={styles.orderEntry}>
+                          <div className={styles.orderEntryTop}>
+                            <div>
+                              <div className={styles.orderNum}>{order.order_number}</div>
+                              <div className={styles.orderDate}>{formatDateTime(order.created_at)}</div>
+                            </div>
+                            <div className={styles.orderRightMeta}>
+                              <span className={styles.orderTotal}>
+                                {formatPrice(order.total_amount)}
+                              </span>
+                              <span
+                                className={`${styles.orderStatusTag} ${styles[`status_${order.status}`] || ''}`}
+                              >
+                                <span className={styles.statusDot} />
+                                {getOrderStatusLabel(order.status)}
+                              </span>
+                            </div>
+                          </div>
+
+                          <ul className={styles.orderItemsList}>
+                            {items.map((item, idx) => (
+                              <li key={idx} className={styles.orderItemLine}>
+                                <span>
+                                  {item.name} × {item.quantity}
+                                </span>
+                                <span>{formatPrice((item.price || 0) * (item.quantity || 1))}</span>
+                              </li>
+                            ))}
+                          </ul>
+
+                          {order.delivery_address && (
+                            <div className={styles.orderAddressLine}>
+                              Доставка: {order.delivery_address}
+                            </div>
+                          )}
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            )}
+
+            {activeTab === 'security' && (
+              <section className={styles.sectionBlock}>
+                <div className={styles.sectionHeader}>
+                  <h2 className={styles.sectionTitle}>Смена пароля</h2>
+                  <p className={styles.sectionDesc}>
+                    После обновления пароля все прежние сеансы на других устройствах будут завершены.
+                  </p>
+                </div>
+
+                <form onSubmit={handlePasswordSave} className={styles.securityForm}>
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.label} htmlFor="sec-current">
+                      Текущий пароль *
+                    </label>
+                    <div className={styles.passwordWrap}>
+                      <input
+                        id="sec-current"
+                        type={showCurrentPassword ? 'text' : 'password'}
+                        autoComplete="current-password"
+                        value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
+                        className={styles.input}
+                        required
+                      />
+                      <button
+                        type="button"
+                        className={styles.eyeBtn}
+                        onClick={() => setShowCurrentPassword((prev) => !prev)}
+                        aria-label="Показать или скрыть текущий пароль"
+                      >
+                        {showCurrentPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.label} htmlFor="sec-new">
+                      Новый пароль *
+                    </label>
+                    <div className={styles.passwordWrap}>
+                      <input
+                        id="sec-new"
+                        type={showNewPassword ? 'text' : 'password'}
+                        autoComplete="new-password"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        className={styles.input}
+                        placeholder="Минимум 6 символов"
+                        required
+                      />
+                      <button
+                        type="button"
+                        className={styles.eyeBtn}
+                        onClick={() => setShowNewPassword((prev) => !prev)}
+                        aria-label="Показать или скрыть новый пароль"
+                      >
+                        {showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.label} htmlFor="sec-confirm">
+                      Повторите новый пароль *
+                    </label>
+                    <input
+                      id="sec-confirm"
+                      type="password"
+                      autoComplete="new-password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className={styles.input}
+                      required
+                    />
+                  </div>
+
+                  <div className={styles.formActionsRow}>
+                    <button type="submit" className={styles.primaryBtn} disabled={savingPassword}>
+                      {savingPassword ? 'Обновление...' : 'Обновить пароль'}
+                    </button>
+                  </div>
+                </form>
+              </section>
             )}
           </div>
-
-          {isRegisterTab && (
-            <div className={styles.field}>
-              <label className={styles.label}>Подтвердите пароль *</label>
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Повторите пароль"
-                className={styles.input}
-                autoComplete="new-password"
-              />
-            </div>
-          )}
-
-          <button type="submit" className={styles.submitBtn} disabled={authLoading}>
-            {authLoading ? 'Обработка...' : isRegisterTab ? 'Создать аккаунт' : 'Войти в магазин'}
-          </button>
-        </form>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

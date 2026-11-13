@@ -4,7 +4,8 @@ import { useCart } from '../../context/CartContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useAuth } from '../../context/AuthContext';
 import { 
-  fetchProducts, 
+  fetchProducts,
+  fetchProductById,
   updateProduct, 
   deleteProduct,
   uploadImage,
@@ -22,7 +23,6 @@ import {
   Pencil, 
   Save, 
   X, 
-  Camera, 
   AlertCircle,
   ChevronLeft,
   ChevronRight,
@@ -34,25 +34,8 @@ import {
 } from 'lucide-react';
 import ProductCard from '../../components/ProductCard/ProductCard';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
+import { formatPrice, formatExpectedDate } from '../../utils/format';
 import styles from './ProductPage.module.css';
-
-const formatPrice = (price) => {
-  return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸';
-};
-
-const formatExpectedDate = (dateStr) => {
-  if (!dateStr) return '';
-  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-    const [y, m, d] = dateStr.split('-');
-    const months = [
-      'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
-      'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
-    ];
-    const monthName = months[parseInt(m, 10) - 1] || m;
-    return `${parseInt(d, 10)} ${monthName} ${y} г.`;
-  }
-  return dateStr;
-};
 
 const ProductPage = () => {
   const { id } = useParams();
@@ -63,6 +46,8 @@ const ProductPage = () => {
   const { isAdmin } = useAuth();
 
   const [productsList, setProductsList] = useState([]);
+  const [directProduct, setDirectProduct] = useState(null);
+  const [loadingProduct, setLoadingProduct] = useState(true);
   const [added, setAdded] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [selectedImgIndex, setSelectedImgIndex] = useState(0);
@@ -102,10 +87,34 @@ const ProductPage = () => {
   const multiFileInputRef = useRef(null);
 
   useEffect(() => {
-    fetchProducts().then(setProductsList);
-  }, []);
+    let active = true;
+    setLoadingProduct(true);
+    setSelectedImgIndex(0);
+    setQuantity(1);
+    setAdded(false);
+    setFeedbackMessage({ type: '', text: '' });
+    if (!isEditFromUrl) {
+      setIsEditing(false);
+    }
 
-  const product = productsList.find(p => p.id === parseInt(id));
+    Promise.allSettled([fetchProductById(id), fetchProducts()])
+      .then(([itemRes, listRes]) => {
+        if (!active) return;
+        const fetchedItem = itemRes.status === 'fulfilled' ? itemRes.value : null;
+        const fetchedList = listRes.status === 'fulfilled' ? listRes.value : [];
+        setDirectProduct(fetchedItem);
+        setProductsList(Array.isArray(fetchedList) ? fetchedList : []);
+      })
+      .finally(() => {
+        if (active) setLoadingProduct(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [id, isEditFromUrl]);
+
+  const product = directProduct || productsList.find((p) => p.id === parseInt(id, 10));
 
   // Получаем список фотографий товара (до 10 штук)
   const productImages = product 
@@ -157,7 +166,11 @@ const ProductPage = () => {
     product && (product.material || product.weight || product.length || product.size || product.extra_details)
   );
 
-  if (!product && productsList.length > 0) {
+  if (loadingProduct) {
+    return <div className={styles.loading}>Загрузка данных...</div>;
+  }
+
+  if (!product) {
     return (
       <div className={styles.notFound}>
         <h2>Товар не найден</h2>
@@ -166,17 +179,12 @@ const ProductPage = () => {
     );
   }
 
-  if (!product) {
-    return <div className={styles.loading}>Загрузка данных...</div>;
-  }
-
   const handleAddToCart = () => {
     if (isOutOfStock) return;
-    for (let i = 0; i < quantity; i++) {
-      addToCart(product);
+    if (addToCart(product, quantity)) {
+      setAdded(true);
+      setTimeout(() => setAdded(false), 2000);
     }
-    setAdded(true);
-    setTimeout(() => setAdded(false), 2000);
   };
 
   // Вход в режим редактирования
@@ -308,6 +316,18 @@ const ProductPage = () => {
     });
   };
 
+  // Сдвиг фото кнопками (для мобильных устройств без Drag & Drop)
+  const handleMovePhoto = (index, delta) => {
+    const target = index + delta;
+    if (target < 0 || target >= editImages.length) return;
+    setEditImages((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(index, 1);
+      next.splice(target, 0, moved);
+      return next;
+    });
+  };
+
   // Сохранение изменений товара
   const handleSaveProduct = async (e) => {
     e.preventDefault();
@@ -333,7 +353,7 @@ const ProductPage = () => {
       let numDiscount = editDiscountPercent ? Number(editDiscountPercent) : null;
       if (numOldPrice && numOldPrice > numPrice && !numDiscount) {
         numDiscount = Math.round(((numOldPrice - numPrice) / numOldPrice) * 100);
-      } else if (numDiscount && numDiscount > 0 && !numOldPrice) {
+      } else if (numDiscount && numDiscount > 0 && numDiscount < 100 && !numOldPrice) {
         numOldPrice = Math.round(numPrice / (1 - numDiscount / 100));
       }
 
@@ -358,7 +378,8 @@ const ProductPage = () => {
 
       const result = await updateProduct(product.id, updatedData);
 
-      // Обновляем список товаров в памяти
+      // Обновляем товар в состоянии страницы
+      setDirectProduct(result);
       setProductsList(prev => prev.map(p => p.id === product.id ? { ...p, ...result } : p));
       
       setIsEditing(false);
@@ -501,7 +522,7 @@ const ProductPage = () => {
                     Фотографии товара ({editImages.length} из 10)
                   </span>
                   <p className={styles.dragHelpText}>
-                    💡 Зажмите и перетаскивайте фотографии мышкой, чтобы менять их порядок
+                    Перетаскивайте карточки или используйте стрелки для изменения порядка
                   </p>
                 </div>
 
@@ -557,6 +578,30 @@ const ProductPage = () => {
                         <Star size={13} />
                       </button>
                     )}
+                    <div className={styles.photoMoveBar}>
+                      {idx > 0 && (
+                        <button
+                          type="button"
+                          className={styles.movePhotoBtn}
+                          onClick={() => handleMovePhoto(idx, -1)}
+                          title="Сдвинуть влево"
+                          aria-label="Сдвинуть фото влево"
+                        >
+                          <ChevronLeft size={12} />
+                        </button>
+                      )}
+                      {idx < editImages.length - 1 && (
+                        <button
+                          type="button"
+                          className={styles.movePhotoBtn}
+                          onClick={() => handleMovePhoto(idx, 1)}
+                          title="Сдвинуть вправо"
+                          aria-label="Сдвинуть фото вправо"
+                        >
+                          <ChevronRight size={12} />
+                        </button>
+                      )}
+                    </div>
                     <button
                       type="button"
                       className={styles.deletePhotoBtn}

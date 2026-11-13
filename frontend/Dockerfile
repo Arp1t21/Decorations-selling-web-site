@@ -18,6 +18,9 @@ RUN npm run build
 # ==========================================
 FROM nginx:alpine
 
+# Устанавливаем openssl на этапе сборки для fallback-генерации SSL-сертификата
+RUN apk add --no-cache openssl
+
 # Копируем собранный бандл из первого этапа в директорию веб-сервера
 COPY --from=build /app/dist /usr/share/nginx/html
 

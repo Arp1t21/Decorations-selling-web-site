@@ -5,8 +5,15 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent
 
-# Загрузка переменных окружения из .env файла
+# Загрузка переменных окружения из .env файла (если существует)
 load_dotenv(BASE_DIR / ".env")
+
+# Проверка: запущен ли бэкенд внутри Docker контейнера
+is_in_docker = (
+    os.path.exists("/.dockerenv")
+    or os.getenv("IS_DOCKER", "").lower() == "true"
+)
+ENV = os.getenv("ENV", "production" if is_in_docker else "development").lower()
 
 # 1. База данных PostgreSQL (умное определение хоста и безопасное экранирование пароля)
 pg_user = os.getenv("POSTGRES_USER")
@@ -15,11 +22,7 @@ pg_db = os.getenv("POSTGRES_DB")
 pg_host = os.getenv("POSTGRES_HOST")
 pg_port = os.getenv("POSTGRES_PORT", "5432")
 
-# Проверка: запущен ли бэкенд внутри Docker контейнера
-is_in_docker = os.path.exists("/.dockerenv") or pg_host == "postgres" or os.getenv("IS_DOCKER", "").lower() == "true"
-
 if pg_user and pg_password and pg_db:
-    # Безопасно экранируем спецсимволы в пароле (@, /, :, !, etc.), чтобы не ломался парсер URL
     encoded_pass = urllib.parse.quote_plus(pg_password)
     target_host = pg_host or ("postgres" if is_in_docker else "localhost")
     DATABASE_URL = f"postgresql+asyncpg://{pg_user}:{encoded_pass}@{target_host}:{pg_port}/{pg_db}"
@@ -38,21 +41,27 @@ else:
 FALLBACK_SQLITE_URL = f"sqlite+aiosqlite:///{BASE_DIR / 'arustone.db'}"
 
 # 2. Настройки безопасности JWT и авторизации администратора
-SECRET_KEY = os.getenv("SECRET_KEY", "aru-stone-secret-jwt-key-2026-production-super-secure")
+DEFAULT_SECRET_KEY = "aru-stone-secret-jwt-key-2026-production-super-secure"
+SECRET_KEY = os.getenv("SECRET_KEY", DEFAULT_SECRET_KEY)
 ALGORITHM = os.getenv("ALGORITHM", "HS256")
-ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", 60 * 24)) # 24 часа
+ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", 60 * 24))  # 24 часа
 
 # 3. Дефолтный администратор (инициализируется при первом запуске)
 ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123")
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@arustone.kz")
 
-# 4. Пути к хранилищу фотографий и логов (ответ на вопрос 4)
-# Фотографии сохраняются в backend/uploads/products
-UPLOAD_DIR = BASE_DIR / "uploads" / "products"
-UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+# 4. Уведомления (Telegram)
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
 
-# Логи сохраняются в backend/logs/
+# 5. Пути к хранилищу фотографий и логов
+UPLOAD_ROOT = BASE_DIR / "uploads"
+UPLOAD_DIR = UPLOAD_ROOT / "products"
+AVATARS_DIR = UPLOAD_ROOT / "avatars"
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+AVATARS_DIR.mkdir(parents=True, exist_ok=True)
+
 LOGS_DIR = BASE_DIR / "logs"
 LOGS_DIR.mkdir(parents=True, exist_ok=True)
 LOG_FILE_PATH = LOGS_DIR / "app.log"

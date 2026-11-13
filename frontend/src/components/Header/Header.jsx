@@ -1,37 +1,43 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ShoppingBag, Heart, User, Menu, X, ChevronRight, Sparkles, Phone, ShieldCheck } from 'lucide-react';
+import {
+  ShoppingBag,
+  Heart,
+  User,
+  Menu,
+  X,
+  ChevronRight,
+  Sparkles,
+  Phone,
+  ShieldCheck,
+} from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useAuth } from '../../context/AuthContext';
+import { categories as allCategories } from '../../data/products';
 import aruStoneLogo from '../../assets/AruStone.png';
 import styles from './Header.module.css';
 
-const MOBILE_CATEGORIES = [
-  'СЕРЬГИ',
-  'КАФФЫ',
-  'КОЛЬЦА',
-  'КОЛЬЕ',
-  'БРАСЛЕТЫ',
-];
+const DRAWER_CATEGORIES = allCategories.filter(
+  (cat) => cat !== 'Все' && cat !== 'СКИДКИ'
+);
 
 function Header() {
   const { getCartCount } = useCart();
   const { getFavoritesCount } = useFavorites();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isAdmin } = useAuth();
   const location = useLocation();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const cartCount = getCartCount();
   const favoritesCount = getFavoritesCount();
+  const accountPath = isAuthenticated ? '/profile' : '/login';
 
-  // Закрывать меню при переходе по ссылке
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [location.pathname, location.search]);
 
-  // Блокировать скролл страницы при открытом меню
   useEffect(() => {
     if (mobileMenuOpen) {
       document.body.style.overflow = 'hidden';
@@ -48,7 +54,6 @@ function Header() {
       <header className={styles.header}>
         <div className={styles.headerContainer}>
           <div className={styles.singleRow}>
-            {/* Кнопка мобильного меню (видна только на телефонах и планшетах) */}
             <button
               type="button"
               className={styles.mobileMenuToggle}
@@ -58,14 +63,12 @@ function Header() {
               <Menu size={22} />
             </button>
 
-            {/* Левая сторона навигации (Desktop): Каталог, Скидки и Избранное */}
             <nav className={styles.leftGroup}>
               <Link to="/catalog" className={styles.navLink}>КАТАЛОГ</Link>
               <Link to="/catalog?category=СКИДКИ" className={styles.navLink}>
                 СКИДКИ
               </Link>
-              
-              {/* Кнопка «ИЗБРАННОЕ» на десктопе */}
+
               <Link to="/favorites" className={styles.actionBtnText} aria-label="Избранные товары">
                 <Heart size={16} />
                 <span>ИЗБРАННОЕ</span>
@@ -75,27 +78,37 @@ function Header() {
               </Link>
             </nav>
 
-            {/* Строго по центру: Логотип ARU STONE */}
             <div className={styles.centerLogoWrapper}>
               <Link to="/" className={styles.logoLink} aria-label="ARU STONE Главная">
                 <img src={aruStoneLogo} alt="ARU STONE" className={styles.logoImg} />
               </Link>
             </div>
 
-            {/* Правая сторона навигации */}
             <div className={styles.rightGroup}>
-              {/* Ссылка «О НАС» (Desktop) */}
               <Link to="/about" className={styles.navLink}>О НАС</Link>
 
-              {/* Избранное (мобильная иконка на мобильных экранах) */}
-              <Link to="/favorites" className={`${styles.actionBtnText} ${styles.mobileActionBtn}`} aria-label="Избранное">
+              {isAdmin && (
+                <Link
+                  to="/admin"
+                  className={`${styles.actionBtnText} ${styles.desktopOnly}`}
+                  title="Студия управления магазином"
+                >
+                  <ShieldCheck size={16} />
+                  <span>АДМИН</span>
+                </Link>
+              )}
+
+              <Link
+                to="/favorites"
+                className={`${styles.actionBtnText} ${styles.mobileActionBtn}`}
+                aria-label="Избранное"
+              >
                 <Heart size={18} />
                 {favoritesCount > 0 && (
                   <span className={styles.badge}>{favoritesCount}</span>
                 )}
               </Link>
 
-              {/* Корзина */}
               <Link to="/cart" className={styles.actionBtnText} aria-label="Корзина покупателя">
                 <ShoppingBag size={18} />
                 <span className={styles.actionLabel}>КОРЗИНА</span>
@@ -104,29 +117,28 @@ function Header() {
                 )}
               </Link>
 
-              {/* Вход / Личный кабинет */}
-              <Link 
-                to="/login" 
-                className={styles.actionBtnText} 
-                aria-label={isAuthenticated ? "Личный кабинет" : "Вход в аккаунт"}
-                title={isAuthenticated ? `Личный кабинет (${user?.username})` : "Вход / Регистрация"}
+              <Link
+                to={accountPath}
+                className={styles.actionBtnText}
+                aria-label={isAuthenticated ? 'Личный кабинет' : 'Вход в аккаунт'}
+                title={isAuthenticated ? `Личный кабинет (${user?.username})` : 'Вход / Регистрация'}
               >
                 {isAuthenticated && user?.avatar_url ? (
                   <img src={user.avatar_url} alt="" className={styles.tinyHeaderAvatar} />
                 ) : (
                   <User size={18} />
                 )}
-                <span className={styles.actionLabel}>{isAuthenticated ? (user?.username || 'ПРОФИЛЬ') : 'ВОЙТИ'}</span>
+                <span className={styles.actionLabel}>
+                  {isAuthenticated ? (user?.username || 'ПРОФИЛЬ') : 'ВОЙТИ'}
+                </span>
               </Link>
             </div>
           </div>
 
-          {/* Разделительная полоса */}
           <div className={styles.headerDivider}></div>
         </div>
       </header>
 
-      {/* Выдвижная боковая шторка мобильного меню */}
       {mobileMenuOpen && (
         <div className={styles.drawerOverlay} onClick={() => setMobileMenuOpen(false)}>
           <div className={styles.drawerContent} onClick={(e) => e.stopPropagation()}>
@@ -145,25 +157,25 @@ function Header() {
             </div>
 
             <nav className={styles.drawerNav}>
-              {/* Главный каталог */}
               <Link to="/catalog" className={styles.drawerMainLink}>
                 <span>Все украшения</span>
                 <ChevronRight size={18} />
               </Link>
 
-              {/* Скидки */}
-              <Link to="/catalog?category=СКИДКИ" className={`${styles.drawerMainLink} ${styles.drawerDiscountLink}`}>
+              <Link
+                to="/catalog?category=СКИДКИ"
+                className={`${styles.drawerMainLink} ${styles.drawerDiscountLink}`}
+              >
                 <span className={styles.discountLabelWrap}>
                   <Sparkles size={16} />
-                  Скидки & Распродажа
+                  Скидки и акции
                 </span>
                 <span className={styles.discountBadge}>SALE</span>
               </Link>
 
-              {/* Категории украшений */}
               <div className={styles.drawerSectionTitle}>Категории</div>
               <div className={styles.drawerCategoriesList}>
-                {MOBILE_CATEGORIES.map((cat) => (
+                {DRAWER_CATEGORIES.map((cat) => (
                   <Link
                     key={cat}
                     to={`/catalog?category=${encodeURIComponent(cat)}`}
@@ -175,20 +187,20 @@ function Header() {
                 ))}
               </div>
 
-              {/* Информационные разделы */}
               <div className={styles.drawerSectionTitle}>Информация</div>
               <Link to="/about" className={styles.drawerSecondaryLink}>О бренде ARU STONE</Link>
               <Link to="/delivery" className={styles.drawerSecondaryLink}>Доставка и оплата</Link>
               <Link to="/terms" className={styles.drawerSecondaryLink}>Условия обслуживания</Link>
               <Link to="/privacy" className={styles.drawerSecondaryLink}>Политика конфиденциальности</Link>
 
-              {/* Авторизация / Профиль в меню */}
               <div className={styles.drawerAccountBox}>
-                <Link to="/login" className={styles.drawerAccountBtn}>
+                <Link to={accountPath} className={styles.drawerAccountBtn}>
                   <User size={18} />
-                  <span>{isAuthenticated ? `Кабинет (${user?.username})` : 'Войти в личный кабинет'}</span>
+                  <span>
+                    {isAuthenticated ? `Кабинет (${user?.username})` : 'Войти в личный кабинет'}
+                  </span>
                 </Link>
-                {user?.is_admin && (
+                {isAdmin && (
                   <Link to="/admin" className={styles.drawerAdminBtn}>
                     <ShieldCheck size={16} />
                     <span>Панель администратора</span>
@@ -196,7 +208,6 @@ function Header() {
                 )}
               </div>
 
-              {/* Контакты магазина */}
               <div className={styles.drawerContacts}>
                 <a href="tel:+77001234567" className={styles.drawerContactItem}>
                   <Phone size={15} />

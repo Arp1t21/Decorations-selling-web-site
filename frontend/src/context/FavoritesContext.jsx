@@ -6,7 +6,8 @@ export function FavoritesProvider({ children }) {
   const [favorites, setFavorites] = useState(() => {
     try {
       const saved = localStorage.getItem('aru_favorites');
-      return saved ? JSON.parse(saved) : [];
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed.filter((p) => p && p.id) : [];
     } catch {
       return [];
     }
@@ -21,20 +22,18 @@ export function FavoritesProvider({ children }) {
   }, [favorites]);
 
   const isFavorite = useCallback(
-    (productId) => {
-      return favorites.some((item) => item.id === productId);
-    },
+    (productId) => favorites.some((item) => item.id === productId),
     [favorites]
   );
 
   const toggleFavorite = useCallback((product) => {
+    if (!product?.id) return;
     setFavorites((prev) => {
       const exists = prev.some((item) => item.id === product.id);
       if (exists) {
         return prev.filter((item) => item.id !== product.id);
-      } else {
-        return [...prev, product];
       }
+      return [...prev, product];
     });
   }, []);
 
@@ -42,9 +41,35 @@ export function FavoritesProvider({ children }) {
     setFavorites((prev) => prev.filter((item) => item.id !== productId));
   }, []);
 
-  const getFavoritesCount = useCallback(() => {
-    return favorites.length;
-  }, [favorites]);
+  const syncFavoritesWithProducts = useCallback((latestProducts) => {
+    if (!Array.isArray(latestProducts) || latestProducts.length === 0) return;
+    const byId = new Map(latestProducts.map((p) => [p.id, p]));
+    setFavorites((prev) => {
+      let changed = false;
+      const next = prev
+        .map((item) => {
+          const fresh = byId.get(item.id);
+          if (!fresh) {
+            changed = true;
+            return null;
+          }
+          if (
+            fresh.price !== item.price ||
+            fresh.in_stock !== item.in_stock ||
+            fresh.name !== item.name ||
+            fresh.image !== item.image
+          ) {
+            changed = true;
+            return fresh;
+          }
+          return item;
+        })
+        .filter(Boolean);
+      return changed ? next : prev;
+    });
+  }, []);
+
+  const getFavoritesCount = useCallback(() => favorites.length, [favorites]);
 
   const value = useMemo(
     () => ({
@@ -52,9 +77,17 @@ export function FavoritesProvider({ children }) {
       isFavorite,
       toggleFavorite,
       removeFromFavorites,
+      syncFavoritesWithProducts,
       getFavoritesCount,
     }),
-    [favorites, isFavorite, toggleFavorite, removeFromFavorites, getFavoritesCount]
+    [
+      favorites,
+      isFavorite,
+      toggleFavorite,
+      removeFromFavorites,
+      syncFavoritesWithProducts,
+      getFavoritesCount,
+    ]
   );
 
   return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>;

@@ -1,29 +1,12 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ShoppingBag, Check, Heart, Pencil, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useAuth } from '../../context/AuthContext';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
+import { formatPrice, formatExpectedDate } from '../../utils/format';
 import styles from './ProductCard.module.css';
-
-const formatPrice = (price) => {
-  return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸';
-};
-
-const formatExpectedDate = (dateStr) => {
-  if (!dateStr) return '';
-  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-    const [y, m, d] = dateStr.split('-');
-    const months = [
-      'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
-      'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
-    ];
-    const monthName = months[parseInt(m, 10) - 1] || m;
-    return `${parseInt(d, 10)} ${monthName} ${y} г.`;
-  }
-  return dateStr;
-};
 
 function ProductCard({ product }) {
   const { addToCart } = useCart();
@@ -33,28 +16,40 @@ function ProductCard({ product }) {
   const [added, setAdded] = useState(false);
   const [activeImgIndex, setActiveImgIndex] = useState(0);
 
-  // Список всех фотографий товара (до 10 штук)
-  const imagesList = Array.isArray(product.images) && product.images.length > 0 
-    ? product.images 
-    : [product.image];
+  useEffect(() => {
+    setActiveImgIndex(0);
+    setAdded(false);
+  }, [product.id]);
+
+  const imagesList =
+    Array.isArray(product.images) && product.images.length > 0
+      ? product.images
+      : [product.image];
 
   const currentImage = imagesList[activeImgIndex] || product.image;
   const hasMultipleImages = imagesList.length > 1;
   const isOutOfStock = product.in_stock === false;
-  const hasDiscount = Boolean((product.old_price && product.old_price > product.price) || (product.discount_percent && product.discount_percent > 0));
-  const discountPercent = product.discount_percent 
-    ? product.discount_percent 
-    : (product.old_price && product.price ? Math.round(((product.old_price - product.price) / product.old_price) * 100) : null);
+  const hasDiscount = Boolean(
+    (product.old_price && product.old_price > product.price) ||
+      (product.discount_percent && product.discount_percent > 0)
+  );
+  const discountPercent = product.discount_percent
+    ? product.discount_percent
+    : product.old_price && product.price
+      ? Math.round(((product.old_price - product.price) / product.old_price) * 100)
+      : null;
 
   const fav = isFavorite(product.id);
+  const productUrl = `/product/${product.id}`;
 
   const handleQuickAdd = (e) => {
     e.preventDefault();
     e.stopPropagation();
     if (isOutOfStock) return;
-    addToCart(product);
-    setAdded(true);
-    setTimeout(() => setAdded(false), 1600);
+    if (addToCart(product, 1)) {
+      setAdded(true);
+      setTimeout(() => setAdded(false), 1600);
+    }
   };
 
   const handleToggleFavorite = (e) => {
@@ -69,7 +64,6 @@ function ProductCard({ product }) {
     navigate(`/product/${product.id}?edit=true`);
   };
 
-  // Перелистывание фотографий на карточке до захода на страницу товара
   const handlePrevImg = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -83,25 +77,25 @@ function ProductCard({ product }) {
   };
 
   return (
-    <div className={styles.cardWrapper}>
-      <Link to={`/product/${product.id}`} className={styles.card}>
+    <article className={styles.cardWrapper}>
+      <div className={styles.card}>
         <div className={styles.imageContainer}>
-          <img
-            src={currentImage || FALLBACK_JEWELRY_IMAGE}
-            alt={product.name}
-            className={`${styles.image} ${isOutOfStock ? styles.imageOutOfStock : ''}`}
-            loading="lazy"
-            onError={handleImageError()}
-          />
+          <Link to={productUrl} className={styles.imageLink} aria-label={product.name}>
+            <img
+              src={currentImage || FALLBACK_JEWELRY_IMAGE}
+              alt={product.name}
+              className={`${styles.image} ${isOutOfStock ? styles.imageOutOfStock : ''}`}
+              loading="lazy"
+              onError={handleImageError()}
+            />
+          </Link>
 
-          {/* Лейбл скидки */}
           {hasDiscount && !isOutOfStock && (
             <div className={styles.discountBadge}>
               <span>-{discountPercent}%</span>
             </div>
           )}
 
-          {/* Лейбл, если товара нет в наличии с ожидаемой датой поступления */}
           {isOutOfStock && (
             <div className={styles.outOfStockBadge}>
               <span className={styles.outOfStockTitle}>НЕТ В НАЛИЧИИ</span>
@@ -113,7 +107,6 @@ function ProductCard({ product }) {
             </div>
           )}
 
-          {/* Стрелки перелистывания фотографий (до захода на товар) */}
           {hasMultipleImages && (
             <div className={styles.sliderControls}>
               <button
@@ -133,24 +126,24 @@ function ProductCard({ product }) {
                 <ChevronRight size={16} />
               </button>
 
-              {/* Точки-индикаторы текущего фото */}
               <div className={styles.dotsWrapper}>
                 {imagesList.map((_, idx) => (
-                  <span
+                  <button
                     key={idx}
+                    type="button"
                     className={`${styles.dot} ${idx === activeImgIndex ? styles.activeDot : ''}`}
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
                       setActiveImgIndex(idx);
                     }}
+                    aria-label={`Фото ${idx + 1}`}
                   />
                 ))}
               </div>
             </div>
           )}
 
-          {/* Кнопка добавления в избранное */}
           <button
             type="button"
             onClick={handleToggleFavorite}
@@ -158,14 +151,18 @@ function ProductCard({ product }) {
             title={fav ? 'Удалить из избранного' : 'Добавить в избранное'}
             aria-label="В избранное"
           >
-            <Heart size={18} fill={fav ? '#e53935' : 'none'} color={fav ? '#e53935' : '#222'} />
+            <Heart
+              size={18}
+              fill={fav ? '#e53935' : 'none'}
+              color={fav ? '#e53935' : '#222'}
+            />
           </button>
-
         </div>
 
-        <h3 className={styles.name}>{product.name}</h3>
+        <Link to={productUrl} className={styles.nameLink}>
+          <h3 className={styles.name}>{product.name}</h3>
+        </Link>
 
-        {/* Название коллекции, ценник и колонка действий справа (Корзина сверху, Изменить снизу) */}
         <div className={styles.bottomMeta}>
           <div className={styles.collectionAndPrice}>
             <p className={styles.collection}>Коллекция: {product.collection}</p>
@@ -183,34 +180,32 @@ function ProductCard({ product }) {
               )}
             </div>
 
-            {/* Лейбл с датой появления в наличии под ценой */}
             {isOutOfStock && product.expected_date && (
               <div className={styles.expectedNoticeLine}>
                 <Clock size={12} className={styles.clockIcon} />
-                <span>Появится: <strong>{formatExpectedDate(product.expected_date)}</strong></span>
+                <span>
+                  Появится: <strong>{formatExpectedDate(product.expected_date)}</strong>
+                </span>
               </div>
             )}
           </div>
 
-          {/* Правая колонка действий: Сверху кнопка «В корзину», снизу «Изменить» для админа */}
           <div className={styles.cardActionsColumn}>
-            {/* Кнопка «В корзину» с подсказкой при наведении */}
             <div className={styles.actionBtnWrapper}>
-              <button 
-                type="button" 
-                onClick={handleQuickAdd} 
+              <button
+                type="button"
+                onClick={handleQuickAdd}
                 disabled={isOutOfStock}
                 className={`${styles.cartIconBtn} ${added ? styles.cartIconBtnAdded : ''} ${isOutOfStock ? styles.cartIconBtnDisabled : ''}`}
                 aria-label="В корзину"
               >
                 {added ? <Check size={15} /> : <ShoppingBag size={15} />}
                 <span className={styles.btnTooltip}>
-                  {added ? 'добавлено' : (isOutOfStock ? 'нет в наличии' : 'в корзину')}
+                  {added ? 'добавлено' : isOutOfStock ? 'нет в наличии' : 'в корзину'}
                 </span>
               </button>
             </div>
 
-            {/* Кнопка «Изменить» для администратора (расположена снизу кнопки корзины) */}
             {isAdmin && (
               <div className={styles.actionBtnWrapper}>
                 <button
@@ -226,8 +221,8 @@ function ProductCard({ product }) {
             )}
           </div>
         </div>
-      </Link>
-    </div>
+      </div>
+    </article>
   );
 }
 

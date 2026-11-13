@@ -1,22 +1,54 @@
+from pathlib import Path
+from typing import Optional
+
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
+from ..auth import (
+    build_user_token,
+    get_current_user,
+    get_password_hash,
+    rate_limit,
+    verify_password,
+)
+from ..config import AVATARS_DIR, UPLOAD_ROOT
 from ..database import get_db
-from ..models import User
-from ..schemas import UserRegister, UserLogin, Token, UserResponse, UserProfileUpdate
-from ..auth import verify_password, get_password_hash, create_access_token, get_current_user
 from ..logger import logger
+from ..models import User
+from ..schemas import Token, UserLogin, UserProfileUpdate, UserRegister, UserResponse
 
 router = APIRouter(prefix="/api/auth", tags=["Аутентификация"])
 
-@router.post("/register", response_model=Token, status_code=status.HTTP_201_CREATED)
+login_rate_limiter = rate_limit("auth_login", max_requests=15, window_seconds=60)
+register_rate_limiter = rate_limit("auth_register", max_requests=10, window_seconds=60)
+
+
+def _delete_old_avatar(avatar_url: Optional[str]) -> None:
+    """Remove a previously uploaded local avatar file if replaced or cleared."""
+    if not avatar_url or not avatar_url.startswith("/uploads/avatars/"):
+        return
+    filename = Path(avatar_url).name
+    candidate = (AVATARS_DIR / filename).resolve()
+    try:
+        if candidate.is_relative_to(UPLOAD_ROOT.resolve()) and candidate.is_file():
+            candidate.unlink()
+    except OSError as exc:
+        logger.warning(f"Не удалось удалить старый аватар '{filename}': {exc}")
+
+
+@router.post(
+    "/register",
+    response_model=Token,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(register_rate_limiter)],
+)
 async def register(data: UserRegister, db: AsyncSession = Depends(get_db)):
     """
     Регистрация нового покупателя (пользователя).
     Создаёт аккаунт с is_admin = False и сразу возвращает токен авторизации.
     """
-    # Проверка уникальности логина
     result = await db.execute(select(User).where(User.username == data.username))
     if result.scalars().first():
         raise HTTPException(
@@ -24,28 +56,41 @@ async def register(data: UserRegister, db: AsyncSession = Depends(get_db)):
             detail="Пользователь с таким логином уже существует",
         )
 
-    # Проверка уникальности email, если указан
-    if data.email:
-        result = await db.execute(select(User).where(User.email == data.email))
+    normalized_email = data.email.strip() if data.email else None
+    if normalized_email:
+        result = await db.execute(select(User).where(User.email == normalized_email))
         if result.scalars().first():
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Пользователь с таким e-mail уже зарегистрирован",
             )
 
-    hashed = get_password_hash(data.password)
+    try:
+        hashed = get_password_hash(data.password)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+
     new_user = User(
         username=data.username,
-        email=data.email,
+        email=normalized_email,
         hashed_password=hashed,
         is_admin=False,
     )
     db.add(new_user)
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Пользователь с таким логином или e-mail уже зарегистрирован",
+        )
     await db.refresh(new_user)
 
-    logger.info(f"Зарегистрирован новый пользователь: '{new_user.username}' (ID: {new_user.id})")
-    access_token = create_access_token(data={"sub": new_user.username})
+    logger.info(
+        f"Зарегистрирован новый пользователь: '{new_user.username}' (ID: {new_user.id})"
+    )
+    access_token = build_user_token(new_user)
 
     return {
         "access_token": access_token,
@@ -53,7 +98,12 @@ async def register(data: UserRegister, db: AsyncSession = Depends(get_db)):
         "user": new_user,
     }
 
-@router.post("/login", response_model=Token)
+
+@router.post(
+    "/login",
+    response_model=Token,
+    dependencies=[Depends(login_rate_limiter)],
+)
 async def login(credentials: UserLogin, db: AsyncSession = Depends(get_db)):
     """
     Авторизация пользователя или администратора.
@@ -63,27 +113,31 @@ async def login(credentials: UserLogin, db: AsyncSession = Depends(get_db)):
     user = result.scalars().first()
 
     if not user or not verify_password(credentials.password, user.hashed_password):
-        logger.warning(f"Неудачная попытка входа с логином: '{credentials.username}'")
+        logger.warning(
+            f"Неудачная попытка входа с логином: '{credentials.username}'"
+        )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Неверное имя пользователя или пароль",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    access_token = create_access_token(data={"sub": user.username})
+    access_token = build_user_token(user)
     role_name = "Администратор" if user.is_admin else "Покупатель"
     logger.info(f"{role_name} '{user.username}' успешно вошел в систему")
-    
+
     return {
         "access_token": access_token,
         "token_type": "bearer",
-        "user": user
+        "user": user,
     }
+
 
 @router.get("/me", response_model=UserResponse)
 async def get_current_user_profile(user: User = Depends(get_current_user)):
     """Проверка валидности токена и получение профиля текущего пользователя"""
     return user
+
 
 @router.put("/profile", response_model=Token)
 async def update_user_profile(
@@ -93,8 +147,8 @@ async def update_user_profile(
 ):
     """
     Обновление личных данных профиля (юзернейм, email, аватар, телефон, город, адрес, пароль).
+    При смене пароля увеличивает token_version для отзыва ранее выданных токенов.
     """
-    # Если меняется имя пользователя — проверяем уникальность
     if data.username and data.username != current_user.username:
         res = await db.execute(select(User).where(User.username == data.username))
         if res.scalars().first():
@@ -104,18 +158,24 @@ async def update_user_profile(
             )
         current_user.username = data.username
 
-    # Если меняется email — проверяем уникальность
-    if data.email and data.email != current_user.email:
-        res = await db.execute(select(User).where(User.email == data.email))
-        if res.scalars().first():
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Данный адрес e-mail уже используется",
-            )
-        current_user.email = data.email
+    if "email" in data.model_fields_set:
+        normalized_email = data.email.strip() if data.email else None
+        if normalized_email != current_user.email:
+            if normalized_email:
+                res = await db.execute(select(User).where(User.email == normalized_email))
+                if res.scalars().first():
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail="Данный адрес e-mail уже используется",
+                    )
+            current_user.email = normalized_email
 
-    if data.avatar_url is not None:
+    previous_avatar_url = current_user.avatar_url
+    avatar_changed = False
+    if "avatar_url" in data.model_fields_set and data.avatar_url != current_user.avatar_url:
         current_user.avatar_url = data.avatar_url
+        avatar_changed = True
+
     if data.phone is not None:
         current_user.phone = data.phone
     if data.city is not None:
@@ -123,7 +183,6 @@ async def update_user_profile(
     if data.address is not None:
         current_user.address = data.address
 
-    # Если меняется пароль
     if data.new_password:
         if len(data.new_password) < 6:
             raise HTTPException(
@@ -140,13 +199,27 @@ async def update_user_profile(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Неверный текущий пароль",
             )
-        current_user.hashed_password = get_password_hash(data.new_password)
+        try:
+            current_user.hashed_password = get_password_hash(data.new_password)
+        except ValueError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+        current_user.token_version = int(getattr(current_user, "token_version", 0) or 0) + 1
 
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Не удалось сохранить профиль из-за конфликта данных",
+        )
     await db.refresh(current_user)
 
+    if avatar_changed and previous_avatar_url:
+        _delete_old_avatar(previous_avatar_url)
+
     logger.info(f"Пользователь '{current_user.username}' обновил данные своего профиля")
-    new_token = create_access_token(data={"sub": current_user.username})
+    new_token = build_user_token(current_user)
 
     return {
         "access_token": new_token,

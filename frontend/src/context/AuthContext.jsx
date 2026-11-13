@@ -2,9 +2,23 @@ import { createContext, useContext, useState, useEffect, useCallback, useMemo } 
 
 const AuthContext = createContext();
 
+function parseApiError(payload, fallback) {
+  if (!payload) return fallback;
+  if (typeof payload.detail === 'string') return payload.detail;
+  if (Array.isArray(payload.detail)) {
+    return (
+      payload.detail
+        .map((item) => item?.msg || item?.message || '')
+        .filter(Boolean)
+        .join('. ') || fallback
+    );
+  }
+  return payload.message || fallback;
+}
+
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState(() => 
-    localStorage.getItem('aru_auth_token') || localStorage.getItem('aru_admin_token') || null
+  const [token, setToken] = useState(
+    () => localStorage.getItem('aru_auth_token') || localStorage.getItem('aru_admin_token') || null
   );
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -15,6 +29,8 @@ export function AuthProvider({ children }) {
       setLoading(false);
       return;
     }
+
+    setLoading(true);
     try {
       const res = await fetch('/api/auth/me', {
         headers: {
@@ -31,7 +47,7 @@ export function AuthProvider({ children }) {
         setUser(null);
       }
     } catch {
-      // Offline fallback: if token exists, keep session
+      setUser(null);
     } finally {
       setLoading(false);
     }
@@ -41,49 +57,54 @@ export function AuthProvider({ children }) {
     checkAuth(token);
   }, [token, checkAuth]);
 
-  // Вход пользователя или администратора
-  const login = useCallback(async (username, password) => {
-    try {
+  const persistSession = useCallback((accessToken, userData) => {
+    localStorage.setItem('aru_auth_token', accessToken);
+    localStorage.removeItem('aru_admin_token');
+    setToken(accessToken);
+    setUser(userData);
+  }, []);
+
+  const login = useCallback(
+    async (username, password) => {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password }),
       });
 
+      const payload = await res.json().catch(() => null);
       if (!res.ok) {
-        const err = await res.json().catch(() => ({ detail: 'Ошибка авторизации' }));
-        throw new Error(err.detail || 'Неверный логин или пароль');
+        throw new Error(parseApiError(payload, 'Неверный логин или пароль'));
       }
 
-      const data = await res.json();
-      localStorage.setItem('aru_auth_token', data.access_token);
-      setToken(data.access_token);
-      setUser(data.user);
-      return data;
-    } catch (error) {
-      throw error;
-    }
-  }, []);
+      persistSession(payload.access_token, payload.user);
+      return payload;
+    },
+    [persistSession]
+  );
 
-  // Регистрация нового покупателя
-  const register = useCallback(async (username, email, password) => {
-    const res = await fetch('/api/auth/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, email, password }),
-    });
+  const register = useCallback(
+    async (username, email, password) => {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username,
+          email: email?.trim() ? email.trim() : null,
+          password,
+        }),
+      });
 
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({ detail: 'Ошибка при регистрации' }));
-      throw new Error(err.detail || 'Ошибка регистрации');
-    }
+      const payload = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(parseApiError(payload, 'Ошибка регистрации'));
+      }
 
-    const data = await res.json();
-    localStorage.setItem('aru_auth_token', data.access_token);
-    setToken(data.access_token);
-    setUser(data.user);
-    return data;
-  }, []);
+      persistSession(payload.access_token, payload.user);
+      return payload;
+    },
+    [persistSession]
+  );
 
   const logout = useCallback(() => {
     localStorage.removeItem('aru_auth_token');
@@ -95,17 +116,18 @@ export function AuthProvider({ children }) {
   const updateUser = useCallback((updatedUser, newToken) => {
     if (newToken) {
       localStorage.setItem('aru_auth_token', newToken);
+      localStorage.removeItem('aru_admin_token');
       setToken(newToken);
     }
-    setUser(prev => ({ ...prev, ...updatedUser }));
+    setUser((prev) => ({ ...(prev || {}), ...updatedUser }));
   }, []);
 
   const value = useMemo(
     () => ({
       token,
       user,
-      adminUser: user, // для обратной совместимости с существующим кодом админки
-      isAuthenticated: Boolean(token),
+      adminUser: user,
+      isAuthenticated: Boolean(token && user),
       isAdmin: Boolean(user?.is_admin),
       loading,
       login,

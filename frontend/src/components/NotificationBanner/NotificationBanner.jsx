@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { CheckCircle2, X } from 'lucide-react';
 import styles from './NotificationBanner.module.css';
 
 export default function NotificationBanner() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [visible, setVisible] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -13,8 +14,10 @@ export default function NotificationBanner() {
       setMessage(location.state.bannerMessage);
       setVisible(true);
 
-      // Очищаем state, чтобы при перезагрузке окно не выпадало повторно
-      window.history.replaceState({}, document.title);
+      navigate(`${location.pathname}${location.search}`, {
+        replace: true,
+        state: null,
+      });
 
       const timer = setTimeout(() => {
         setVisible(false);
@@ -22,7 +25,7 @@ export default function NotificationBanner() {
 
       return () => clearTimeout(timer);
     }
-  }, [location.state]);
+  }, [location.state, location.pathname, location.search, navigate]);
 
   if (!visible) return null;
 
@@ -33,8 +36,9 @@ export default function NotificationBanner() {
           <CheckCircle2 size={22} className={styles.icon} />
         </div>
         <div className={styles.messageText}>{message}</div>
-        <button 
-          className={styles.closeBtn} 
+        <button
+          type="button"
+          className={styles.closeBtn}
           onClick={() => setVisible(false)}
           aria-label="Закрыть уведомление"
         >

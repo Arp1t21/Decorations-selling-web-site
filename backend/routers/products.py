@@ -1,29 +1,119 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Query
-from typing import List, Optional
+from pathlib import Path
+from typing import List, Optional, Set, Tuple
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy import or_
 
-from ..database import get_db
-from ..models import Product, User
-from ..schemas import ProductCreate, ProductUpdate, ProductResponse
 from ..auth import get_current_admin
+from ..config import UPLOAD_DIR, UPLOAD_ROOT
+from ..database import get_db
 from ..logger import logger
+from ..models import Product, User
+from ..schemas import ProductCreate, ProductResponse, ProductUpdate
 
 router = APIRouter(prefix="/api/products", tags=["Товары"])
+
+DEFAULT_FALLBACK_IMAGE = (
+    "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&h=700&fit=crop"
+)
+
+
+def _normalize_discount(
+    price: int,
+    old_price: Optional[int],
+    discount_percent: Optional[int],
+    explicit_fields: Set[str],
+) -> Tuple[Optional[int], Optional[int]]:
+    """Keep old_price and discount_percent mathematically consistent without ZeroDivisionError."""
+    if discount_percent is not None and discount_percent <= 0:
+        return None, None
+    if "old_price" in explicit_fields and old_price is None and discount_percent is None:
+        return None, None
+
+    if old_price is not None and old_price <= price:
+        # Clear stale discount if price grew past old_price (unless discount_percent was explicitly given)
+        if "discount_percent" in explicit_fields and discount_percent and discount_percent < 100:
+            computed_old = int(round(price / (1.0 - discount_percent / 100.0)))
+            return computed_old, discount_percent
+        return None, None
+
+    if old_price is not None and old_price > price:
+        computed_pct = max(1, min(99, int(round((1.0 - price / old_price) * 100))))
+        if (
+            discount_percent is None
+            or ("old_price" in explicit_fields and "discount_percent" not in explicit_fields)
+            or ("price" in explicit_fields and "discount_percent" not in explicit_fields)
+        ):
+            return old_price, computed_pct
+        return old_price, min(99, max(1, discount_percent))
+
+    if discount_percent is not None and 0 < discount_percent < 100:
+        computed_old = int(round(price / (1.0 - discount_percent / 100.0)))
+        if computed_old > price:
+            return computed_old, discount_percent
+        return None, None
+
+    return None, None
+
+
+def _collect_local_product_urls(product: Product) -> Set[str]:
+    urls: Set[str] = set()
+    if product.image and product.image.startswith("/uploads/products/"):
+        urls.add(product.image)
+    for img in product.images:
+        if isinstance(img, str) and img.startswith("/uploads/products/"):
+            urls.add(img)
+    return urls
+
+
+async def _cleanup_orphan_product_files(
+    db: AsyncSession,
+    candidate_urls: Set[str],
+) -> None:
+    if not candidate_urls:
+        return
+
+    res = await db.execute(select(Product.image, Product.images_json))
+    still_referenced: Set[str] = set()
+    for row_image, row_images_json in res.all():
+        if row_image and row_image in candidate_urls:
+            still_referenced.add(row_image)
+        if row_images_json:
+            for url in candidate_urls:
+                if url in row_images_json:
+                    still_referenced.add(url)
+
+    for orphan_url in candidate_urls - still_referenced:
+        filename = Path(orphan_url).name
+        target = (UPLOAD_DIR / filename).resolve()
+        try:
+            if target.is_relative_to(UPLOAD_ROOT.resolve()) and target.is_file():
+                target.unlink()
+        except OSError as exc:
+            logger.warning(f"Не удалось удалить файл товара '{filename}': {exc}")
+
 
 @router.get("", response_model=List[ProductResponse])
 async def list_products(
     category: Optional[str] = None,
     collection: Optional[str] = None,
     search: Optional[str] = None,
-    db: AsyncSession = Depends(get_db)
+    in_stock: Optional[bool] = None,
+    sort: Optional[str] = Query(
+        default=None,
+        description="Сортировка: newest, price_asc, price_desc, discount",
+    ),
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+    db: AsyncSession = Depends(get_db),
 ):
     """
-    Получение списка товаров каталога с возможностью фильтрации по категории,
-    коллекции и текстовому поиску по названию.
+    Получение списка товаров каталога с фильтрацией по категории,
+    коллекции, наличию, полнотекстовому поиску и сортировкой.
     """
-    query = select(Product).order_by(Product.id.desc())
+    query = select(Product)
 
     if category and category != "Все":
         if category == "СКИДКИ":
@@ -36,14 +126,37 @@ async def list_products(
             )
         else:
             query = query.where(Product.category == category)
+
     if collection:
         query = query.where(Product.collection == collection)
-    if search:
-        query = query.where(Product.name.ilike(f"%{search}%"))
 
+    if in_stock is not None:
+        query = query.where(Product.in_stock.is_(in_stock))
+
+    if search and search.strip():
+        pattern = f"%{search.strip()}%"
+        query = query.where(
+            or_(
+                Product.name.ilike(pattern),
+                Product.material.ilike(pattern),
+                Product.description.ilike(pattern),
+                Product.collection.ilike(pattern),
+            )
+        )
+
+    if sort == "price_asc":
+        query = query.order_by(Product.price.asc(), Product.id.desc())
+    elif sort == "price_desc":
+        query = query.order_by(Product.price.desc(), Product.id.desc())
+    elif sort == "discount":
+        query = query.order_by(Product.discount_percent.desc(), Product.id.desc())
+    else:
+        query = query.order_by(Product.id.desc())
+
+    query = query.offset(offset).limit(limit)
     result = await db.execute(query)
-    products = result.scalars().all()
-    return products
+    return result.scalars().all()
+
 
 @router.get("/{product_id}", response_model=ProductResponse)
 async def get_product(product_id: int, db: AsyncSession = Depends(get_db)):
@@ -57,55 +170,66 @@ async def get_product(product_id: int, db: AsyncSession = Depends(get_db)):
         )
     return product
 
+
 @router.post("", response_model=ProductResponse, status_code=status.HTTP_201_CREATED)
 async def create_new_product(
     product_data: ProductCreate,
     admin: User = Depends(get_current_admin),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """
     Создание нового товара в магазине (доступно только администратору).
     Поддерживает список до 10 фотографий и дату поступления.
     """
     data = product_data.model_dump()
-    images_list = data.pop("images", None)
+    images_list = [img.strip() for img in (data.pop("images", None) or []) if img and img.strip()]
 
-    if not data.get("image") and images_list:
-        data["image"] = images_list[0]
-    elif not data.get("image"):
-        data["image"] = "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&h=700&fit=crop"
+    primary_image = (data.get("image") or "").strip()
+    if not primary_image and images_list:
+        primary_image = images_list[0]
+    elif not primary_image:
+        primary_image = DEFAULT_FALLBACK_IMAGE
+    data["image"] = primary_image
 
-    price = data.get("price")
-    old_price = data.get("old_price")
-    discount_percent = data.get("discount_percent")
-    if old_price and price and old_price > price and not discount_percent:
-        data["discount_percent"] = int(round((1.0 - price / old_price) * 100))
-    elif discount_percent and discount_percent > 0 and not old_price and price:
-        data["old_price"] = int(round(price / (1.0 - discount_percent / 100.0)))
+    if images_list:
+        if primary_image not in images_list:
+            images_list = [primary_image] + images_list[:9]
+    else:
+        images_list = [primary_image]
+
+    old_price, discount_percent = _normalize_discount(
+        price=data["price"],
+        old_price=data.get("old_price"),
+        discount_percent=data.get("discount_percent"),
+        explicit_fields=set(product_data.model_fields_set),
+    )
+    data["old_price"] = old_price
+    data["discount_percent"] = discount_percent
 
     new_product = Product(**data)
-    if images_list:
-        new_product.images = images_list
-    elif new_product.image:
-        new_product.images = [new_product.image]
+    new_product.images = images_list[:10]
 
     db.add(new_product)
     await db.commit()
     await db.refresh(new_product)
 
-    logger.info(f"Администратор '{admin.username}' создал новый товар: {new_product.name} (ID: {new_product.id}, Цена: {new_product.price} ₸)")
+    logger.info(
+        f"Администратор '{admin.username}' создал новый товар: "
+        f"{new_product.name} (ID: {new_product.id}, Цена: {new_product.price} ₸)"
+    )
     return new_product
+
 
 @router.put("/{product_id}", response_model=ProductResponse)
 async def update_product_params(
     product_id: int,
     product_update: ProductUpdate,
     admin: User = Depends(get_current_admin),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """
-    Редактирование параметров товара: название, цена, категория, коллекция, описание, фото (до 10 шт), наличие и дата
-    (доступно только администратору).
+    Редактирование параметров товара (доступно только администратору).
+    Гарантирует синхронизацию главного фото, галереи и скидки.
     """
     result = await db.execute(select(Product).where(Product.id == product_id))
     product = result.scalars().first()
@@ -115,6 +239,7 @@ async def update_product_params(
             detail=f"Товар с ID {product_id} не найден",
         )
 
+    explicit_fields = set(product_update.model_fields_set)
     update_dict = product_update.model_dump(exclude_unset=True)
     images_list = update_dict.pop("images", None)
 
@@ -122,33 +247,62 @@ async def update_product_params(
         setattr(product, field, value)
 
     if images_list is not None:
-        product.images = images_list
-        if images_list and not update_dict.get("image"):
-            product.image = images_list[0]
+        cleaned_images = [img.strip() for img in images_list if img and img.strip()][:10]
+        if "image" in update_dict and update_dict["image"]:
+            chosen_primary = update_dict["image"].strip()
+            product.image = chosen_primary
+            if not cleaned_images:
+                cleaned_images = [chosen_primary]
+            elif cleaned_images[0] != chosen_primary:
+                cleaned_images = [chosen_primary] + [
+                    u for u in cleaned_images if u != chosen_primary
+                ]
+            product.images = cleaned_images[:10]
+        elif cleaned_images:
+            product.images = cleaned_images
+            product.image = cleaned_images[0]
+        elif product.image:
+            product.images = [product.image]
+        else:
+            product.images = []
     elif "image" in update_dict and update_dict["image"]:
-        current_imgs = product.images
-        if len(current_imgs) <= 1:
-            product.images = [update_dict["image"]]
+        chosen_primary = update_dict["image"].strip()
+        product.image = chosen_primary
+        existing_gallery = list(product.images)
+        if existing_gallery:
+            product.images = (
+                [chosen_primary]
+                + [u for u in existing_gallery[1:] if u != chosen_primary]
+            )[:10]
+        else:
+            product.images = [chosen_primary]
 
-    if product.old_price and product.price and product.old_price > product.price and not product.discount_percent:
-        product.discount_percent = int(round((1.0 - product.price / product.old_price) * 100))
-    elif product.discount_percent and product.discount_percent > 0 and not product.old_price and product.price:
-        product.old_price = int(round(product.price / (1.0 - product.discount_percent / 100.0)))
+    old_price, discount_percent = _normalize_discount(
+        price=product.price,
+        old_price=product.old_price,
+        discount_percent=product.discount_percent,
+        explicit_fields=explicit_fields,
+    )
+    product.old_price = old_price
+    product.discount_percent = discount_percent
 
     await db.commit()
     await db.refresh(product)
 
-    logger.info(f"Администратор '{admin.username}' обновил товар ID {product.id} ({product.name})")
+    logger.info(
+        f"Администратор '{admin.username}' обновил товар ID {product.id} ({product.name})"
+    )
     return product
+
 
 @router.delete("/{product_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def remove_product(
     product_id: int,
     admin: User = Depends(get_current_admin),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """
-    Удаление товара из базы данных магазина (доступно только администратору).
+    Удаление товара из базы данных магазина и очистка неиспользуемых локальных фото.
     """
     result = await db.execute(select(Product).where(Product.id == product_id))
     product = result.scalars().first()
@@ -159,8 +313,13 @@ async def remove_product(
         )
 
     product_name = product.name
+    candidate_urls = _collect_local_product_urls(product)
+
     await db.delete(product)
     await db.commit()
+    await _cleanup_orphan_product_files(db, candidate_urls)
 
-    logger.info(f"Администратор '{admin.username}' удалил товар: '{product_name}' (ID: {product_id})")
+    logger.info(
+        f"Администратор '{admin.username}' удалил товар: '{product_name}' (ID: {product_id})"
+    )
     return None

@@ -1,22 +1,41 @@
+import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
 import { FavoritesProvider } from './context/FavoritesContext';
 import { AuthProvider } from './context/AuthContext';
 import Header from './components/Header/Header';
 import Footer from './components/Footer/Footer';
-import HomePage from './pages/HomePage/HomePage';
-import CatalogPage from './pages/CatalogPage/CatalogPage';
-import ProductPage from './pages/ProductPage/ProductPage';
-import AboutPage from './pages/AboutPage/AboutPage';
-import CartPage from './pages/CartPage/CartPage';
-import FavoritesPage from './pages/FavoritesPage/FavoritesPage';
-import AdminLoginPage from './pages/AdminPage/AdminLoginPage';
-import AdminDashboard from './pages/AdminPage/AdminDashboard';
-import AuthPage from './pages/AuthPage/AuthPage';
-import TermsPage from './pages/LegalPage/TermsPage';
-import PrivacyPage from './pages/LegalPage/PrivacyPage';
-import DeliveryPage from './pages/LegalPage/DeliveryPage';
 import NotificationBanner from './components/NotificationBanner/NotificationBanner';
+
+const HomePage = lazy(() => import('./pages/HomePage/HomePage'));
+const CatalogPage = lazy(() => import('./pages/CatalogPage/CatalogPage'));
+const ProductPage = lazy(() => import('./pages/ProductPage/ProductPage'));
+const AboutPage = lazy(() => import('./pages/AboutPage/AboutPage'));
+const CartPage = lazy(() => import('./pages/CartPage/CartPage'));
+const FavoritesPage = lazy(() => import('./pages/FavoritesPage/FavoritesPage'));
+const AdminLoginPage = lazy(() => import('./pages/AdminPage/AdminLoginPage'));
+const AdminDashboard = lazy(() => import('./pages/AdminPage/AdminDashboard'));
+const AuthPage = lazy(() => import('./pages/AuthPage/AuthPage'));
+const TermsPage = lazy(() => import('./pages/LegalPage/TermsPage'));
+const PrivacyPage = lazy(() => import('./pages/LegalPage/PrivacyPage'));
+const DeliveryPage = lazy(() => import('./pages/LegalPage/DeliveryPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage/NotFoundPage'));
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
+function PageFallback() {
+  return (
+    <div style={{ padding: '4rem 1.5rem', textAlign: 'center', color: '#78716c', fontSize: '0.9rem' }}>
+      Загрузка...
+    </div>
+  );
+}
 
 function AppLayout() {
   const location = useLocation();
@@ -24,25 +43,29 @@ function AppLayout() {
 
   return (
     <div className="app">
+      <ScrollToTop />
       <NotificationBanner />
       {!isAdminRoute && <Header />}
       <main className="main-content">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/catalog" element={<CatalogPage />} />
-          <Route path="/product/:id" element={<ProductPage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/cart" element={<CartPage />} />
-          <Route path="/favorites" element={<FavoritesPage />} />
-          <Route path="/login" element={<AuthPage />} />
-          <Route path="/auth" element={<AuthPage />} />
-          <Route path="/profile" element={<AuthPage />} />
-          <Route path="/admin/login" element={<AdminLoginPage />} />
-          <Route path="/admin" element={<AdminDashboard />} />
-          <Route path="/terms" element={<TermsPage />} />
-          <Route path="/privacy" element={<PrivacyPage />} />
-          <Route path="/delivery" element={<DeliveryPage />} />
-        </Routes>
+        <Suspense fallback={<PageFallback />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/catalog" element={<CatalogPage />} />
+            <Route path="/product/:id" element={<ProductPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/cart" element={<CartPage />} />
+            <Route path="/favorites" element={<FavoritesPage />} />
+            <Route path="/login" element={<AuthPage />} />
+            <Route path="/auth" element={<AuthPage />} />
+            <Route path="/profile" element={<AuthPage />} />
+            <Route path="/admin/login" element={<AdminLoginPage />} />
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/terms" element={<TermsPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/delivery" element={<DeliveryPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
       </main>
       {!isAdminRoute && <Footer />}
     </div>

@@ -1,0 +1,597 @@
+from io import BytesIO
+import json
+import os
+from pathlib import Path
+import shutil
+import tempfile
+import unittest
+from urllib.parse import urlencode
+
+from PIL import Image
+
+# Configure isolated test environment BEFORE importing backend modules
+_TEST_TMPDIR = Path(tempfile.mkdtemp(prefix="arustone_tests_"))
+_TEST_DB_PATH = _TEST_TMPDIR / "test.db"
+os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{_TEST_DB_PATH.as_posix()}"
+os.environ["SECRET_KEY"] = "test-only-super-secret-signing-key-2026"
+os.environ["ADMIN_USERNAME"] = "admin"
+os.environ["ADMIN_PASSWORD"] = "AdminStrongPass123!"
+os.environ["ADMIN_EMAIL"] = "admin@aru-stone.kz"
+
+from backend import auth, config, database, main as main_mod, seed  # noqa: E402
+from backend.routers import auth as auth_router, products as products_router, upload as upload_router  # noqa: E402
+
+
+async def asgi_request(
+    app,
+    method: str,
+    path: str,
+    *,
+    query: dict | None = None,
+    headers: dict[str, str] | None = None,
+    json_body: dict | None = None,
+    raw_body: bytes = b"",
+    client_ip: str = "127.0.0.10",
+) -> tuple[int, dict[str, str], bytes]:
+    """Minimal in-process ASGI 3 HTTP test client with zero third-party dependencies."""
+    req_headers: list[tuple[bytes, bytes]] = [(b"host", b"testserver")]
+    if headers:
+        for k, v in headers.items():
+            req_headers.append((k.lower().encode("latin-1"), v.encode("latin-1")))
+
+    body = raw_body
+    if json_body is not None:
+        body = json.dumps(json_body).encode("utf-8")
+        req_headers.append((b"content-type", b"application/json"))
+
+    req_headers.append((b"content-length", str(len(body)).encode("latin-1")))
+    query_string = urlencode(query or {}).encode("latin-1")
+
+    scope = {
+        "type": "http",
+        "asgi": {"version": "3.0"},
+        "http_version": "1.1",
+        "method": method.upper(),
+        "scheme": "http",
+        "path": path,
+        "raw_path": path.encode("ascii"),
+        "query_string": query_string,
+        "headers": req_headers,
+        "client": (client_ip, 50000),
+        "server": ("testserver", 80),
+    }
+
+    sent_body = False
+
+    async def receive():
+        nonlocal sent_body
+        if not sent_body:
+            sent_body = True
+            return {"type": "http.request", "body": body, "more_body": False}
+        return {"type": "http.disconnect"}
+
+    status_code = 500
+    resp_headers: dict[str, str] = {}
+    chunks: list[bytes] = []
+
+    async def send(message):
+        nonlocal status_code, resp_headers
+        if message["type"] == "http.response.start":
+            status_code = message["status"]
+            resp_headers = {
+                k.decode("latin-1").lower(): v.decode("latin-1")
+                for k, v in message.get("headers", [])
+            }
+        elif message["type"] == "http.response.body":
+            chunks.append(message.get("body", b""))
+
+    await app(scope, receive, send)
+    return status_code, resp_headers, b"".join(chunks)
+
+
+def encode_multipart(
+    field_name: str,
+    filename: str,
+    content: bytes,
+    content_type: str = "application/octet-stream",
+) -> tuple[bytes, str]:
+    boundary = "----AruStoneTestBoundary7e12"
+    parts = [
+        f"--{boundary}\r\n".encode("ascii"),
+        (
+            f'Content-Disposition: form-data; name="{field_name}"; '
+            f'filename="{filename}"\r\n'
+        ).encode("utf-8"),
+        f"Content-Type: {content_type}\r\n\r\n".encode("ascii"),
+        content,
+        f"\r\n--{boundary}--\r\n".encode("ascii"),
+    ]
+    return b"".join(parts), f"multipart/form-data; boundary={boundary}"
+
+
+def make_test_png_bytes(color: tuple[int, int, int] = (140, 112, 81)) -> bytes:
+    buf = BytesIO()
+    img = Image.new("RGB", (64, 64), color=color)
+    img.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+class AruStoneApiTests(unittest.IsolatedAsyncioTestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.upload_root = _TEST_TMPDIR / "uploads"
+        cls.products_dir = cls.upload_root / "products"
+        cls.avatars_dir = cls.upload_root / "avatars"
+        cls.products_dir.mkdir(parents=True, exist_ok=True)
+        cls.avatars_dir.mkdir(parents=True, exist_ok=True)
+
+        # Point upload/deletion directories at isolated test temp directories
+        config.UPLOAD_ROOT = cls.upload_root
+        config.UPLOAD_DIR = cls.products_dir
+        config.AVATARS_DIR = cls.avatars_dir
+        upload_router.UPLOAD_DIR = cls.products_dir
+        upload_router.AVATARS_DIR = cls.avatars_dir
+        products_router.UPLOAD_ROOT = cls.upload_root
+        products_router.UPLOAD_DIR = cls.products_dir
+        auth_router.UPLOAD_ROOT = cls.upload_root
+        auth_router.AVATARS_DIR = cls.avatars_dir
+
+        cls.app = main_mod.app
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(_TEST_TMPDIR, ignore_errors=True)
+
+    async def asyncSetUp(self):
+        auth.clear_rate_limits()
+        async with database.engine.begin() as conn:
+            await conn.run_sync(database.Base.metadata.drop_all)
+        await database.init_db()
+        async with database.AsyncSessionLocal() as session:
+            await seed.seed_data(session)
+
+    async def _login(self, username: str, password: str, client_ip: str = "127.0.0.2") -> dict:
+        status, _, raw = await asgi_request(
+            self.app,
+            "POST",
+            "/api/auth/login",
+            json_body={"username": username, "password": password},
+            client_ip=client_ip,
+        )
+        self.assertEqual(status, 200, raw.decode("utf-8", errors="ignore"))
+        return json.loads(raw)
+
+    async def _register_user(
+        self,
+        username: str = "buyer1",
+        password: str = "StrongPass123",
+        email: str = "buyer1@example.com",
+    ) -> dict:
+        status, _, raw = await asgi_request(
+            self.app,
+            "POST",
+            "/api/auth/register",
+            json_body={"username": username, "password": password, "email": email},
+        )
+        self.assertEqual(status, 201, raw.decode("utf-8", errors="ignore"))
+        return json.loads(raw)
+
+    async def test_health_and_idempotent_seeding(self):
+        status, _, raw = await asgi_request(self.app, "GET", "/api/health")
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(raw)["status"], "ok")
+
+        async with database.AsyncSessionLocal() as session:
+            await seed.seed_data(session)
+
+        status, _, raw = await asgi_request(self.app, "GET", "/api/products")
+        self.assertEqual(status, 200)
+        products = json.loads(raw)
+        self.assertEqual(len(products), len(seed.INITIAL_PRODUCTS))
+
+    async def test_auth_password_validation_token_revocation_and_rbac(self):
+        # Password shorter than 6 characters rejected on registration
+        status, _, _ = await asgi_request(
+            self.app,
+            "POST",
+            "/api/auth/register",
+            json_body={"username": "shortpw", "password": "12345"},
+        )
+        self.assertEqual(status, 422)
+
+        # Password over 72 UTF-8 bytes rejected explicitly (no silent truncation)
+        status, _, _ = await asgi_request(
+            self.app,
+            "POST",
+            "/api/auth/register",
+            json_body={"username": "longpw", "password": "a" * 73},
+        )
+        self.assertEqual(status, 422)
+
+        reg = await self._register_user("aigerim", "SecretPass1!", "aigerim@example.com")
+        old_token = reg["access_token"]
+
+        # Customer must NOT access admin endpoints
+        status, _, _ = await asgi_request(
+            self.app,
+            "POST",
+            "/api/products",
+            headers={"Authorization": f"Bearer {old_token}"},
+            json_body={
+                "name": "Unauthorized Item",
+                "price": 10000,
+                "category": "СЕРЬГИ",
+                "collection": "БАЗОВАЯ",
+            },
+        )
+        self.assertEqual(status, 403)
+
+        # Updating password increments token_version and revokes old_token
+        status, _, raw = await asgi_request(
+            self.app,
+            "PUT",
+            "/api/auth/profile",
+            headers={"Authorization": f"Bearer {old_token}"},
+            json_body={
+                "phone": "+77015554433",
+                "city": "Алматы",
+                "current_password": "SecretPass1!",
+                "new_password": "NewSecretPass2!",
+            },
+        )
+        self.assertEqual(status, 200, raw.decode("utf-8", errors="ignore"))
+        new_token = json.loads(raw)["access_token"]
+        self.assertNotEqual(new_token, old_token)
+
+        # Old token must be rejected
+        status_old, _, _ = await asgi_request(
+            self.app,
+            "GET",
+            "/api/auth/me",
+            headers={"Authorization": f"Bearer {old_token}"},
+        )
+        self.assertEqual(status_old, 401)
+
+        # New token stays valid
+        status_new, _, raw_me = await asgi_request(
+            self.app,
+            "GET",
+            "/api/auth/me",
+            headers={"Authorization": f"Bearer {new_token}"},
+        )
+        self.assertEqual(status_new, 200)
+        self.assertEqual(json.loads(raw_me)["phone"], "+77015554433")
+
+    async def test_login_rate_limiter_blocks_burst(self):
+        for idx in range(15):
+            status, _, _ = await asgi_request(
+                self.app,
+                "POST",
+                "/api/auth/login",
+                json_body={"username": "admin", "password": f"wrong-{idx}"},
+                client_ip="10.20.30.40",
+            )
+            self.assertEqual(status, 401)
+
+        status_blocked, _, _ = await asgi_request(
+            self.app,
+            "POST",
+            "/api/auth/login",
+            json_body={"username": "admin", "password": "AdminStrongPass123!"},
+            client_ip="10.20.30.40",
+        )
+        self.assertEqual(status_blocked, 429)
+
+    async def test_upload_rejects_svg_and_corrupt_bytes_and_cleans_old_avatar(self):
+        admin_session = await self._login("admin", "AdminStrongPass123!")
+        admin_headers = {"Authorization": f"Bearer {admin_session['access_token']}"}
+
+        # SVG must be blocked (XSS prevention)
+        svg_body, svg_ct = encode_multipart(
+            "file", "evil.svg", b"<svg onload=alert(1)></svg>", "image/svg+xml"
+        )
+        status, _, _ = await asgi_request(
+            self.app,
+            "POST",
+            "/api/upload",
+            headers={**admin_headers, "Content-Type": svg_ct},
+            raw_body=svg_body,
+        )
+        self.assertEqual(status, 400)
+
+        # Spoofed extension with HTML payload must fail Pillow verification
+        bad_body, bad_ct = encode_multipart(
+            "file", "fake.jpg", b"<html>not an image</html>", "image/jpeg"
+        )
+        status, _, _ = await asgi_request(
+            self.app,
+            "POST",
+            "/api/upload",
+            headers={**admin_headers, "Content-Type": bad_ct},
+            raw_body=bad_body,
+        )
+        self.assertEqual(status, 400)
+
+        # Customer avatar replacement cleans up previous avatar file
+        user_session = await self._register_user("avataruser", "Secret123!", "av@example.com")
+        user_headers = {"Authorization": f"Bearer {user_session['access_token']}"}
+
+        png_body1, png_ct1 = encode_multipart("file", "a1.png", make_test_png_bytes((10, 20, 30)), "image/png")
+        st1, _, raw1 = await asgi_request(
+            self.app,
+            "POST",
+            "/api/upload/avatar",
+            headers={**user_headers, "Content-Type": png_ct1},
+            raw_body=png_body1,
+        )
+        self.assertEqual(st1, 200)
+        av1_url = json.loads(raw1)["url"]
+        av1_file = self.avatars_dir / Path(av1_url).name
+        self.assertTrue(av1_file.is_file())
+
+        st_p1, _, _ = await asgi_request(
+            self.app,
+            "PUT",
+            "/api/auth/profile",
+            headers=user_headers,
+            json_body={"avatar_url": av1_url},
+        )
+        self.assertEqual(st_p1, 200)
+
+        png_body2, png_ct2 = encode_multipart("file", "a2.png", make_test_png_bytes((50, 60, 70)), "image/png")
+        st2, _, raw2 = await asgi_request(
+            self.app,
+            "POST",
+            "/api/upload/avatar",
+            headers={**user_headers, "Content-Type": png_ct2},
+            raw_body=png_body2,
+        )
+        self.assertEqual(st2, 200)
+        av2_url = json.loads(raw2)["url"]
+        av2_file = self.avatars_dir / Path(av2_url).name
+
+        st_p2, _, _ = await asgi_request(
+            self.app,
+            "PUT",
+            "/api/auth/profile",
+            headers=user_headers,
+            json_body={"avatar_url": av2_url},
+        )
+        self.assertEqual(st_p2, 200)
+        self.assertFalse(av1_file.exists())
+        self.assertTrue(av2_file.is_file())
+
+    async def test_product_discount_image_sync_search_and_delete_cleanup(self):
+        admin_session = await self._login("admin", "AdminStrongPass123!")
+        admin_headers = {"Authorization": f"Bearer {admin_session['access_token']}"}
+
+        # 100% discount rejected cleanly (prevents ZeroDivisionError)
+        status, _, _ = await asgi_request(
+            self.app,
+            "POST",
+            "/api/products",
+            headers=admin_headers,
+            json_body={
+                "name": "Bad Discount",
+                "price": 10000,
+                "discount_percent": 100,
+                "category": "КОЛЬЦА",
+                "collection": "БАЗОВАЯ",
+            },
+        )
+        self.assertEqual(status, 422)
+
+        # Upload real product photo and create item with old_price
+        png_body, png_ct = encode_multipart("file", "ring.png", make_test_png_bytes(), "image/png")
+        st_up, _, raw_up = await asgi_request(
+            self.app,
+            "POST",
+            "/api/upload",
+            headers={**admin_headers, "Content-Type": png_ct},
+            raw_body=png_body,
+        )
+        self.assertEqual(st_up, 200)
+        photo_url = json.loads(raw_up)["url"]
+        photo_path = self.products_dir / Path(photo_url).name
+        self.assertTrue(photo_path.is_file())
+
+        st_cr, _, raw_cr = await asgi_request(
+            self.app,
+            "POST",
+            "/api/products",
+            headers=admin_headers,
+            json_body={
+                "name": "Кольцо с чароитом",
+                "price": 10000,
+                "old_price": 12500,
+                "category": "КОЛЬЦА",
+                "collection": "БАРОККО",
+                "material": "Редкий сибирский чароит",
+                "image": photo_url,
+                "images": [photo_url, "https://example.com/2.jpg"],
+            },
+        )
+        self.assertEqual(st_cr, 201)
+        created = json.loads(raw_cr)
+        self.assertEqual(created["discount_percent"], 20)
+
+        # Search by material should match this item
+        st_search, _, raw_search = await asgi_request(
+            self.app,
+            "GET",
+            "/api/products",
+            query={"search": "чароит"},
+        )
+        self.assertEqual(st_search, 200)
+        self.assertEqual(len(json.loads(raw_search)), 1)
+
+        # Updating price above old_price clears stale discount AND editing primary image updates images[0]
+        st_upd, _, raw_upd = await asgi_request(
+            self.app,
+            "PUT",
+            f"/api/products/{created['id']}",
+            headers=admin_headers,
+            json_body={
+                "price": 16000,
+                "image": "https://example.com/new-primary.jpg",
+                "images": [photo_url, "https://example.com/2.jpg"],
+            },
+        )
+        self.assertEqual(st_upd, 200)
+        updated = json.loads(raw_upd)
+        self.assertIsNone(updated["old_price"])
+        self.assertIsNone(updated["discount_percent"])
+        self.assertEqual(updated["image"], "https://example.com/new-primary.jpg")
+        self.assertEqual(updated["images"][0], "https://example.com/new-primary.jpg")
+
+        # Put local photo back and delete product -> verify local upload file cleanup
+        await asgi_request(
+            self.app,
+            "PUT",
+            f"/api/products/{created['id']}",
+            headers=admin_headers,
+            json_body={"image": photo_url, "images": [photo_url]},
+        )
+        st_del, _, _ = await asgi_request(
+            self.app,
+            "DELETE",
+            f"/api/products/{created['id']}",
+            headers=admin_headers,
+        )
+        self.assertEqual(st_del, 204)
+        self.assertFalse(photo_path.exists())
+
+    async def test_orders_price_enforcement_my_orders_and_public_status_masking(self):
+        admin_session = await self._login("admin", "AdminStrongPass123!")
+        admin_headers = {"Authorization": f"Bearer {admin_session['access_token']}"}
+        user1 = await self._register_user("client_one", "Pass123!", "c1@example.com")
+        user2 = await self._register_user("client_two", "Pass123!", "c2@example.com")
+
+        # Pick first real seeded product
+        _, _, raw_list = await asgi_request(self.app, "GET", "/api/products")
+        products = json.loads(raw_list)
+        target = products[0]
+
+        # Unknown product ID rejected
+        st_missing, _, _ = await asgi_request(
+            self.app,
+            "POST",
+            "/api/orders",
+            json_body={
+                "customer_name": "Guest",
+                "customer_phone": "+77001112233",
+                "items": [{"product_id": 999999, "price": 1, "quantity": 1}],
+            },
+        )
+        self.assertEqual(st_missing, 400)
+
+        # Out-of-stock item rejected
+        await asgi_request(
+            self.app,
+            "PUT",
+            f"/api/products/{target['id']}",
+            headers=admin_headers,
+            json_body={"in_stock": False},
+        )
+        st_oos, _, _ = await asgi_request(
+            self.app,
+            "POST",
+            "/api/orders",
+            json_body={
+                "customer_name": "Client",
+                "customer_phone": "+77001112233",
+                "items": [{"product_id": target["id"], "quantity": 1}],
+            },
+        )
+        self.assertEqual(st_oos, 400)
+
+        # Restore stock & verify server calculates real DB price even if client tampers price=1
+        await asgi_request(
+            self.app,
+            "PUT",
+            f"/api/products/{target['id']}",
+            headers=admin_headers,
+            json_body={"in_stock": True},
+        )
+        st_ord, _, raw_ord = await asgi_request(
+            self.app,
+            "POST",
+            "/api/orders",
+            headers={"Authorization": f"Bearer {user1['access_token']}"},
+            json_body={
+                "customer_name": "Айгерим Нур",
+                "customer_phone": "+77009998877",
+                "customer_email": "c1@example.com",
+                "delivery_address": "г. Алматы, ул. Сатпаева 10",
+                "items": [{"product_id": target["id"], "price": 1, "quantity": 2}],
+            },
+        )
+        self.assertEqual(st_ord, 201, raw_ord.decode("utf-8", errors="ignore"))
+        order_res = json.loads(raw_ord)
+        self.assertEqual(order_res["total_amount"], target["price"] * 2)
+
+        # Public status endpoint MUST NOT expose PII
+        st_pub, _, raw_pub = await asgi_request(
+            self.app,
+            "GET",
+            f"/api/orders/status/{order_res['order_number']}",
+        )
+        self.assertEqual(st_pub, 200)
+        pub_data = json.loads(raw_pub)
+        self.assertEqual(pub_data["status"], "pending")
+        self.assertNotIn("customer_phone", pub_data)
+        self.assertNotIn("customer_email", pub_data)
+        self.assertNotIn("delivery_address", pub_data)
+
+        # /api/orders/my returns order for user1 and empty list for user2
+        st_my1, _, raw_my1 = await asgi_request(
+            self.app,
+            "GET",
+            "/api/orders/my",
+            headers={"Authorization": f"Bearer {user1['access_token']}"},
+        )
+        self.assertEqual(st_my1, 200)
+        self.assertEqual(len(json.loads(raw_my1)), 1)
+
+        st_my2, _, raw_my2 = await asgi_request(
+            self.app,
+            "GET",
+            "/api/orders/my",
+            headers={"Authorization": f"Bearer {user2['access_token']}"},
+        )
+        self.assertEqual(st_my2, 200)
+        self.assertEqual(len(json.loads(raw_my2)), 0)
+
+        # Admin can search orders and update valid status; invalid status rejected
+        st_adm_s, _, raw_adm_s = await asgi_request(
+            self.app,
+            "GET",
+            "/api/orders",
+            query={"search": "Айгерим"},
+            headers=admin_headers,
+        )
+        self.assertEqual(st_adm_s, 200)
+        self.assertEqual(len(json.loads(raw_adm_s)), 1)
+
+        st_bad_patch, _, _ = await asgi_request(
+            self.app,
+            "PATCH",
+            f"/api/orders/{order_res['order_number']}/status",
+            headers=admin_headers,
+            json_body={"status": "arbitrary_invalid"},
+        )
+        self.assertEqual(st_bad_patch, 422)
+
+        st_patch, _, raw_patch = await asgi_request(
+            self.app,
+            "PATCH",
+            f"/api/orders/{order_res['order_number']}/status",
+            headers=admin_headers,
+            json_body={"status": "paid"},
+        )
+        self.assertEqual(st_patch, 200)
+        self.assertEqual(json.loads(raw_patch)["status"], "paid")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -381,6 +381,34 @@
   border-color: #c62828;
 }
 
+.photoMoveBar {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  display: inline-flex;
+  gap: 3px;
+}
+
+.movePhotoBtn {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #ccc;
+  color: #333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.movePhotoBtn:hover {
+  background: #1c1917;
+  color: #fff;
+  border-color: #1c1917;
+}
+
 .infoCol {
   display: flex;
   flex-direction: column;
@@ -1401,7 +1429,7 @@
     font-size: 1.2rem;
     width: 130px;
   }
-  .editButtonsRow {
+  .editActionsBar {
     flex-direction: column;
     gap: 0.6rem;
   }

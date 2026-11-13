@@ -1,19 +1,66 @@
-from pydantic import BaseModel, Field
-from typing import Optional, List, Any
 from datetime import datetime
+import re
+from typing import Optional, List, Literal
+from pydantic import BaseModel, Field, ConfigDict, field_validator
+
+
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _normalize_optional_email(value: Optional[str]) -> Optional[str]:
+    if value is None:
+        return None
+    cleaned = value.strip()
+    if not cleaned:
+        return None
+    if len(cleaned) > 100 or not EMAIL_RE.match(cleaned):
+        raise ValueError("Некорректный формат электронной почты")
+    return cleaned.lower()
+
+
+def _validate_safe_url(value: Optional[str]) -> Optional[str]:
+    if value is None:
+        return None
+    cleaned = value.strip()
+    if not cleaned:
+        return None
+    lowered = cleaned.lower()
+    if lowered.startswith(("javascript:", "vbscript:", "data:text/html")):
+        raise ValueError("Недопустимый URL изображения")
+    if not (cleaned.startswith("/uploads/") or lowered.startswith(("https://", "http://"))):
+        raise ValueError("URL аватара должен начинаться с /uploads/ или http(s)://")
+    return cleaned
+
 
 # --- Схемы пользователя и авторизации ---
 
 class UserRegister(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)
     email: Optional[str] = None
-    password: str = Field(..., min_length=6, max_length=100)
+    password: str = Field(..., min_length=6, max_length=72)
+
+    @field_validator("username")
+    @classmethod
+    def clean_username(cls, v: str) -> str:
+        cleaned = v.strip()
+        if len(cleaned) < 3:
+            raise ValueError("Логин должен содержать не менее 3 символов")
+        return cleaned
+
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, v: Optional[str]) -> Optional[str]:
+        return _normalize_optional_email(v)
+
 
 class UserLogin(BaseModel):
-    username: str
-    password: str
+    username: str = Field(..., min_length=1, max_length=50)
+    password: str = Field(..., min_length=1, max_length=72)
+
 
 class UserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     username: str
     email: Optional[str] = None
@@ -24,23 +71,43 @@ class UserResponse(BaseModel):
     is_admin: bool
     created_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
 
 class UserProfileUpdate(BaseModel):
-    username: Optional[str] = None
+    username: Optional[str] = Field(default=None, min_length=3, max_length=50)
     email: Optional[str] = None
-    avatar_url: Optional[str] = None
-    phone: Optional[str] = None
-    city: Optional[str] = None
-    address: Optional[str] = None
-    current_password: Optional[str] = None
-    new_password: Optional[str] = None
+    avatar_url: Optional[str] = Field(default=None, max_length=500)
+    phone: Optional[str] = Field(default=None, max_length=50)
+    city: Optional[str] = Field(default=None, max_length=100)
+    address: Optional[str] = Field(default=None, max_length=500)
+    current_password: Optional[str] = Field(default=None, max_length=72)
+    new_password: Optional[str] = Field(default=None, min_length=6, max_length=72)
+
+    @field_validator("username")
+    @classmethod
+    def clean_username(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        cleaned = v.strip()
+        if len(cleaned) < 3:
+            raise ValueError("Имя пользователя должно содержать минимум 3 символа")
+        return cleaned
+
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, v: Optional[str]) -> Optional[str]:
+        return _normalize_optional_email(v)
+
+    @field_validator("avatar_url")
+    @classmethod
+    def validate_avatar(cls, v: Optional[str]) -> Optional[str]:
+        return _validate_safe_url(v)
+
 
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserResponse
+
 
 class TokenData(BaseModel):
     username: Optional[str] = None
@@ -51,43 +118,48 @@ class TokenData(BaseModel):
 class ProductBase(BaseModel):
     name: str = Field(..., min_length=2, max_length=200)
     price: int = Field(..., gt=0)
-    category: str = Field(..., min_length=1)
-    collection: str = Field(..., min_length=1)
+    category: str = Field(..., min_length=1, max_length=100)
+    collection: str = Field(..., min_length=1, max_length=100)
     description: Optional[str] = None
-    image: Optional[str] = None
+    image: Optional[str] = Field(default=None, max_length=500)
     images: Optional[List[str]] = Field(default_factory=list)
     in_stock: bool = True
-    expected_date: Optional[str] = None
-    material: Optional[str] = None
-    weight: Optional[str] = None
-    length: Optional[str] = None
-    size: Optional[str] = None
+    expected_date: Optional[str] = Field(default=None, max_length=50)
+    material: Optional[str] = Field(default=None, max_length=200)
+    weight: Optional[str] = Field(default=None, max_length=100)
+    length: Optional[str] = Field(default=None, max_length=100)
+    size: Optional[str] = Field(default=None, max_length=100)
     extra_details: Optional[str] = None
-    old_price: Optional[int] = None
-    discount_percent: Optional[int] = None
+    old_price: Optional[int] = Field(default=None, gt=0)
+    discount_percent: Optional[int] = Field(default=None, ge=0, le=99)
+
 
 class ProductCreate(ProductBase):
     pass
 
+
 class ProductUpdate(BaseModel):
-    name: Optional[str] = None
-    price: Optional[int] = None
-    category: Optional[str] = None
-    collection: Optional[str] = None
+    name: Optional[str] = Field(default=None, min_length=2, max_length=200)
+    price: Optional[int] = Field(default=None, gt=0)
+    category: Optional[str] = Field(default=None, min_length=1, max_length=100)
+    collection: Optional[str] = Field(default=None, min_length=1, max_length=100)
     description: Optional[str] = None
-    image: Optional[str] = None
+    image: Optional[str] = Field(default=None, max_length=500)
     images: Optional[List[str]] = None
     in_stock: Optional[bool] = None
-    expected_date: Optional[str] = None
-    material: Optional[str] = None
-    weight: Optional[str] = None
-    length: Optional[str] = None
-    size: Optional[str] = None
+    expected_date: Optional[str] = Field(default=None, max_length=50)
+    material: Optional[str] = Field(default=None, max_length=200)
+    weight: Optional[str] = Field(default=None, max_length=100)
+    length: Optional[str] = Field(default=None, max_length=100)
+    size: Optional[str] = Field(default=None, max_length=100)
     extra_details: Optional[str] = None
-    old_price: Optional[int] = None
-    discount_percent: Optional[int] = None
+    old_price: Optional[int] = Field(default=None, gt=0)
+    discount_percent: Optional[int] = Field(default=None, ge=0, le=99)
+
 
 class ProductResponse(ProductBase):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     image: str
     images: List[str] = Field(default_factory=list)
@@ -95,37 +167,47 @@ class ProductResponse(ProductBase):
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
 
 # --- Схема загрузки файлов ---
+
 class FileUploadResponse(BaseModel):
     url: str
     filename: str
 
 
-# --- Схемы заказов и онлайн-оплаты для ИП ---
+# --- Схемы заказов ---
 
 class OrderItem(BaseModel):
     product_id: int
-    name: str
-    price: int
-    quantity: int
+    name: Optional[str] = None
+    price: Optional[int] = None
+    quantity: int = Field(..., ge=1, le=100)
+
 
 class OrderCreate(BaseModel):
     customer_name: str = Field(..., min_length=2, max_length=150)
     customer_phone: str = Field(..., min_length=7, max_length=50)
     customer_email: Optional[str] = None
-    delivery_address: Optional[str] = None
-    items: List[OrderItem]
-    payment_method: str = "card" # card, kaspi_qr
+    delivery_address: Optional[str] = Field(default=None, max_length=500)
+    items: List[OrderItem] = Field(..., min_length=1)
+    payment_method: str = Field(default="card", max_length=50)
+
+    @field_validator("customer_email")
+    @classmethod
+    def validate_email(cls, v: Optional[str]) -> Optional[str]:
+        return _normalize_optional_email(v)
+
 
 class OrderUpdateStatus(BaseModel):
-    status: str # pending, paid, shipped, cancelled
+    status: Literal["pending", "paid", "shipped", "cancelled"]
+
 
 class OrderResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     order_number: str
+    user_id: Optional[int] = None
     customer_name: str
     customer_phone: str
     customer_email: Optional[str] = None
@@ -138,11 +220,20 @@ class OrderResponse(BaseModel):
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
+
+class OrderPublicStatusResponse(BaseModel):
+    """Обезличенный публичный статус заказа без персональных данных покупателя."""
+    model_config = ConfigDict(from_attributes=True)
+
+    order_number: str
+    total_amount: int
+    status: str
+    payment_method: str
+    created_at: Optional[datetime] = None
+
 
 class PaymentSessionResponse(BaseModel):
     order_number: str
     total_amount: int
-    payment_url: str # Ссылка на защищенную страницу оплаты банка (3D-Secure)
+    payment_url: str
     status: str

@@ -6,7 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 
 from .config import BASE_DIR, UPLOAD_DIR
-from .database import init_db, AsyncSessionLocal
+from . import database
 from .seed import seed_data
 from .logger import logger
 from .routers import auth, products, upload, orders, payments
@@ -15,10 +15,10 @@ from .routers import auth, products, upload, orders, payments
 async def lifespan(app: FastAPI):
     # Действия при запуске сервера
     logger.info("Запуск сервера ARU STONE Backend API...")
-    await init_db()
+    await database.init_db()
 
     # Заполнение базы начальными данными (админ и товары)
-    async with AsyncSessionLocal() as session:
+    async with database.AsyncSessionLocal() as session:
         await seed_data(session)
 
     yield
@@ -49,19 +49,26 @@ allowed_origins = [orig.strip() for orig in cors_env.split(",") if orig.strip()]
     "http://127.0.0.1:3000",
 ]
 
+class SafeStaticFiles(StaticFiles):
+    async def get_response(self, path: str, scope):
+        response = await super().get_response(path, scope)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        return response
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
-    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1|89\.126\.193\.200|.*aru-stone\.kz)(:\d+)?",
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1|89\.126\.193\.200|([a-z0-9-]+\.)?aru-stone\.kz)(:\d+)?$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Раздача загруженных фотографий товаров (uploads/products)
+# Раздача загруженных фотографий товаров (uploads/products) и аватаров (uploads/avatars)
 uploads_root = BASE_DIR / "uploads"
 uploads_root.mkdir(parents=True, exist_ok=True)
-app.mount("/uploads", StaticFiles(directory=str(uploads_root)), name="uploads")
+app.mount("/uploads", SafeStaticFiles(directory=str(uploads_root)), name="uploads")
 
 # Подключение маршрутов
 app.include_router(auth.router)

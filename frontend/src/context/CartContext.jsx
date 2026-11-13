@@ -1,22 +1,51 @@
-import { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 
 const CartContext = createContext();
+const CART_STORAGE_KEY = 'aru_cart';
+
+function readStoredCart() {
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item) => item && item.product && item.product.id && Number(item.quantity) > 0
+    );
+  } catch {
+    return [];
+  }
+}
 
 export function CartProvider({ children }) {
-  const [cartItems, setCartItems] = useState([]);
+  const [cartItems, setCartItems] = useState(readStoredCart);
 
-  const addToCart = useCallback((product) => {
+  useEffect(() => {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
+  }, [cartItems]);
+
+  const addToCart = useCallback((product, quantity = 1) => {
+    if (!product || product.in_stock === false) {
+      return false;
+    }
+    const delta = Math.max(1, Math.min(100, Number(quantity) || 1));
+
     setCartItems((prev) => {
       const existing = prev.find((item) => item.product.id === product.id);
       if (existing) {
         return prev.map((item) =>
           item.product.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
+            ? { ...item, product, quantity: Math.min(100, item.quantity + delta) }
             : item
         );
       }
-      return [...prev, { product, quantity: 1 }];
+      return [...prev, { product, quantity: delta }];
     });
+    return true;
   }, []);
 
   const removeFromCart = useCallback((productId) => {
@@ -24,15 +53,45 @@ export function CartProvider({ children }) {
   }, []);
 
   const updateQuantity = useCallback((productId, quantity) => {
-    if (quantity <= 0) {
+    const qty = Number(quantity);
+    if (!Number.isFinite(qty) || qty <= 0) {
       setCartItems((prev) => prev.filter((item) => item.product.id !== productId));
       return;
     }
+    const clamped = Math.min(100, Math.round(qty));
     setCartItems((prev) =>
       prev.map((item) =>
-        item.product.id === productId ? { ...item, quantity } : item
+        item.product.id === productId ? { ...item, quantity: clamped } : item
       )
     );
+  }, []);
+
+  const syncCartWithProducts = useCallback((latestProducts) => {
+    if (!Array.isArray(latestProducts) || latestProducts.length === 0) return;
+    const byId = new Map(latestProducts.map((p) => [p.id, p]));
+    setCartItems((prev) => {
+      let changed = false;
+      const next = prev
+        .map((item) => {
+          const fresh = byId.get(item.product.id);
+          if (!fresh) {
+            changed = true;
+            return null;
+          }
+          if (
+            fresh.price !== item.product.price ||
+            fresh.in_stock !== item.product.in_stock ||
+            fresh.name !== item.product.name ||
+            fresh.image !== item.product.image
+          ) {
+            changed = true;
+            return { ...item, product: fresh };
+          }
+          return item;
+        })
+        .filter(Boolean);
+      return changed ? next : prev;
+    });
   }, []);
 
   const clearCart = useCallback(() => {
@@ -40,7 +99,10 @@ export function CartProvider({ children }) {
   }, []);
 
   const getCartTotal = useCallback(() => {
-    return cartItems.reduce((total, item) => total + item.product.price * item.quantity, 0);
+    return cartItems.reduce(
+      (total, item) => total + Number(item.product.price || 0) * item.quantity,
+      0
+    );
   }, [cartItems]);
 
   const getCartCount = useCallback(() => {
@@ -53,11 +115,21 @@ export function CartProvider({ children }) {
       addToCart,
       removeFromCart,
       updateQuantity,
+      syncCartWithProducts,
       clearCart,
       getCartTotal,
       getCartCount,
     }),
-    [cartItems, addToCart, removeFromCart, updateQuantity, clearCart, getCartTotal, getCartCount]
+    [
+      cartItems,
+      addToCart,
+      removeFromCart,
+      updateQuantity,
+      syncCartWithProducts,
+      clearCart,
+      getCartTotal,
+      getCartCount,
+    ]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

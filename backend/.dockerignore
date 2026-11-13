@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+logs/
+uploads/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.db
+*.sqlite*
+.pytest_cache/
+tests/
+.git/

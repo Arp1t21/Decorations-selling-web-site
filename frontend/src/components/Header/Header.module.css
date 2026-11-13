@@ -470,6 +470,9 @@
   .mobileActionBtn {
     display: inline-flex;
   }
+  .desktopOnly {
+    display: none;
+  }
   .actionLabel {
     display: none;
   }

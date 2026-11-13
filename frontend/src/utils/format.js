@@ -1,0 +1,51 @@
+export function formatPrice(price) {
+  const num = Number(price);
+  if (!Number.isFinite(num)) return '0 ₸';
+  return `${Math.round(num)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ₸`;
+}
+
+export function formatExpectedDate(dateStr) {
+  if (!dateStr) return 'скоро';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    const [year, month, day] = dateStr.split('-');
+    return `${day}.${month}.${year}`;
+  }
+  return dateStr;
+}
+
+export function formatDateTime(value) {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleString('ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+export function formatDateShort(value) {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleDateString('ru-RU', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
+export const ORDER_STATUS_META = {
+  pending: { label: 'Ожидает подтверждения', tone: 'pending' },
+  paid: { label: 'Оплачен', tone: 'paid' },
+  shipped: { label: 'Отправлен', tone: 'shipped' },
+  cancelled: { label: 'Отменён', tone: 'cancelled' },
+};
+
+export function getOrderStatusLabel(status) {
+  return ORDER_STATUS_META[status]?.label || status || '—';
+}

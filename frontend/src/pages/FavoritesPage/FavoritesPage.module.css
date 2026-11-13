@@ -168,8 +168,14 @@
   transition: background 0.2s;
 }
 
-.cartBtn:hover {
+.cartBtn:hover:not(:disabled) {
   background: #B8860B;
+}
+
+.cartBtn:disabled {
+  background: #d6d3d1;
+  color: #57534e;
+  cursor: not-allowed;
 }
 
 .removeBtn {

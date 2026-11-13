@@ -1,418 +1,731 @@
-import { useState, useEffect, useMemo } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  Plus,
+  Pencil,
+  Trash2,
+  Search,
+  ExternalLink,
+  LogOut,
+  X,
+  Check,
+  AlertCircle,
+  Upload,
+  ChevronLeft,
+  ChevronRight,
+  Star,
+  Phone,
+  Mail,
+  MapPin,
+  RefreshCw,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { 
-  fetchProducts, 
-  createProduct, 
-  updateProduct, 
-  deleteProduct, 
+import {
+  fetchProducts,
+  createProduct,
+  updateProduct,
+  deleteProduct,
   uploadImage,
   fetchOrders,
   updateOrderStatus,
-  categories as defaultCategories, 
-  collections as defaultCollections 
+  categories as defaultCategories,
+  collections as defaultCollections,
 } from '../../services/api';
-import { 
-  Plus, 
-  Edit2, 
-  Trash2, 
-  LogOut, 
-  Search, 
-  Upload, 
-  X, 
-  Check, 
-  AlertCircle, 
-  Eye, 
-  Image as ImageIcon,
-  ShoppingBag,
-  Package,
-  RefreshCw
-} from 'lucide-react';
-import styles from './AdminDashboard.module.css';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
+import {
+  formatPrice,
+  formatExpectedDate,
+  formatDateTime,
+  ORDER_STATUS_META,
+} from '../../utils/format';
+import styles from './AdminDashboard.module.css';
 
-const formatPrice = (price) => {
-  return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸';
-};
-
-const initialFormState = {
+const EMPTY_FORM = {
   name: '',
   price: '',
+  old_price: '',
+  discount_percent: '',
   category: 'СЕРЬГИ',
   collection: 'БАЗОВАЯ',
   description: '',
-  image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&h=700&fit=crop',
-  images: [],
-  in_stock: true,
-  expected_date: '',
   material: '',
   weight: '',
   length: '',
   size: '',
   extra_details: '',
-  old_price: '',
-  discount_percent: '',
+  in_stock: true,
+  expected_date: '',
+  images: [],
 };
 
-const AdminDashboard = () => {
-  const { isAuthenticated, logout, loading: authLoading } = useAuth();
+const ORDER_FILTER_OPTIONS = [
+  { key: 'all', label: 'Все' },
+  { key: 'pending', label: 'Ожидают' },
+  { key: 'paid', label: 'Оплачены' },
+  { key: 'shipped', label: 'Отправлены' },
+  { key: 'cancelled', label: 'Отменены' },
+];
+
+function parseOrderItems(itemsJson) {
+  if (!itemsJson) return [];
+  try {
+    const parsed = JSON.parse(itemsJson);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export default function AdminDashboard() {
+  const { user, isAdmin, loading, logout } = useAuth();
   const navigate = useNavigate();
 
+  const [activeTab, setActiveTab] = useState('products');
   const [productsList, setProductsList] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filterCategory, setFilterCategory] = useState('Все');
-
-  // Orders tab states
-  const [activeTab, setActiveTab] = useState('products'); // 'products' | 'orders'
   const [ordersList, setOrdersList] = useState([]);
+  const [dataLoading, setDataLoading] = useState(true);
   const [ordersLoading, setOrdersLoading] = useState(false);
-  const [orderFilterStatus, setOrderFilterStatus] = useState('Все');
 
-  // Modal states
+  // Filters
+  const [productSearch, setProductSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('Все');
+  const [stockFilter, setStockFilter] = useState('all');
+  const [orderSearch, setOrderSearch] = useState('');
+  const [orderStatusFilter, setOrderStatusFilter] = useState('all');
+  const [updatingOrderNumber, setUpdatingOrderNumber] = useState(null);
+
+  // Studio feedback toast/banner
+  const [statusMessage, setStatusMessage] = useState({ type: '', text: '' });
+
+  // Product modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
-  const [formData, setFormData] = useState(initialFormState);
-  const [uploadingImage, setUploadingImage] = useState(false);
-  const [deleteConfirmId, setDeleteConfirmId] = useState(null);
-  const [statusMessage, setStatusMessage] = useState(null);
+  const [formData, setFormData] = useState(EMPTY_FORM);
+  const [imageUrlDraft, setImageUrlDraft] = useState('');
+  const [modalError, setModalError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [uploadingPhotos, setUploadingPhotos] = useState(false);
+  const fileInputRef = useRef(null);
 
-  // Redirect to login if not authenticated
-  useEffect(() => {
-    if (!authLoading && !isAuthenticated) {
-      navigate('/admin/login');
-    }
-  }, [isAuthenticated, authLoading, navigate]);
-
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const data = await fetchProducts();
-      setProductsList(data);
-    } catch {
-      // ignore
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const loadOrders = async () => {
-    setOrdersLoading(true);
-    try {
-      const data = await fetchOrders(orderFilterStatus === 'Все' ? null : orderFilterStatus);
-      setOrdersList(data || []);
-    } catch {
-      // ignore
-    } finally {
-      setOrdersLoading(false);
-    }
-  };
+  // Delete confirmation dialog state
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    loadData();
-    loadOrders();
+    document.title = 'Студия управления — ARU STONE';
+    return () => {
+      document.title = 'ARU STONE — Украшения ручной работы';
+    };
   }, []);
 
   useEffect(() => {
-    if (activeTab === 'orders') {
-      loadOrders();
+    if (!loading && !isAdmin) {
+      navigate('/admin/login', { replace: true });
     }
-  }, [activeTab, orderFilterStatus]);
+  }, [loading, isAdmin, navigate]);
 
-  const handleUpdateOrderStatus = async (orderNumber, newStatus) => {
+  const notify = useCallback((type, text) => {
+    setStatusMessage({ type, text });
+    if (type === 'success') {
+      setTimeout(() => {
+        setStatusMessage((prev) => (prev.text === text ? { type: '', text: '' } : prev));
+      }, 4500);
+    }
+  }, []);
+
+  const loadOrders = useCallback(async () => {
+    setOrdersLoading(true);
     try {
-      await updateOrderStatus(orderNumber, newStatus);
-      setOrdersList((prev) =>
-        prev.map((o) => (o.order_number === orderNumber ? { ...o, status: newStatus } : o))
+      const data = await fetchOrders(
+        orderStatusFilter !== 'all' ? orderStatusFilter : null,
+        orderSearch
       );
-      showNotification(`Статус заказа ${orderNumber} обновлен: ${newStatus}`);
-    } catch {
-      showNotification('Не удалось изменить статус заказа', 'error');
+      setOrdersList(Array.isArray(data) ? data : []);
+    } catch (err) {
+      notify('error', err.message || 'Не удалось загрузить заказы');
+    } finally {
+      setOrdersLoading(false);
     }
-  };
+  }, [orderStatusFilter, orderSearch, notify]);
 
-  const showNotification = (text, type = 'success') => {
-    setStatusMessage({ text, type });
-    setTimeout(() => setStatusMessage(null), 3500);
-  };
+  const loadAllData = useCallback(async () => {
+    setDataLoading(true);
+    try {
+      const [prods, ords] = await Promise.all([fetchProducts(), fetchOrders()]);
+      setProductsList(Array.isArray(prods) ? prods : []);
+      setOrdersList(Array.isArray(ords) ? ords : []);
+    } catch (err) {
+      notify('error', err.message || 'Ошибка загрузки данных студии');
+    } finally {
+      setDataLoading(false);
+    }
+  }, [notify]);
 
-  const handleOpenCreateModal = () => {
+  useEffect(() => {
+    if (isAdmin) {
+      loadAllData();
+    }
+  }, [isAdmin, loadAllData]);
+
+  // Derived metrics
+  const summary = useMemo(() => {
+    const totalProducts = productsList.length;
+    const outOfStockCount = productsList.filter((p) => p.in_stock === false).length;
+    const totalOrders = ordersList.length;
+    const confirmedRevenue = ordersList
+      .filter((o) => o.status === 'paid' || o.status === 'shipped')
+      .reduce((acc, o) => acc + Number(o.total_amount || 0), 0);
+    const pendingOrders = ordersList.filter((o) => o.status === 'pending').length;
+
+    return {
+      totalProducts,
+      outOfStockCount,
+      totalOrders,
+      confirmedRevenue,
+      pendingOrders,
+    };
+  }, [productsList, ordersList]);
+
+  const filteredProducts = useMemo(() => {
+    const q = productSearch.trim().toLowerCase();
+    return productsList.filter((p) => {
+      if (categoryFilter !== 'Все') {
+        if (categoryFilter === 'СКИДКИ') {
+          const discounted =
+            p.category === 'СКИДКИ' ||
+            (p.old_price && p.old_price > p.price) ||
+            (p.discount_percent && p.discount_percent > 0);
+          if (!discounted) return false;
+        } else if (p.category !== categoryFilter) {
+          return false;
+        }
+      }
+      if (stockFilter === 'in_stock' && p.in_stock === false) return false;
+      if (stockFilter === 'out_of_stock' && p.in_stock !== false) return false;
+
+      if (q) {
+        const hay = [p.name, p.collection, p.material, p.category]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [productsList, productSearch, categoryFilter, stockFilter]);
+
+  const filteredOrders = useMemo(() => {
+    const q = orderSearch.trim().toLowerCase();
+    return ordersList.filter((order) => {
+      if (orderStatusFilter !== 'all' && order.status !== orderStatusFilter) {
+        return false;
+      }
+      if (q) {
+        const hay = [
+          order.order_number,
+          order.customer_name,
+          order.customer_phone,
+          order.customer_email,
+          order.delivery_address,
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [ordersList, orderStatusFilter, orderSearch]);
+
+  const editableCategories = useMemo(
+    () => defaultCategories.filter((c) => c !== 'Все'),
+    []
+  );
+
+  const openCreateModal = () => {
     setEditingProduct(null);
-    setFormData(initialFormState);
+    setFormData(EMPTY_FORM);
+    setImageUrlDraft('');
+    setModalError('');
     setIsModalOpen(true);
   };
 
-  const handleOpenEditModal = (product) => {
+  const openEditModal = (product) => {
+    const imgs =
+      Array.isArray(product.images) && product.images.length > 0
+        ? product.images
+        : product.image
+          ? [product.image]
+          : [];
     setEditingProduct(product);
-    const imgs = Array.isArray(product.images) && product.images.length > 0 ? product.images : [product.image];
     setFormData({
-      name: product.name,
-      price: product.price,
-      category: product.category,
-      collection: product.collection,
+      name: product.name || '',
+      price: product.price ? String(product.price) : '',
+      old_price: product.old_price ? String(product.old_price) : '',
+      discount_percent: product.discount_percent ? String(product.discount_percent) : '',
+      category: product.category || 'СЕРЬГИ',
+      collection: product.collection || 'БАЗОВАЯ',
       description: product.description || '',
-      image: product.image,
-      images: imgs,
-      in_stock: product.in_stock !== false,
-      expected_date: product.expected_date || '',
       material: product.material || '',
       weight: product.weight || '',
       length: product.length || '',
       size: product.size || '',
       extra_details: product.extra_details || '',
-      old_price: product.old_price ? String(product.old_price) : '',
-      discount_percent: product.discount_percent ? String(product.discount_percent) : '',
+      in_stock: product.in_stock ?? true,
+      expected_date: product.expected_date || '',
+      images: imgs,
     });
+    setImageUrlDraft('');
+    setModalError('');
     setIsModalOpen(true);
   };
 
-  const handleCloseModal = () => {
+  const closeModal = () => {
     setIsModalOpen(false);
     setEditingProduct(null);
+    setModalError('');
   };
 
-  const handleImageFileChange = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleUploadPhotos = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
 
-    setUploadingImage(true);
-    try {
-      const url = await uploadImage(file);
-      setFormData((prev) => ({ ...prev, image: url }));
-      showNotification('Фотография успешно загружена');
-    } catch {
-      showNotification('Не удалось загрузить фотографию', 'error');
-    } finally {
-      setUploadingImage(false);
-    }
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!formData.name || !formData.price) {
-      showNotification('Пожалуйста, заполните название и стоимость', 'error');
+    const remaining = 10 - formData.images.length;
+    if (remaining <= 0) {
+      setModalError('Достигнут лимит в 10 фотографий на одно изделие');
       return;
     }
 
+    setUploadingPhotos(true);
+    setModalError('');
     try {
-      const numPrice = Number(formData.price);
-      let numOldPrice = formData.old_price ? Number(formData.old_price) : null;
-      let numDiscount = formData.discount_percent ? Number(formData.discount_percent) : null;
-      if (numOldPrice && numOldPrice > numPrice && !numDiscount) {
-        numDiscount = Math.round(((numOldPrice - numPrice) / numOldPrice) * 100);
-      } else if (numDiscount && numDiscount > 0 && !numOldPrice) {
-        numOldPrice = Math.round(numPrice / (1 - numDiscount / 100));
+      const slice = files.slice(0, remaining);
+      const uploadedUrls = [];
+      for (const file of slice) {
+        const url = await uploadImage(file);
+        uploadedUrls.push(url);
       }
-
-      const payload = {
-        ...formData,
-        price: numPrice,
-        material: formData.material?.trim() || null,
-        weight: formData.weight?.trim() || null,
-        length: formData.length?.trim() || null,
-        size: formData.size?.trim() || null,
-        extra_details: formData.extra_details?.trim() || null,
-        old_price: numOldPrice,
-        discount_percent: numDiscount,
-      };
-
-      if (editingProduct) {
-        // Edit existing product
-        await updateProduct(editingProduct.id, payload);
-        showNotification(`Товар "${formData.name}" успешно обновлен`);
-      } else {
-        // Create new product
-        await createProduct(payload);
-        showNotification(`Новый товар "${formData.name}" успешно добавлен в продажу`);
-      }
-
-      handleCloseModal();
-      await loadData();
-    } catch {
-      showNotification('Произошла ошибка при сохранении', 'error');
+      setFormData((prev) => ({
+        ...prev,
+        images: [...prev.images, ...uploadedUrls].slice(0, 10),
+      }));
+    } catch (err) {
+      setModalError(err.message || 'Не удалось загрузить фотографию');
+    } finally {
+      setUploadingPhotos(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
 
-  const handleDelete = async (id) => {
-    try {
-      await deleteProduct(id);
-      setDeleteConfirmId(null);
-      showNotification('Товар успешно удален из магазина');
-      await loadData();
-    } catch {
-      showNotification('Не удалось удалить товар', 'error');
+  const handleAddImageUrl = () => {
+    const trimmed = imageUrlDraft.trim();
+    if (!trimmed) return;
+    if (!trimmed.startsWith('https://') && !trimmed.startsWith('http://') && !trimmed.startsWith('/uploads/')) {
+      setModalError('Укажите корректную ссылку (https://... или /uploads/...)');
+      return;
     }
+    if (formData.images.length >= 10) {
+      setModalError('Можно добавить не более 10 фотографий');
+      return;
+    }
+    setModalError('');
+    setFormData((prev) => ({
+      ...prev,
+      images: [...prev.images, trimmed],
+    }));
+    setImageUrlDraft('');
   };
 
-  const filteredProducts = useMemo(() => {
-    return productsList.filter((p) => {
-      const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesCat = filterCategory === 'Все' || p.category === filterCategory;
-      return matchesSearch && matchesCat;
+  const handleMoveImage = (index, delta) => {
+    const target = index + delta;
+    if (target < 0 || target >= formData.images.length) return;
+    setFormData((prev) => {
+      const next = [...prev.images];
+      const [moved] = next.splice(index, 1);
+      next.splice(target, 0, moved);
+      return { ...prev, images: next };
     });
-  }, [productsList, searchQuery, filterCategory]);
+  };
+
+  const handleSetPrimaryImage = (index) => {
+    setFormData((prev) => {
+      const chosen = prev.images[index];
+      const rest = prev.images.filter((_, i) => i !== index);
+      return { ...prev, images: [chosen, ...rest] };
+    });
+  };
+
+  const handleRemoveImage = (index) => {
+    setFormData((prev) => ({
+      ...prev,
+      images: prev.images.filter((_, i) => i !== index),
+    }));
+  };
+
+  const handleSaveProduct = async (e) => {
+    e.preventDefault();
+    setModalError('');
+
+    const cleanName = formData.name.trim();
+    const numPrice = Number(formData.price);
+    if (cleanName.length < 2) {
+      setModalError('Название изделия должно содержать минимум 2 символа');
+      return;
+    }
+    if (!Number.isFinite(numPrice) || numPrice <= 0) {
+      setModalError('Укажите корректную цену больше нуля');
+      return;
+    }
+
+    let numOldPrice = formData.old_price ? Number(formData.old_price) : null;
+    let numDiscount = formData.discount_percent ? Number(formData.discount_percent) : null;
+
+    if (numDiscount !== null && (numDiscount < 0 || numDiscount > 99)) {
+      setModalError('Скидка должна быть в диапазоне от 0 до 99%');
+      return;
+    }
+    if (numDiscount === 0) {
+      numOldPrice = null;
+      numDiscount = null;
+    } else if (numOldPrice && numOldPrice > numPrice && !numDiscount) {
+      numDiscount = Math.round(((numOldPrice - numPrice) / numOldPrice) * 100);
+    } else if (numDiscount && numDiscount > 0 && numDiscount < 100 && !numOldPrice) {
+      numOldPrice = Math.round(numPrice / (1 - numDiscount / 100));
+    } else if (numOldPrice !== null && numOldPrice <= numPrice) {
+      numOldPrice = null;
+      numDiscount = null;
+    }
+
+    const cleanImages = formData.images.map((u) => u.trim()).filter(Boolean).slice(0, 10);
+    const primaryImage = cleanImages[0] || FALLBACK_JEWELRY_IMAGE;
+    const finalImages = cleanImages.length > 0 ? cleanImages : [primaryImage];
+
+    const payload = {
+      name: cleanName,
+      price: Math.round(numPrice),
+      old_price: numOldPrice ? Math.round(numOldPrice) : null,
+      discount_percent: numDiscount ? Math.round(numDiscount) : null,
+      category: formData.category,
+      collection: formData.collection.trim() || 'БАЗОВАЯ',
+      description: formData.description.trim() || null,
+      material: formData.material.trim() || null,
+      weight: formData.weight.trim() || null,
+      length: formData.length.trim() || null,
+      size: formData.size.trim() || null,
+      extra_details: formData.extra_details.trim() || null,
+      in_stock: Boolean(formData.in_stock),
+      expected_date: formData.in_stock ? null : formData.expected_date || null,
+      image: primaryImage,
+      images: finalImages,
+    };
+
+    setSubmitting(true);
+    try {
+      if (editingProduct) {
+        const updated = await updateProduct(editingProduct.id, payload);
+        setProductsList((prev) =>
+          prev.map((item) => (item.id === editingProduct.id ? updated : item))
+        );
+        notify('success', `Изделие «${updated.name}» обновлено`);
+      } else {
+        const created = await createProduct(payload);
+        setProductsList((prev) => [created, ...prev]);
+        notify('success', `Новое изделие «${created.name}» добавлено в каталог`);
+      }
+      closeModal();
+    } catch (err) {
+      setModalError(err.message || 'Не удалось сохранить изделие');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const confirmDeleteProduct = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await deleteProduct(deleteTarget.id);
+      setProductsList((prev) => prev.filter((item) => item.id !== deleteTarget.id));
+      notify('success', `Изделие «${deleteTarget.name}» удалено из каталога`);
+      setDeleteTarget(null);
+    } catch (err) {
+      notify('error', err.message || 'Не удалось удалить изделие');
+      setDeleteTarget(null);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleOrderStatusChange = async (orderNumber, newStatus) => {
+    setUpdatingOrderNumber(orderNumber);
+    try {
+      const updated = await updateOrderStatus(orderNumber, newStatus);
+      setOrdersList((prev) =>
+        prev.map((order) => (order.order_number === orderNumber ? updated : order))
+      );
+      notify(
+        'success',
+        `Статус заказа ${orderNumber} изменён на «${ORDER_STATUS_META[newStatus]?.label || newStatus}»`
+      );
+    } catch (err) {
+      notify('error', err.message || 'Не удалось изменить статус заказа');
+    } finally {
+      setUpdatingOrderNumber(null);
+    }
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/admin/login');
+  };
+
+  if (loading || !isAdmin) {
+    return <div className={styles.loadingPage}>Проверка доступа...</div>;
+  }
 
   return (
-    <div className={styles.adminPage}>
-      {/* Шапка админ-панели */}
-      <header className={styles.adminHeader}>
-        <div className={styles.headerContainer}>
+    <div className={styles.studioPage}>
+      <header className={styles.studioHeader}>
+        <div className={styles.headerInner}>
           <div className={styles.brandGroup}>
-            <span className={styles.adminBadge}>АДМИНИСТРАТОР</span>
-            <h1 className={styles.headerTitle}>Управление товарами ARU STONE</h1>
+            <span className={styles.brandWord}>ARU STONE</span>
+            <span className={styles.brandDivider} />
+            <span className={styles.brandSub}>Студия управления</span>
           </div>
 
-          <div className={styles.headerActions}>
-            <Link to="/" className={styles.viewSiteBtn} target="_blank">
-              <Eye size={16} /> Перейти на сайт
+          <nav className={styles.headerTabs} aria-label="Разделы студии">
+            <button
+              type="button"
+              className={`${styles.headerTab} ${activeTab === 'products' ? styles.headerTabActive : ''}`}
+              onClick={() => setActiveTab('products')}
+            >
+              <span>Каталог</span>
+              <span className={styles.tabCounter}>{summary.totalProducts}</span>
+            </button>
+            <button
+              type="button"
+              className={`${styles.headerTab} ${activeTab === 'orders' ? styles.headerTabActive : ''}`}
+              onClick={() => setActiveTab('orders')}
+            >
+              <span>Заказы</span>
+              {summary.pendingOrders > 0 && (
+                <span className={styles.pendingCounter}>{summary.pendingOrders}</span>
+              )}
+            </button>
+          </nav>
+
+          <div className={styles.headerUtilities}>
+            <Link to="/" className={styles.utilityLink}>
+              <span>Витрина</span>
+              <ExternalLink size={13} />
             </Link>
-            <button onClick={logout} className={styles.logoutBtn} title="Выйти из системы">
-              <LogOut size={16} /> Выйти
+            <Link to="/profile" className={styles.utilityUser}>
+              {user?.username || 'admin'}
+            </Link>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className={styles.utilityLogout}
+              title="Выйти"
+              aria-label="Выйти из студии"
+            >
+              <LogOut size={15} />
             </button>
           </div>
         </div>
       </header>
 
-      {/* Переключатель вкладок: Каталог товаров / Заказы покупателей */}
-      <div className={styles.tabsContainer}>
-        <button
-          type="button"
-          onClick={() => setActiveTab('products')}
-          className={`${styles.tabBtn} ${activeTab === 'products' ? styles.tabBtnActive : ''}`}
-        >
-          <Package size={17} />
-          <span>Каталог товаров ({productsList.length})</span>
-        </button>
+      <main className={styles.studioMain}>
+        <section className={styles.summaryStrip} aria-label="Сводка магазина">
+          <div className={styles.metricCell}>
+            <span className={styles.metricLabel}>Изделий в каталоге</span>
+            <span className={styles.metricValue}>{summary.totalProducts}</span>
+          </div>
+          <div className={styles.metricCell}>
+            <span className={styles.metricLabel}>Ожидают поступления</span>
+            <span className={styles.metricValue}>{summary.outOfStockCount}</span>
+          </div>
+          <div className={styles.metricCell}>
+            <span className={styles.metricLabel}>Оформлено заказов</span>
+            <span className={styles.metricValue}>{summary.totalOrders}</span>
+          </div>
+          <div className={styles.metricCell}>
+            <span className={styles.metricLabel}>Подтверждённая выручка</span>
+            <span className={styles.metricValue}>{formatPrice(summary.confirmedRevenue)}</span>
+          </div>
+        </section>
 
-        <button
-          type="button"
-          onClick={() => setActiveTab('orders')}
-          className={`${styles.tabBtn} ${activeTab === 'orders' ? styles.tabBtnActive : ''}`}
-        >
-          <ShoppingBag size={17} />
-          <span>Заказы покупателей ({ordersList.length})</span>
-        </button>
-      </div>
+        {statusMessage.text && (
+          <div
+            className={
+              statusMessage.type === 'error'
+                ? styles.toastError
+                : styles.toastSuccess
+            }
+            role="status"
+          >
+            <div className={styles.toastBody}>
+              {statusMessage.type === 'error' ? <AlertCircle size={16} /> : <Check size={16} />}
+              <span>{statusMessage.text}</span>
+            </div>
+            <button
+              type="button"
+              className={styles.toastCloseBtn}
+              onClick={() => setStatusMessage({ type: '', text: '' })}
+              aria-label="Закрыть сообщение"
+            >
+              <X size={15} />
+            </button>
+          </div>
+        )}
 
-      <main className={styles.mainContent}>
-        {activeTab === 'orders' ? (
-          <div className={styles.tableCard}>
-            <div className={styles.tableHeader} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-              <h2 className={styles.tableTitle}>
-                Поступившие заказы ({ordersList.length})
-              </h2>
-              <div style={{ display: 'flex', gap: '0.8rem', alignItems: 'center' }}>
+        {activeTab === 'products' ? (
+          <section>
+            <div className={styles.toolbar}>
+              <div className={styles.toolbarFilters}>
+                <div className={styles.searchWrap}>
+                  <Search size={15} className={styles.searchIcon} />
+                  <input
+                    type="text"
+                    value={productSearch}
+                    onChange={(e) => setProductSearch(e.target.value)}
+                    placeholder="Поиск по названию, камню, коллекции..."
+                    className={styles.searchInput}
+                  />
+                </div>
+
                 <select
-                  value={orderFilterStatus}
-                  onChange={(e) => setOrderFilterStatus(e.target.value)}
-                  className={styles.categorySelect}
+                  value={categoryFilter}
+                  onChange={(e) => setCategoryFilter(e.target.value)}
+                  className={styles.filterSelect}
+                  aria-label="Фильтр по категории"
                 >
-                  <option value="Все">Все статусы</option>
-                  <option value="pending">Ожидает оплаты (pending)</option>
-                  <option value="paid">Оплачен (paid)</option>
-                  <option value="shipped">Отправлен (shipped)</option>
-                  <option value="cancelled">Отменен (cancelled)</option>
+                  {defaultCategories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat === 'Все' ? 'Все категории' : cat}
+                    </option>
+                  ))}
                 </select>
-                <button
-                  type="button"
-                  onClick={loadOrders}
-                  className={styles.createBtn}
-                  style={{ background: '#f5f5f5', color: '#222', border: '1px solid #ccc', padding: '0.45rem 0.85rem' }}
+
+                <select
+                  value={stockFilter}
+                  onChange={(e) => setStockFilter(e.target.value)}
+                  className={styles.filterSelect}
+                  aria-label="Фильтр по наличию"
                 >
-                  <RefreshCw size={14} /> Обновить
-                </button>
+                  <option value="all">Все статусы</option>
+                  <option value="in_stock">В наличии</option>
+                  <option value="out_of_stock">Нет в наличии</option>
+                </select>
               </div>
+
+              <button type="button" onClick={openCreateModal} className={styles.addBtn}>
+                <Plus size={16} />
+                <span>Добавить изделие</span>
+              </button>
             </div>
 
-            {ordersLoading ? (
-              <div className={styles.loadingState}>Загрузка списка заказов...</div>
-            ) : ordersList.length === 0 ? (
-              <div className={styles.emptyState}>Заказы отсутствуют</div>
+            {dataLoading ? (
+              <div className={styles.emptyBlock}>Загрузка каталога...</div>
+            ) : filteredProducts.length === 0 ? (
+              <div className={styles.emptyBlock}>
+                По заданным фильтрам изделия не найдены.
+              </div>
             ) : (
-              <div className={styles.tableResponsive}>
-                <table className={styles.table}>
+              <div className={styles.tableFrame}>
+                <table className={styles.ledgerTable}>
                   <thead>
                     <tr>
-                      <th>Номер заказа</th>
-                      <th>Покупатель</th>
-                      <th>Контакты и доставка</th>
-                      <th>Состав заказа</th>
-                      <th>Сумма</th>
-                      <th>Статус заказа</th>
+                      <th>Изделие</th>
+                      <th>Категория</th>
+                      <th>Наличие</th>
+                      <th className={styles.alignRight}>Стоимость</th>
+                      <th className={styles.alignRight}>Действия</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {ordersList.map((order) => {
-                      let items = [];
-                      try {
-                        items = JSON.parse(order.items_json || '[]');
-                      } catch {
-                        items = [];
-                      }
+                    {filteredProducts.map((product) => {
+                      const hasDiscount = Boolean(
+                        (product.old_price && product.old_price > product.price) ||
+                          (product.discount_percent && product.discount_percent > 0)
+                      );
+                      const isAvailable = product.in_stock !== false;
+
                       return (
-                        <tr key={order.id}>
+                        <tr key={product.id}>
                           <td>
-                            <strong>{order.order_number}</strong>
-                            <div style={{ fontSize: '0.75rem', color: '#888', marginTop: '2px' }}>
-                              {order.created_at ? new Date(order.created_at).toLocaleString('ru-RU') : '—'}
-                            </div>
-                          </td>
-                          <td>
-                            <strong>{order.customer_name}</strong>
-                          </td>
-                          <td>
-                            <div>📞 {order.customer_phone}</div>
-                            {order.customer_email && <div style={{ fontSize: '0.8rem', color: '#666' }}>✉️ {order.customer_email}</div>}
-                            {order.delivery_address && <div style={{ fontSize: '0.8rem', color: '#444', marginTop: '2px' }}>📍 {order.delivery_address}</div>}
-                          </td>
-                          <td>
-                            <div style={{ fontSize: '0.85rem' }}>
-                              {items.map((it, idx) => (
-                                <div key={idx} style={{ marginBottom: '2px' }}>
-                                  • {it.name} × {it.quantity} шт. ({formatPrice(it.price)})
+                            <div className={styles.productIdentity}>
+                              <img
+                                src={product.image || FALLBACK_JEWELRY_IMAGE}
+                                alt={product.name}
+                                className={styles.rowThumb}
+                                onError={handleImageError()}
+                              />
+                              <div className={styles.productText}>
+                                <Link to={`/product/${product.id}`} className={styles.productNameLink}>
+                                  {product.name}
+                                </Link>
+                                <div className={styles.productSubMeta}>
+                                  <span>{product.collection}</span>
+                                  {product.material && <span> · {product.material}</span>}
                                 </div>
-                              ))}
+                              </div>
                             </div>
                           </td>
                           <td>
-                            <strong style={{ color: '#B8860B', fontSize: '1rem' }}>
-                              {formatPrice(order.total_amount)}
-                            </strong>
+                            <span className={styles.categoryLabel}>{product.category}</span>
                           </td>
                           <td>
-                            <select
-                              value={order.status}
-                              onChange={(e) => handleUpdateOrderStatus(order.order_number, e.target.value)}
-                              style={{
-                                padding: '0.35rem 0.6rem',
-                                borderRadius: '4px',
-                                fontSize: '0.85rem',
-                                fontWeight: '600',
-                                border: '1px solid #ccc',
-                                cursor: 'pointer',
-                                background:
-                                  order.status === 'paid'
-                                    ? '#e6f7ec'
-                                    : order.status === 'shipped'
-                                    ? '#e6f0ff'
-                                    : order.status === 'cancelled'
-                                    ? '#fdf2f2'
-                                    : '#fff8e6',
-                                color:
-                                  order.status === 'paid'
-                                    ? '#27ae60'
-                                    : order.status === 'shipped'
-                                    ? '#2980b9'
-                                    : order.status === 'cancelled'
-                                    ? '#c0392b'
-                                    : '#d35400',
-                              }}
-                            >
-                              <option value="pending">Ожидает оплаты</option>
-                              <option value="paid">Оплачен</option>
-                              <option value="shipped">Отправлен</option>
-                              <option value="cancelled">Отменен</option>
-                            </select>
+                            <div className={styles.stockCell}>
+                              <span
+                                className={`${styles.stockDot} ${isAvailable ? styles.stockDotAvailable : styles.stockDotOut}`}
+                              />
+                              <span>
+                                {isAvailable
+                                  ? 'В наличии'
+                                  : `Ожидается · ${formatExpectedDate(product.expected_date)}`}
+                              </span>
+                            </div>
+                          </td>
+                          <td className={styles.alignRight}>
+                            <div className={styles.priceCell}>
+                              <span className={styles.currentPrice}>{formatPrice(product.price)}</span>
+                              {hasDiscount && product.old_price && (
+                                <span className={styles.oldPriceStrike}>
+                                  {formatPrice(product.old_price)}
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          <td className={styles.alignRight}>
+                            <div className={styles.rowActions}>
+                              <Link
+                                to={`/product/${product.id}`}
+                                className={styles.iconGhostBtn}
+                                title="Открыть на витрине"
+                                aria-label="Открыть карточку товара"
+                              >
+                                <ExternalLink size={15} />
+                              </Link>
+                              <button
+                                type="button"
+                                className={styles.iconGhostBtn}
+                                onClick={() => openEditModal(product)}
+                                title="Редактировать"
+                                aria-label="Редактировать изделие"
+                              >
+                                <Pencil size={15} />
+                              </button>
+                              <button
+                                type="button"
+                                className={`${styles.iconGhostBtn} ${styles.iconDangerBtn}`}
+                                onClick={() => setDeleteTarget(product)}
+                                title="Удалить"
+                                aria-label="Удалить изделие"
+                              >
+                                <Trash2 size={15} />
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       );
@@ -421,393 +734,473 @@ const AdminDashboard = () => {
                 </table>
               </div>
             )}
-          </div>
+          </section>
         ) : (
-          <>
-            {/* Панель статистики и фильтров */}
+          <section>
             <div className={styles.toolbar}>
-              <div className={styles.searchAndFilter}>
-                <div className={styles.searchWrapper}>
-                  <Search size={16} className={styles.searchIcon} />
+              <div className={styles.toolbarFilters}>
+                <div className={styles.searchWrap}>
+                  <Search size={15} className={styles.searchIcon} />
                   <input
                     type="text"
-                    placeholder="Поиск по названию изделия..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    value={orderSearch}
+                    onChange={(e) => setOrderSearch(e.target.value)}
+                    placeholder="Поиск по номеру ARU-, клиенту или телефону..."
                     className={styles.searchInput}
                   />
                 </div>
 
-                <select
-                  value={filterCategory}
-                  onChange={(e) => setFilterCategory(e.target.value)}
-                  className={styles.categorySelect}
-                >
-                  <option value="Все">Все категории</option>
-                  {defaultCategories.map((cat) => (
-                    <option key={cat} value={cat}>{cat}</option>
+                <div className={styles.statusFilterGroup} role="group" aria-label="Статус заказа">
+                  {ORDER_FILTER_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      className={`${styles.statusFilterBtn} ${orderStatusFilter === opt.key ? styles.statusFilterBtnActive : ''}`}
+                      onClick={() => setOrderStatusFilter(opt.key)}
+                    >
+                      {opt.label}
+                    </button>
                   ))}
-                </select>
+                </div>
               </div>
 
-              <button onClick={handleOpenCreateModal} className={styles.createBtn}>
-                <Plus size={18} /> Добавить товар
+              <button
+                type="button"
+                className={styles.refreshBtn}
+                onClick={loadOrders}
+                disabled={ordersLoading}
+              >
+                <RefreshCw size={14} />
+                <span>{ordersLoading ? 'Обновление...' : 'Обновить'}</span>
               </button>
             </div>
 
-            {/* Таблица товаров */}
-            <div className={styles.tableCard}>
-              <div className={styles.tableHeader}>
-                <h2 className={styles.tableTitle}>
-                  Каталог украшений ({filteredProducts.length})
-                </h2>
-              </div>
+            {dataLoading || ordersLoading ? (
+              <div className={styles.emptyBlock}>Загрузка заказов...</div>
+            ) : filteredOrders.length === 0 ? (
+              <div className={styles.emptyBlock}>Заказов по выбранным параметрам нет.</div>
+            ) : (
+              <div className={styles.ordersStack}>
+                {filteredOrders.map((order) => {
+                  const items = parseOrderItems(order.items_json);
+                  const isBusy = updatingOrderNumber === order.order_number;
 
-              {loading ? (
-                <div className={styles.loadingState}>Загрузка данных каталога...</div>
-              ) : filteredProducts.length === 0 ? (
-                <div className={styles.emptyState}>Товары не найдены</div>
-              ) : (
-                <div className={styles.tableResponsive}>
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th>Фото</th>
-                        <th>Название изделия</th>
-                        <th>Категория</th>
-                        <th>Коллекция</th>
-                        <th>Стоимость</th>
-                        <th>Наличие</th>
-                        <th className={styles.actionsCol}>Действия</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredProducts.map((product) => (
-                        <tr key={product.id}>
-                          <td className={styles.thumbCol}>
-                            <img 
-                              src={product.image || FALLBACK_JEWELRY_IMAGE} 
-                              alt={product.name} 
-                              className={styles.thumbImage} 
-                              onError={handleImageError()}
-                            />
-                          </td>
-                          <td className={styles.nameCol}>
-                            <strong>{product.name}</strong>
-                            {product.material && (
-                              <div className={styles.tableMaterialTag}>{product.material}</div>
-                            )}
-                            {product.description && (
-                              <p className={styles.shortDesc}>{product.description}</p>
-                            )}
-                          </td>
-                          <td>
-                            <span className={styles.categoryBadge}>{product.category}</span>
-                          </td>
-                          <td>{product.collection}</td>
-                          <td className={styles.priceCol}>
-                            <div className={styles.tablePriceBlock}>
-                              <span className={product.old_price && product.old_price > product.price ? styles.tablePriceDiscount : ''}>
-                                {formatPrice(product.price)}
-                              </span>
-                              {product.old_price && product.old_price > product.price && (
-                                <div className={styles.tableOldPriceLine}>
-                                  <span className={styles.tableOldPrice}>{formatPrice(product.old_price)}</span>
-                                  <span className={styles.tableDiscountBadge}>
-                                    -{product.discount_percent || Math.round((1 - product.price / product.old_price) * 100)}%
-                                  </span>
-                                </div>
-                              )}
-                            </div>
-                          </td>
-                          <td>
-                            <span className={product.in_stock !== false ? styles.stockIn : styles.stockOut}>
-                              {product.in_stock !== false 
-                                ? 'В наличии' 
-                                : (product.expected_date ? `Ожидается: ${product.expected_date}` : 'Под заказ')}
+                  return (
+                    <article key={order.id} className={styles.orderRowCard}>
+                      <div className={styles.orderHeadCol}>
+                        <div className={styles.orderCode}>{order.order_number}</div>
+                        <div className={styles.orderDateText}>
+                          {formatDateTime(order.created_at)}
+                        </div>
+                        <div className={styles.orderPaymentMeta}>
+                          Способ: {order.payment_method === 'kaspi_qr' ? 'Kaspi QR' : 'Карта'}
+                        </div>
+                      </div>
+
+                      <div className={styles.orderClientCol}>
+                        <div className={styles.clientName}>{order.customer_name}</div>
+                        <div className={styles.clientContactRow}>
+                          <Phone size={13} />
+                          <span>{order.customer_phone}</span>
+                        </div>
+                        {order.customer_email && (
+                          <div className={styles.clientContactRow}>
+                            <Mail size={13} />
+                            <span>{order.customer_email}</span>
+                          </div>
+                        )}
+                        {order.delivery_address && (
+                          <div className={styles.clientContactRow}>
+                            <MapPin size={13} />
+                            <span>{order.delivery_address}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className={styles.orderItemsCol}>
+                        {items.map((item, idx) => (
+                          <div key={idx} className={styles.orderItemRow}>
+                            <span>
+                              {item.name} × {item.quantity}
                             </span>
-                          </td>
-                          <td className={styles.actionsCol}>
-                            <div className={styles.actionButtons}>
-                              <button
-                                onClick={() => handleOpenEditModal(product)}
-                                className={styles.editBtn}
-                                title="Редактировать параметры"
-                              >
-                                <Edit2 size={16} />
-                              </button>
-                              <button
-                                onClick={() => setDeleteConfirmId(product.id)}
-                                className={styles.deleteBtn}
-                                title="Удалить товар"
-                              >
-                                <Trash2 size={16} />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          </>
+                            <span>{formatPrice((item.price || 0) * (item.quantity || 1))}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className={styles.orderStatusCol}>
+                        <div className={styles.orderAmountTotal}>
+                          {formatPrice(order.total_amount)}
+                        </div>
+                        <div className={styles.orderStatusSelectWrap}>
+                          <span
+                            className={`${styles.statusIndicatorDot} ${styles[`orderDot_${order.status}`] || ''}`}
+                          />
+                          <select
+                            value={order.status}
+                            disabled={isBusy}
+                            onChange={(e) =>
+                              handleOrderStatusChange(order.order_number, e.target.value)
+                            }
+                            className={styles.orderStatusSelect}
+                            aria-label={`Статус заказа ${order.order_number}`}
+                          >
+                            <option value="pending">Ожидает подтверждения</option>
+                            <option value="paid">Оплачен</option>
+                            <option value="shipped">Отправлен</option>
+                            <option value="cancelled">Отменён</option>
+                          </select>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
         )}
       </main>
 
-      {/* Модальное окно создания / редактирования */}
       {isModalOpen && (
-        <div className={styles.modalOverlay} onClick={handleCloseModal}>
-          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.modalBackdrop} onClick={closeModal}>
+          <div className={styles.modalPanel} onClick={(e) => e.stopPropagation()}>
             <div className={styles.modalHeader}>
-              <h3 className={styles.modalTitle}>
-                {editingProduct ? 'Редактировать параметры товара' : 'Добавить новый товар в продажу'}
-              </h3>
-              <button onClick={handleCloseModal} className={styles.modalCloseBtn}>
-                <X size={20} />
+              <h2 className={styles.modalTitle}>
+                {editingProduct ? 'Редактирование изделия' : 'Новое изделие в каталоге'}
+              </h2>
+              <button
+                type="button"
+                className={styles.modalCloseBtn}
+                onClick={closeModal}
+                aria-label="Закрыть окно"
+              >
+                <X size={18} />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className={styles.modalForm}>
-              <div className={styles.formRow}>
-                <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>Название изделия *</label>
+            {modalError && (
+              <div className={styles.modalErrorBox} role="alert">
+                <AlertCircle size={16} />
+                <span>{modalError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSaveProduct} className={styles.modalForm}>
+              <div className={styles.modalSection}>
+                <div className={styles.modalSectionHead}>
+                  <span className={styles.modalLabel}>
+                    Фотографии ({formData.images.length} / 10)
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.uploadMiniBtn}
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploadingPhotos || formData.images.length >= 10}
+                  >
+                    <Upload size={13} />
+                    <span>{uploadingPhotos ? 'Загрузка...' : 'Загрузить с диска'}</span>
+                  </button>
                   <input
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="Например: Серьги с малахитом"
-                    className={styles.formInput}
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleUploadPhotos}
+                    style={{ display: 'none' }}
                   />
                 </div>
 
-                <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>Стоимость (₸) *</label>
+                {formData.images.length > 0 && (
+                  <div className={styles.modalPhotosGrid}>
+                    {formData.images.map((url, idx) => (
+                      <div key={idx} className={styles.modalPhotoTile}>
+                        <img
+                          src={url || FALLBACK_JEWELRY_IMAGE}
+                          alt={`Фото ${idx + 1}`}
+                          className={styles.modalPhotoImg}
+                          onError={handleImageError()}
+                        />
+                        {idx === 0 && <span className={styles.primaryPhotoFlag}>Главное</span>}
+                        <div className={styles.photoTileControls}>
+                          {idx > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => handleSetPrimaryImage(idx)}
+                              title="Сделать главным"
+                              aria-label="Сделать главным фото"
+                            >
+                              <Star size={11} />
+                            </button>
+                          )}
+                          {idx > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => handleMoveImage(idx, -1)}
+                              title="Влево"
+                              aria-label="Сдвинуть фото влево"
+                            >
+                              <ChevronLeft size={12} />
+                            </button>
+                          )}
+                          {idx < formData.images.length - 1 && (
+                            <button
+                              type="button"
+                              onClick={() => handleMoveImage(idx, 1)}
+                              title="Вправо"
+                              aria-label="Сдвинуть фото вправо"
+                            >
+                              <ChevronRight size={12} />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveImage(idx)}
+                            title="Удалить фото"
+                            aria-label="Удалить фото"
+                          >
+                            <Trash2 size={11} />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className={styles.urlAddRow}>
                   <input
-                    type="number"
-                    required
-                    min="1"
-                    value={formData.price}
-                    onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                    placeholder="25000"
-                    className={styles.formInput}
+                    type="text"
+                    value={imageUrlDraft}
+                    onChange={(e) => setImageUrlDraft(e.target.value)}
+                    placeholder="Или вставьте прямую ссылку (https://...)"
+                    className={styles.modalInput}
                   />
+                  <button
+                    type="button"
+                    onClick={handleAddImageUrl}
+                    className={styles.urlAddBtn}
+                  >
+                    Добавить URL
+                  </button>
                 </div>
               </div>
 
-              {/* Скидка на товар */}
-              <div className={styles.formRow}>
-                <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>
-                    Старая цена до скидки (₸) <span className={styles.optionalHint}>(необязательно)</span>
+              <div className={styles.modalGridTwo}>
+                <div className={styles.modalField}>
+                  <label className={styles.modalLabel} htmlFor="prod-name">
+                    Название *
                   </label>
                   <input
+                    id="prod-name"
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+                    className={styles.modalInput}
+                    required
+                  />
+                </div>
+
+                <div className={styles.modalField}>
+                  <label className={styles.modalLabel} htmlFor="prod-price">
+                    Цена (₸) *
+                  </label>
+                  <input
+                    id="prod-price"
+                    type="number"
+                    min="1"
+                    value={formData.price}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, price: e.target.value }))}
+                    className={styles.modalInput}
+                    required
+                  />
+                </div>
+
+                <div className={styles.modalField}>
+                  <label className={styles.modalLabel} htmlFor="prod-old-price">
+                    Старая цена (₸)
+                  </label>
+                  <input
+                    id="prod-old-price"
                     type="number"
                     min="1"
                     value={formData.old_price}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      const updated = { ...formData, old_price: val };
-                      if (val && formData.price && Number(val) > Number(formData.price)) {
-                        updated.discount_percent = String(Math.round(((Number(val) - Number(formData.price)) / Number(val)) * 100));
-                      }
-                      setFormData(updated);
-                    }}
-                    placeholder="Например: 32000"
-                    className={styles.formInput}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, old_price: e.target.value }))
+                    }
+                    className={styles.modalInput}
+                    placeholder="Для зачеркнутой цены"
                   />
                 </div>
 
-                <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>
-                    Скидка (%) <span className={styles.optionalHint}>(необязательно)</span>
+                <div className={styles.modalField}>
+                  <label className={styles.modalLabel} htmlFor="prod-discount">
+                    Скидка (%)
                   </label>
                   <input
+                    id="prod-discount"
                     type="number"
-                    min="1"
+                    min="0"
                     max="99"
                     value={formData.discount_percent}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      const updated = { ...formData, discount_percent: val };
-                      if (val && formData.price && Number(val) > 0 && Number(val) < 100) {
-                        updated.old_price = String(Math.round(Number(formData.price) / (1 - Number(val) / 100)));
-                      }
-                      setFormData(updated);
-                    }}
-                    placeholder="Например: 20"
-                    className={styles.formInput}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, discount_percent: e.target.value }))
+                    }
+                    className={styles.modalInput}
+                    placeholder="0–99"
                   />
                 </div>
-              </div>
 
-              <div className={styles.formRow}>
-                <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>Категория</label>
+                <div className={styles.modalField}>
+                  <label className={styles.modalLabel} htmlFor="prod-category">
+                    Категория *
+                  </label>
                   <select
+                    id="prod-category"
                     value={formData.category}
-                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className={styles.formSelect}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, category: e.target.value }))}
+                    className={styles.modalSelect}
                   >
-                    {defaultCategories.map((c) => (
-                      <option key={c} value={c}>{c}</option>
+                    {editableCategories.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
                     ))}
                   </select>
                 </div>
 
-                <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>Коллекция</label>
-                  <select
-                    value={formData.collection}
-                    onChange={(e) => setFormData({ ...formData, collection: e.target.value })}
-                    className={styles.formSelect}
-                  >
-                    {defaultCollections.map((col) => (
-                      <option key={col} value={col}>{col}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Характеристики украшения (необязательно к заполнению) */}
-              <div className={styles.sectionSubtitle}>
-                Характеристики изделия <span className={styles.optionalHint}>(необязательно)</span>
-              </div>
-              <div className={styles.formRow}>
-                <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>Материал</label>
+                <div className={styles.modalField}>
+                  <label className={styles.modalLabel} htmlFor="prod-collection">
+                    Коллекция *
+                  </label>
                   <input
+                    id="prod-collection"
+                    list="collection-suggestions"
+                    type="text"
+                    value={formData.collection}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, collection: e.target.value }))
+                    }
+                    className={styles.modalInput}
+                    required
+                  />
+                  <datalist id="collection-suggestions">
+                    {defaultCollections.map((col) => (
+                      <option key={col} value={col} />
+                    ))}
+                  </datalist>
+                </div>
+
+                <div className={styles.modalField}>
+                  <label className={styles.modalLabel} htmlFor="prod-material">
+                    Материалы и камни
+                  </label>
+                  <input
+                    id="prod-material"
                     type="text"
                     value={formData.material}
-                    onChange={(e) => setFormData({ ...formData, material: e.target.value })}
-                    placeholder="Напр.: Малахит, позолота 18K"
-                    className={styles.formInput}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, material: e.target.value }))}
+                    className={styles.modalInput}
+                    placeholder="Малахит, латунь 24К"
                   />
                 </div>
-                <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>Вес</label>
+
+                <div className={styles.modalField}>
+                  <label className={styles.modalLabel} htmlFor="prod-weight">
+                    Вес
+                  </label>
                   <input
+                    id="prod-weight"
                     type="text"
                     value={formData.weight}
-                    onChange={(e) => setFormData({ ...formData, weight: e.target.value })}
-                    placeholder="Напр.: 14.5 г"
-                    className={styles.formInput}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, weight: e.target.value }))}
+                    className={styles.modalInput}
+                    placeholder="12 г"
                   />
                 </div>
-              </div>
-              <div className={styles.formRow}>
-                <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>Длина</label>
+
+                <div className={styles.modalField}>
+                  <label className={styles.modalLabel} htmlFor="prod-length">
+                    Длина / Высота
+                  </label>
                   <input
+                    id="prod-length"
                     type="text"
                     value={formData.length}
-                    onChange={(e) => setFormData({ ...formData, length: e.target.value })}
-                    placeholder="Напр.: 45 см (+5 см)"
-                    className={styles.formInput}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, length: e.target.value }))}
+                    className={styles.modalInput}
+                    placeholder="45 см"
                   />
                 </div>
-                <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>Размер</label>
+
+                <div className={styles.modalField}>
+                  <label className={styles.modalLabel} htmlFor="prod-size">
+                    Размер
+                  </label>
                   <input
+                    id="prod-size"
                     type="text"
                     value={formData.size}
-                    onChange={(e) => setFormData({ ...formData, size: e.target.value })}
-                    placeholder="Напр.: 17.5 или Универсальный"
-                    className={styles.formInput}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, size: e.target.value }))}
+                    className={styles.modalInput}
+                    placeholder="17 / Регулируемый"
                   />
                 </div>
               </div>
-              <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Другое / Дополнительно</label>
-                <input
-                  type="text"
-                  value={formData.extra_details}
-                  onChange={(e) => setFormData({ ...formData, extra_details: e.target.value })}
-                  placeholder="Напр.: Замок: карабин с фирменной гравировкой"
-                  className={styles.formInput}
-                />
-              </div>
 
-              <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Описание изделия</label>
-                <textarea
-                  rows="3"
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  placeholder="Материалы, свойства камней, особенности ручной работы..."
-                  className={styles.formTextarea}
-                />
-              </div>
-
-              {/* Управление фотографией */}
-              <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Фотография товара</label>
-                <div className={styles.imageControl}>
-                  {formData.image && (
-                    <img 
-                      src={formData.image || FALLBACK_JEWELRY_IMAGE} 
-                      alt="Превью" 
-                      className={styles.previewImage} 
-                      onError={handleImageError()}
-                    />
-                  )}
-                  <div className={styles.uploadInputs}>
-                    <input
-                      type="text"
-                      value={formData.image}
-                      onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                      placeholder="Ссылка на изображение (URL)"
-                      className={styles.formInput}
-                    />
-                    <label className={styles.fileUploadLabel}>
-                      <Upload size={16} />
-                      <span>{uploadingImage ? 'Загрузка фото...' : 'Загрузить файл с компьютера'}</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleImageFileChange}
-                        className={styles.hiddenFileInput}
-                        disabled={uploadingImage}
-                      />
-                    </label>
-                  </div>
-                </div>
-              </div>
-
-              <div className={styles.checkboxGroup}>
+              <div className={styles.stockCheckboxRow}>
                 <label className={styles.checkboxLabel}>
                   <input
                     type="checkbox"
                     checked={formData.in_stock}
-                    onChange={(e) => setFormData({ ...formData, in_stock: e.target.checked })}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, in_stock: e.target.checked }))
+                    }
                   />
-                  <span>Товар доступен к покупке (в наличии)</span>
+                  <span>Изделие в наличии и доступно для заказа</span>
                 </label>
+
+                {!formData.in_stock && (
+                  <div className={styles.expectedInputWrap}>
+                    <label className={styles.modalLabel} htmlFor="prod-expected-date">
+                      Дата поступления
+                    </label>
+                    <input
+                      id="prod-expected-date"
+                      type="date"
+                      value={formData.expected_date}
+                      onChange={(e) =>
+                        setFormData((prev) => ({ ...prev, expected_date: e.target.value }))
+                      }
+                      className={styles.modalInput}
+                    />
+                  </div>
+                )}
               </div>
 
-              {!formData.in_stock && (
-                <div className={styles.formGroup} style={{ marginTop: '0.8rem' }}>
-                  <label className={styles.formLabel}>Ожидаемая дата появления в наличии</label>
-                  <input
-                    type="date"
-                    value={formData.expected_date || ''}
-                    onChange={(e) => setFormData({ ...formData, expected_date: e.target.value })}
-                    className={styles.formInput}
-                  />
-                  <small style={{ color: '#888', fontSize: '0.75rem', marginTop: '4px', display: 'block' }}>
-                    Эта дата будет отображаться в специальном лейбле для покупателей
-                  </small>
-                </div>
-              )}
+              <div className={styles.modalField}>
+                <label className={styles.modalLabel} htmlFor="prod-description">
+                  Описание
+                </label>
+                <textarea
+                  id="prod-description"
+                  rows={3}
+                  value={formData.description}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, description: e.target.value }))
+                  }
+                  className={styles.modalTextarea}
+                />
+              </div>
 
               <div className={styles.modalFooter}>
-                <button type="button" onClick={handleCloseModal} className={styles.cancelBtn}>
+                <button type="button" onClick={closeModal} className={styles.modalCancelBtn}>
                   Отмена
                 </button>
-                <button type="submit" className={styles.saveBtn}>
-                  {editingProduct ? 'Сохранить изменения' : 'Добавить в каталог'}
+                <button type="submit" disabled={submitting} className={styles.modalSaveBtn}>
+                  {submitting
+                    ? 'Сохранение...'
+                    : editingProduct
+                      ? 'Сохранить изменения'
+                      : 'Добавить изделие'}
                 </button>
               </div>
             </form>
@@ -815,27 +1208,29 @@ const AdminDashboard = () => {
         </div>
       )}
 
-      {/* Модальное окно подтверждения удаления */}
-      {deleteConfirmId && (
-        <div className={styles.modalOverlay} onClick={() => setDeleteConfirmId(null)}>
-          <div className={styles.confirmModal} onClick={(e) => e.stopPropagation()}>
-            <AlertCircle size={44} className={styles.confirmIcon} />
-            <h3 className={styles.confirmTitle}>Удалить данный товар?</h3>
-            <p className={styles.confirmText}>
-              Изделие будет навсегда удалено из каталога магазина и базы данных.
+      {deleteTarget && (
+        <div className={styles.modalBackdrop} onClick={() => !deleting && setDeleteTarget(null)}>
+          <div className={styles.confirmDialog} onClick={(e) => e.stopPropagation()}>
+            <h3 className={styles.confirmTitle}>Удаление изделия</h3>
+            <p className={styles.confirmCopy}>
+              Вы уверены, что хотите удалить «<strong>{deleteTarget.name}</strong>»? Это действие нельзя отменить.
             </p>
             <div className={styles.confirmActions}>
-              <button 
-                onClick={() => setDeleteConfirmId(null)} 
-                className={styles.cancelBtn}
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                disabled={deleting}
+                className={styles.modalCancelBtn}
               >
                 Отмена
               </button>
-              <button 
-                onClick={() => handleDelete(deleteConfirmId)} 
-                className={styles.confirmDeleteBtn}
+              <button
+                type="button"
+                onClick={confirmDeleteProduct}
+                disabled={deleting}
+                className={styles.confirmDangerBtn}
               >
-                Да, удалить
+                {deleting ? 'Удаление...' : 'Удалить'}
               </button>
             </div>
           </div>
@@ -843,6 +1238,4 @@ const AdminDashboard = () => {
       )}
     </div>
   );
-};
-
-export default AdminDashboard;
+}
