@@ -6,7 +6,7 @@ const AboutPage = () => {
   return (
     <div>
       <section className={styles.hero}>
-        <h1 className={styles.heroTitle}>О бренде ARU STONE</h1>
+        <h1 className={styles.heroTitle}>О бренде Aru Stone</h1>
         <p className={styles.heroSubtitle}>Создано с любовью, вдохновлено природой</p>
       </section>
 

@@ -17,7 +17,10 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  /* Мгновенный переход наверх при смене страницы, без долгой анимации прокрутки */
+  scroll-behavior: auto;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -31,6 +34,15 @@ body {
 
 a {
   color: inherit;
+}
+
+a,
+button,
+[role='button'],
+label {
+  /* Убирает серую вспышку при касании и задержку двойного тапа на телефонах */
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 img {

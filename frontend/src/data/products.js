@@ -1,13 +1,14 @@
 export const categories = [
+  'НОВИНКИ',
   'СЕРЬГИ',
-  'КАФФЫ',
   'КОЛЬЦА',
   'КОЛЬЕ',
   'БРАСЛЕТЫ',
-  'СЕРТИФИКАТЫ',
-  'СКИДКИ',
-  'НОВИНКИ'
+  'СЕРТИФИКАТЫ'
 ];
+
+// Разделы, убранные с витрины. Товары остаются в базе, но покупателям не показываются.
+export const hiddenCategories = ['КАФФЫ'];
 
 export const collections = [
   'АР-ДЕКО',
@@ -30,7 +31,7 @@ export const products = [
     weight: '32 г',
     length: '55 см (+5 см удлинитель)',
     size: 'Универсальный',
-    extra_details: 'Замок: фирменный карабин с позолотой ARU STONE',
+    extra_details: 'Замок: фирменный карабин с позолотой Aru Stone',
     image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&h=700&fit=crop',
     images: [
       'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&h=700&fit=crop',
@@ -227,11 +228,70 @@ export const products = [
     price: 25000,
     category: 'СЕРТИФИКАТЫ',
     collection: 'БАЗОВАЯ',
-    description: 'Электронный или дизайнерский подарочный сертификат в фирменном конверте с сургучной печатью Aru Stone.',
-    image: 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop',
-    images: [
-      'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop'
-    ],
+    material: 'Дизайнерский картон, фирменный конверт',
+    description: 'Подарочный сертификат Aru Stone номиналом 25 000 ₸ в фирменном конверте. Можно обменять на любые украшения из коллекции.',
+    image: '/certificates/certificate-25000.jpg',
+    images: ['/certificates/certificate-25000.jpg'],
+    in_stock: true,
+  },
+  {
+    id: 101,
+    name: 'Подарочный сертификат на 50 000 ₸',
+    price: 50000,
+    category: 'СЕРТИФИКАТЫ',
+    collection: 'БАЗОВАЯ',
+    material: 'Дизайнерский картон, фирменный конверт',
+    description: 'Подарочный сертификат Aru Stone номиналом 50 000 ₸ в фирменном конверте. Можно обменять на любые украшения из коллекции.',
+    image: '/certificates/certificate-50000.jpg',
+    images: ['/certificates/certificate-50000.jpg'],
+    in_stock: true,
+  },
+  {
+    id: 102,
+    name: 'Подарочный сертификат на 75 000 ₸',
+    price: 75000,
+    category: 'СЕРТИФИКАТЫ',
+    collection: 'БАЗОВАЯ',
+    material: 'Дизайнерский картон, фирменный конверт',
+    description: 'Подарочный сертификат Aru Stone номиналом 75 000 ₸ в фирменном конверте. Можно обменять на любые украшения из коллекции.',
+    image: '/certificates/certificate-75000.jpg',
+    images: ['/certificates/certificate-75000.jpg'],
+    in_stock: true,
+  },
+  {
+    id: 103,
+    name: 'Подарочный сертификат на 100 000 ₸',
+    price: 100000,
+    category: 'СЕРТИФИКАТЫ',
+    collection: 'БАЗОВАЯ',
+    material: 'Дизайнерский картон, фирменный конверт',
+    description: 'Подарочный сертификат Aru Stone номиналом 100 000 ₸ в фирменном конверте. Можно обменять на любые украшения из коллекции.',
+    image: '/certificates/certificate-100000.jpg',
+    images: ['/certificates/certificate-100000.jpg'],
+    in_stock: true,
+  },
+  {
+    id: 104,
+    name: 'Подарочный сертификат на 150 000 ₸',
+    price: 150000,
+    category: 'СЕРТИФИКАТЫ',
+    collection: 'БАЗОВАЯ',
+    material: 'Дизайнерский картон, фирменный конверт',
+    description: 'Подарочный сертификат Aru Stone номиналом 150 000 ₸ в фирменном конверте. Можно обменять на любые украшения из коллекции.',
+    image: '/certificates/certificate-150000.jpg',
+    images: ['/certificates/certificate-150000.jpg'],
+    in_stock: true,
+  },
+  {
+    id: 105,
+    name: 'Подарочный сертификат на 200 000 ₸',
+    price: 200000,
+    category: 'СЕРТИФИКАТЫ',
+    collection: 'БАЗОВАЯ',
+    material: 'Дизайнерский картон, фирменный конверт',
+    description: 'Подарочный сертификат Aru Stone номиналом 200 000 ₸ в фирменном конверте. Можно обменять на любые украшения из коллекции.',
+    image: '/certificates/certificate-200000.jpg',
+    images: ['/certificates/certificate-200000.jpg'],
     in_stock: true,
   },
   {

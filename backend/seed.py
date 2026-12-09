@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
 from .auth import get_password_hash
-from .config import ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_USERNAME
+from .config import ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_USERNAME, UPLOAD_ROOT
 from .logger import logger
 from .models import Product, User
 
@@ -144,15 +144,6 @@ INITIAL_PRODUCTS = [
         "image": "https://images.unsplash.com/photo-1608042314453-ae338d80c427?w=600&h=700&fit=crop",
     },
     {
-        "name": "Подарочный сертификат на 25 000 ₸",
-        "price": 25000,
-        "category": "СЕРТИФИКАТЫ",
-        "collection": "БАЗОВАЯ",
-        "material": "Дизайнерский картон, сургучная печать",
-        "description": "Электронный или дизайнерский подарочный сертификат в фирменном конверте с сургучной печатью Aru Stone.",
-        "image": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop",
-    },
-    {
         "name": "Серьги-капли с аметистом СКИДКИ",
         "price": 17200,
         "old_price": 21500,
@@ -177,6 +168,84 @@ INITIAL_PRODUCTS = [
         "image": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop",
     },
 ]
+
+# Подарочные сертификаты: фирменные картинки лежат во frontend/public/certificates
+# и отдаются nginx вместе со сборкой фронтенда.
+CERTIFICATE_AMOUNTS = [25000, 50000, 75000, 100000, 150000, 200000]
+
+
+def _format_amount(amount: int) -> str:
+    return f"{amount:,}".replace(",", " ")
+
+
+def certificate_product(amount: int) -> dict:
+    return {
+        "name": f"Подарочный сертификат на {_format_amount(amount)} ₸",
+        "price": amount,
+        "category": "СЕРТИФИКАТЫ",
+        "collection": "БАЗОВАЯ",
+        "material": "Дизайнерский картон, фирменный конверт",
+        "description": (
+            f"Подарочный сертификат Aru Stone номиналом {_format_amount(amount)} ₸ "
+            "в фирменном конверте. Можно обменять на любые украшения из коллекции."
+        ),
+        "image": f"/certificates/certificate-{amount}.jpg",
+    }
+
+
+INITIAL_PRODUCTS.extend(certificate_product(a) for a in CERTIFICATE_AMOUNTS)
+
+# Файл-отметка: обновление сертификатов в уже работающей базе выполняется один раз.
+# Если позже администратор удалит какой-то номинал, при перезапуске он не вернётся.
+_CERTIFICATES_MARKER = UPLOAD_ROOT / ".certificates_v2_done"
+
+
+async def _sync_certificates(db: AsyncSession) -> None:
+    if _CERTIFICATES_MARKER.exists():
+        return
+
+    result = await db.execute(select(Product).where(Product.category == "СЕРТИФИКАТЫ"))
+    existing = result.scalars().all()
+    by_price = {}
+    for product in existing:
+        by_price.setdefault(product.price, product)
+
+    changed = 0
+    for amount in CERTIFICATE_AMOUNTS:
+        data = certificate_product(amount)
+        product = by_price.get(amount)
+        if product is None:
+            product = Product(
+                name=data["name"],
+                price=amount,
+                category=data["category"],
+                collection=data["collection"],
+                material=data["material"],
+                description=data["description"],
+                image=data["image"],
+                in_stock=True,
+            )
+            product.images = [data["image"]]
+            db.add(product)
+            changed += 1
+        elif product.image != data["image"]:
+            product.name = data["name"]
+            product.material = data["material"]
+            product.description = data["description"]
+            product.image = data["image"]
+            product.images = [data["image"]]
+            changed += 1
+
+    if changed:
+        await db.commit()
+        logger.info(f"Подарочные сертификаты обновлены: {changed} шт.")
+
+    try:
+        _CERTIFICATES_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _CERTIFICATES_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку обновления сертификатов: {exc}")
+
 
 _URL_REPLACEMENTS = {
     "https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop",
@@ -256,3 +325,5 @@ async def seed_data(db: AsyncSession):
             )
         else:
             logger.info(f"В каталоге уже содержится {len(existing_products)} товаров")
+
+    await _sync_certificates(db)

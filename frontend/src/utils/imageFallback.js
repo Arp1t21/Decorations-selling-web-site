@@ -1,4 +1,4 @@
-// Фирменная векторная заглушка ARU STONE на случай сбоя внешних CDN или отсутствия фото
+// Фирменная векторная заглушка Aru Stone на случай сбоя внешних CDN или отсутствия фото
 export const FALLBACK_JEWELRY_IMAGE = 
   'data:image/svg+xml;utf8,' + 
   encodeURIComponent(`
@@ -9,7 +9,7 @@ export const FALLBACK_JEWELRY_IMAGE =
   <polygon points="300,235 355,295 300,365 245,295" fill="#fdfbf7" stroke="#B8860B" stroke-width="1.5"/>
   <line x1="225" y1="295" x2="375" y2="295" stroke="#B8860B" stroke-width="1.5"/>
   <line x1="300" y1="215" x2="300" y2="385" stroke="#B8860B" stroke-width="1"/>
-  <text x="300" y="440" text-anchor="middle" font-family="'Montserrat', -apple-system, sans-serif" font-size="16" font-weight="600" letter-spacing="4" fill="#111111">ARU STONE</text>
+  <text x="300" y="440" text-anchor="middle" font-family="'Montserrat', -apple-system, sans-serif" font-size="16" font-weight="600" letter-spacing="4" fill="#111111">Aru Stone</text>
   <text x="300" y="466" text-anchor="middle" font-family="'Montserrat', -apple-system, sans-serif" font-size="11" font-weight="500" letter-spacing="2" fill="#888888">ЮВЕЛИРНЫЕ УКРАШЕНИЯ</text>
 </svg>
 `.trim());

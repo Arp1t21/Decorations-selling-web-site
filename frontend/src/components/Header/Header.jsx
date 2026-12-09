@@ -7,7 +7,6 @@ import {
   Menu,
   X,
   ChevronRight,
-  Sparkles,
   Phone,
   ShieldCheck,
 } from 'lucide-react';
@@ -18,9 +17,7 @@ import { categories as allCategories } from '../../data/products';
 import aruStoneLogo from '../../assets/AruStone.png';
 import styles from './Header.module.css';
 
-const DRAWER_CATEGORIES = allCategories.filter(
-  (cat) => cat !== 'Все' && cat !== 'СКИДКИ'
-);
+const DRAWER_CATEGORIES = allCategories.filter((cat) => cat !== 'Все');
 
 function Header() {
   const { getCartCount } = useCart();
@@ -84,8 +81,8 @@ function Header() {
             </nav>
 
             <div className={styles.centerLogoWrapper}>
-              <Link to="/" className={styles.logoLink} aria-label="ARU STONE Главная">
-                <img src={aruStoneLogo} alt="ARU STONE" className={styles.logoImg} />
+              <Link to="/" className={styles.logoLink} aria-label="Aru Stone Главная">
+                <img src={aruStoneLogo} alt="Aru Stone" className={styles.logoImg} />
               </Link>
             </div>
 
@@ -154,7 +151,7 @@ function Header() {
           <div className={styles.drawerContent} onClick={(e) => e.stopPropagation()}>
             <div className={styles.drawerHeader}>
               <div className={styles.drawerLogoWrapper}>
-                <img src={aruStoneLogo} alt="ARU STONE" className={styles.drawerLogoImg} />
+                <img src={aruStoneLogo} alt="Aru Stone" className={styles.drawerLogoImg} />
               </div>
               <button
                 type="button"
@@ -172,17 +169,6 @@ function Header() {
                 <ChevronRight size={18} />
               </Link>
 
-              <Link
-                to="/catalog?category=СКИДКИ"
-                className={`${styles.drawerMainLink} ${styles.drawerDiscountLink}`}
-              >
-                <span className={styles.discountLabelWrap}>
-                  <Sparkles size={16} />
-                  Скидки и акции
-                </span>
-                <span className={styles.discountBadge}>SALE</span>
-              </Link>
-
               <div className={styles.drawerSectionTitle}>Категории</div>
               <div className={styles.drawerCategoriesList}>
                 {DRAWER_CATEGORIES.map((cat) => (
@@ -198,7 +184,7 @@ function Header() {
               </div>
 
               <div className={styles.drawerSectionTitle}>Информация</div>
-              <Link to="/about" className={styles.drawerSecondaryLink}>О бренде ARU STONE</Link>
+              <Link to="/about" className={styles.drawerSecondaryLink}>О бренде Aru Stone</Link>
               <Link to="/delivery" className={styles.drawerSecondaryLink}>Доставка и оплата</Link>
               <Link to="/terms" className={styles.drawerSecondaryLink}>Условия обслуживания</Link>
               <Link to="/privacy" className={styles.drawerSecondaryLink}>Политика конфиденциальности</Link>
@@ -219,9 +205,17 @@ function Header() {
               </div>
 
               <div className={styles.drawerContacts}>
-                <a href="tel:+77001234567" className={styles.drawerContactItem}>
+                <a href="tel:+77759999152" className={styles.drawerContactItem}>
                   <Phone size={15} />
-                  <span>+7 (700) 123-45-67</span>
+                  <span>+7 (775) 999-91-52</span>
+                </a>
+                <a href="https://www.instagram.com/aru_stone/" target="_blank" rel="noopener noreferrer" className={styles.drawerContactItem}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+                  </svg>
+                  <span>@aru_stone</span>
                 </a>
               </div>
             </nav>

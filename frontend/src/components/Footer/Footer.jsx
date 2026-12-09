@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Phone, Mail, MapPin, Send } from 'lucide-react';
+import { Phone, Mail, MapPin } from 'lucide-react';
 import styles from './Footer.module.css';
 
 function Footer() {
@@ -9,7 +9,7 @@ function Footer() {
         <div className={styles.footerGrid}>
           {/* Бренд и соцсети */}
           <div className={styles.brandColumn}>
-            <h3 className={styles.brandName}>ARU STONE</h3>
+            <h3 className={styles.brandName}>Aru Stone</h3>
             <p className={styles.brandDesc}>
               Авторские украшения ручной работы из натуральных камней. 
               Каждое изделие уникально и создано с любовью в Казахстане.
@@ -26,18 +26,6 @@ function Footer() {
                   <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
                   <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
                   <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
-                </svg>
-              </a>
-              <a 
-                href="https://t.me/aru_stone" 
-                className={styles.socialLink} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                aria-label="Telegram"
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="m22 2-7 20-4-9-9-4Z"/>
-                  <path d="M22 2 11 13"/>
                 </svg>
               </a>
             </div>
@@ -67,11 +55,15 @@ function Footer() {
             <h4 className={styles.columnTitle}>Контакты</h4>
             <div className={styles.contactItem}>
               <Phone size={16} />
-              <a href="tel:+77001234567" className={styles.contactLink}>+7 (700) 123-45-67</a>
+              <a href="tel:+77759999152" className={styles.contactLink}>+7 (775) 999-91-52</a>
             </div>
             <div className={styles.contactItem}>
-              <Send size={16} />
-              <a href="https://t.me/aru_stone" target="_blank" rel="noopener noreferrer" className={styles.contactLink}>Telegram: @aru_stone</a>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+              </svg>
+              <a href="https://www.instagram.com/aru_stone/" target="_blank" rel="noopener noreferrer" className={styles.contactLink}>Instagram: @aru_stone</a>
             </div>
             <div className={styles.contactItem}>
               <Mail size={16} />
@@ -79,7 +71,7 @@ function Footer() {
             </div>
             <div className={styles.contactItem}>
               <MapPin size={16} />
-              <span>Алматы, Казахстан</span>
+              <span>Астана, Казахстан</span>
             </div>
             {/* Платежные методы */}
             <div className={styles.paymentBadges}>
@@ -91,7 +83,7 @@ function Footer() {
         </div>
 
         <div className={styles.bottomBar}>
-          <span>© 2024–2026 ARU STONE. ИП. Все права защищены.</span>
+          <span>© 2024–2026 Aru Stone. ИП. Все права защищены.</span>
         </div>
       </div>
     </footer>

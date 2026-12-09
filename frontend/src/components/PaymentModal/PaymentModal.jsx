@@ -134,7 +134,7 @@ export default function PaymentModal({
 
     try {
       const orderPayload = {
-        customer_name: cleanHolder || user?.username || 'Покупатель ARU STONE',
+        customer_name: cleanHolder || user?.username || 'Покупатель Aru Stone',
         customer_phone: cleanPhone,
         customer_email: user?.email || undefined,
         delivery_address: address.trim() || 'Самовывоз / Уточнить при подтверждении',
@@ -236,7 +236,7 @@ export default function PaymentModal({
                 <label className={styles.label}>Телефон для связи *</label>
                 <input
                   type="tel"
-                  placeholder="+7 (700) 123-45-67"
+                  placeholder="+7 (7XX) XXX-XX-XX"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   className={styles.input}
@@ -248,7 +248,7 @@ export default function PaymentModal({
                 <label className={styles.label}>Адрес доставки (город, улица, дом)</label>
                 <input
                   type="text"
-                  placeholder="г. Алматы, пр. Абая 52, кв. 14"
+                  placeholder="г. Астана, пр. Мангилик Ел 55, кв. 14"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   className={styles.input}

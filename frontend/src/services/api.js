@@ -1,4 +1,5 @@
 import {
+  hiddenCategories,
   products as initialProducts,
   categories as defaultCategories,
   collections as defaultCollections,
@@ -63,6 +64,13 @@ export async function checkBackendHealth() {
 }
 
 export async function fetchProducts(params = {}, options = {}) {
+  const { storefront = false } = options;
+  const list = await fetchProductsRaw(params, options);
+  if (!storefront || !Array.isArray(list)) return list;
+  return list.filter((p) => !hiddenCategories.includes(p.category));
+}
+
+async function fetchProductsRaw(params = {}, options = {}) {
   const { fallbackOnError = false } = options;
   const searchParams = new URLSearchParams();
   if (params.category && params.category !== 'Все') {
@@ -275,4 +283,4 @@ export async function updateOrderStatus(orderNumber, status) {
   );
 }
 
-export { defaultCategories as categories, defaultCollections as collections };
+export { defaultCategories as categories, defaultCollections as collections, hiddenCategories };

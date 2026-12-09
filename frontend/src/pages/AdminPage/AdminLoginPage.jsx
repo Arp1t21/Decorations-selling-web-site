@@ -15,9 +15,9 @@ export default function AdminLoginPage() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    document.title = 'Вход в студию управления — ARU STONE';
+    document.title = 'Вход в студию управления — Aru Stone';
     return () => {
-      document.title = 'ARU STONE — Украшения ручной работы';
+      document.title = 'Aru Stone — Украшения ручной работы';
     };
   }, []);
 
@@ -55,7 +55,7 @@ export default function AdminLoginPage() {
     <div className={styles.page}>
       <div className={styles.panel}>
         <div className={styles.header}>
-          <span className={styles.eyebrow}>ARU STONE STUDIO</span>
+          <span className={`${styles.eyebrow} ${styles.eyebrowBrand}`}>Aru Stone Studio</span>
           <h1 className={styles.title}>Панель управления</h1>
           <p className={styles.subtitle}>Авторизация администратора каталога и заказов</p>
         </div>

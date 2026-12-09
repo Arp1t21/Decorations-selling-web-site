@@ -11,7 +11,7 @@ export default function PrivacyPage() {
       <div className={styles.section}>
         <h2 className={styles.sectionTitle}>1. Какие данные мы собираем</h2>
         <p className={styles.text}>
-          При оформлении заказа на сайте ARU STONE Покупатель предоставляет следующие персональные данные:
+          При оформлении заказа на сайте Aru Stone Покупатель предоставляет следующие персональные данные:
         </p>
         <ul className={styles.list}>
           <li className={styles.listItem}>Фамилия, имя, отчество;</li>

@@ -24,7 +24,7 @@ const CatalogPage = () => {
 
   useEffect(() => {
     let active = true;
-    fetchProducts({}, { fallbackOnError: true })
+    fetchProducts({}, { fallbackOnError: true, storefront: true })
       .then((data) => {
         if (active) setProductsList(data);
       })
@@ -43,9 +43,9 @@ const CatalogPage = () => {
 
   useEffect(() => {
     const label = categoryQuery === 'Все' ? 'Каталог украшений' : categoryQuery;
-    document.title = `${label} — ARU STONE`;
+    document.title = `${label} — Aru Stone`;
     return () => {
-      document.title = 'ARU STONE — Украшения ручной работы';
+      document.title = 'Aru Stone — Украшения ручной работы';
     };
   }, [categoryQuery]);
 

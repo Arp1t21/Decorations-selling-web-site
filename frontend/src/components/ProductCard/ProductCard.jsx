@@ -16,6 +16,8 @@ function ProductCard({ product }) {
   const [added, setAdded] = useState(false);
   const [activeImgIndex, setActiveImgIndex] = useState(0);
   const addedTimerRef = useRef(null);
+  const touchStartRef = useRef(null);
+  const swipedRef = useRef(false);
 
   useEffect(() => {
     setActiveImgIndex(0);
@@ -82,16 +84,53 @@ function ProductCard({ product }) {
     setActiveImgIndex((prev) => (prev + 1) % imagesList.length);
   };
 
+  const handleTouchStart = (e) => {
+    if (!hasMultipleImages) return;
+    const t = e.touches[0];
+    touchStartRef.current = { x: t.clientX, y: t.clientY };
+    swipedRef.current = false;
+  };
+
+  const handleTouchEnd = (e) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || !hasMultipleImages) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      swipedRef.current = true;
+      setActiveImgIndex((prev) =>
+        dx < 0 ? (prev + 1) % imagesList.length : (prev - 1 + imagesList.length) % imagesList.length
+      );
+    }
+  };
+
+  const handleClickCapture = (e) => {
+    // После свайпа не открываем страницу товара случайным кликом
+    if (swipedRef.current) {
+      swipedRef.current = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
   return (
     <article className={styles.cardWrapper}>
       <div className={styles.card}>
-        <div className={styles.imageContainer}>
+        <div
+          className={styles.imageContainer}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          onClickCapture={handleClickCapture}
+        >
           <Link to={productUrl} className={styles.imageLink} aria-label={product.name}>
             <img
               src={currentImage || FALLBACK_JEWELRY_IMAGE}
               alt={product.name}
               className={`${styles.image} ${isOutOfStock ? styles.imageOutOfStock : ''}`}
               loading="lazy"
+              decoding="async"
               onError={handleImageError()}
             />
           </Link>

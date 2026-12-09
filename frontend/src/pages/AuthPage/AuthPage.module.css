@@ -800,3 +800,7 @@
     align-items: flex-start;
   }
 }
+
+.eyebrowBrand {
+  text-transform: none;
+}

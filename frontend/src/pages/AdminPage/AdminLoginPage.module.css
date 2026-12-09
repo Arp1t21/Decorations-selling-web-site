@@ -208,3 +208,7 @@
     padding: 2rem 1.5rem;
   }
 }
+
+.eyebrowBrand {
+  text-transform: none;
+}

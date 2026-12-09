@@ -9,7 +9,7 @@ export default function TermsPage() {
       <div className={styles.section}>
         <h2 className={styles.sectionTitle}>1. Общие положения</h2>
         <p className={styles.text}>
-          Настоящий документ является официальным предложением (публичной офертой) Индивидуального предпринимателя (далее — «Продавец») о продаже ювелирных украшений и бижутерии ручной работы через интернет-сайт ARU STONE любому физическому лицу (далее — «Покупатель»).
+          Настоящий документ является официальным предложением (публичной офертой) Индивидуального предпринимателя (далее — «Продавец») о продаже ювелирных украшений и бижутерии ручной работы через интернет-сайт Aru Stone любому физическому лицу (далее — «Покупатель»).
         </p>
         <p className={styles.text}>
           Оформление и оплата Заказа на сайте означает полное и безоговорочное согласие Покупателя с условиями настоящего Договора (акцепт оферты в соответствии со ст. 395–396 Гражданского кодекса Республики Казахстан).
@@ -39,7 +39,7 @@ export default function TermsPage() {
       <div className={styles.section}>
         <h2 className={styles.sectionTitle}>4. Доставка и передача товара</h2>
         <p className={styles.text}>
-          Доставка осуществляется курьерскими службами по городу Алматы и в любой населённый пункт Республики Казахстан. Сроки и стоимость доставки уточняются при оформлении заказа.
+          Доставка осуществляется курьерскими службами по городу Астана и в любой населённый пункт Республики Казахстан. Сроки и стоимость доставки уточняются при оформлении заказа.
         </p>
       </div>
 
@@ -47,7 +47,7 @@ export default function TermsPage() {
         <h3 className={styles.requisitesTitle}>Реквизиты Продавца (ИП)</h3>
         <div className={styles.requisiteRow}>
           <span className={styles.requisiteLabel}>Наименование:</span>
-          <span className={styles.requisiteValue}>ИП «ARU STONE»</span>
+          <span className={styles.requisiteValue}>ИП «Aru Stone»</span>
         </div>
         <div className={styles.requisiteRow}>
           <span className={styles.requisiteLabel}>ИИН:</span>
@@ -55,11 +55,11 @@ export default function TermsPage() {
         </div>
         <div className={styles.requisiteRow}>
           <span className={styles.requisiteLabel}>Юридический адрес:</span>
-          <span className={styles.requisiteValue}>г. Алматы, Республика Казахстан</span>
+          <span className={styles.requisiteValue}>г. Астана, Республика Казахстан</span>
         </div>
         <div className={styles.requisiteRow}>
           <span className={styles.requisiteLabel}>Телефон:</span>
-          <span className={styles.requisiteValue}>+7 (700) 123-45-67</span>
+          <span className={styles.requisiteValue}>+7 (775) 999-91-52</span>
         </div>
         <div className={styles.requisiteRow}>
           <span className={styles.requisiteLabel}>Электронная почта:</span>

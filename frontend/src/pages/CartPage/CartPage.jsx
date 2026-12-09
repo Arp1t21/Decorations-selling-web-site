@@ -36,7 +36,7 @@ const CartPage = () => {
   };
 
   const cartSubtotal = getCartTotal();
-  const isFreeDelivery = cartSubtotal >= 20000;
+  const isFreeDelivery = cartSubtotal >= 50000;
   const hasUnavailableItems = cartItems.some((item) => item.product.in_stock === false);
   const totalCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
@@ -62,6 +62,8 @@ const CartPage = () => {
                 <div key={product.id} className={styles.cartItem}>
                   <Link to={`/product/${product.id}`} className={styles.itemImageLink}>
                     <img
+              loading="lazy"
+              decoding="async"
                       src={product.image || FALLBACK_JEWELRY_IMAGE}
                       alt={product.name}
                       className={styles.itemImage}
@@ -129,7 +131,7 @@ const CartPage = () => {
               <div className={styles.summaryRow}>
                 <span>Доставка по Казахстану</span>
                 <span className={isFreeDelivery ? styles.freeDelivery : undefined}>
-                  {isFreeDelivery ? 'Бесплатно' : 'По тарифу (бесплатно от 20 000 ₸)'}
+                  {isFreeDelivery ? 'Бесплатно' : 'По тарифу (бесплатно от 50 000 ₸)'}
                 </span>
               </div>
               <div className={styles.summaryTotal}>

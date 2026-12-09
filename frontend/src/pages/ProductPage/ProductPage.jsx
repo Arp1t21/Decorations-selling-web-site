@@ -97,7 +97,7 @@ const ProductPage = () => {
       setIsEditing(false);
     }
 
-    Promise.allSettled([fetchProductById(id), fetchProducts({}, { fallbackOnError: true })])
+    Promise.allSettled([fetchProductById(id), fetchProducts({}, { fallbackOnError: true, storefront: true })])
       .then(([itemRes, listRes]) => {
         if (!active) return;
         const fetchedItem = itemRes.status === 'fulfilled' ? itemRes.value : null;
@@ -717,7 +717,10 @@ const ProductPage = () => {
                   onChange={(e) => setEditCategory(e.target.value)}
                   className={styles.inlineSelectInput}
                 >
-                  {defaultCategories.filter(c => c !== 'Все').map(cat => (
+                  {[
+                    ...defaultCategories.filter(c => c !== 'Все'),
+                    ...(editCategory && !defaultCategories.includes(editCategory) ? [editCategory] : []),
+                  ].map(cat => (
                     <option key={cat} value={cat}>{cat}</option>
                   ))}
                 </select>
@@ -1046,7 +1049,7 @@ const ProductPage = () => {
                 </div>
                 <div className={styles.featureItem}>
                   <Truck size={18} className={styles.featureIcon} />
-                  <span>Бесплатная доставка при заказе от 20 000 ₸</span>
+                  <span>Бесплатная доставка при заказе от 50 000 ₸</span>
                 </div>
                 <div className={styles.featureItem}>
                   <ShieldCheck size={18} className={styles.featureIcon} />

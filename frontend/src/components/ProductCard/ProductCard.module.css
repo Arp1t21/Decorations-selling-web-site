@@ -25,6 +25,8 @@
 .imageContainer {
   position: relative;
   overflow: hidden;
+  /* Вертикальная прокрутка страницы остаётся нативной, горизонтальный свайп листает фото */
+  touch-action: pan-y;
   aspect-ratio: 1 / 1;
   background: #fdfdfd;
   margin-bottom: 0.9rem;
@@ -51,8 +53,7 @@
   position: absolute;
   top: 10px;
   left: 10px;
-  background: rgba(17, 17, 17, 0.88);
-  backdrop-filter: blur(4px);
+  background: rgba(17, 17, 17, 0.9);
   color: #fff;
   padding: 0.35rem 0.65rem;
   border-radius: 4px;
@@ -134,10 +135,9 @@
   align-items: center;
   gap: 5px;
   pointer-events: auto;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.45);
   padding: 3px 6px;
   border-radius: 10px;
-  backdrop-filter: blur(2px);
 }
 
 .dot {

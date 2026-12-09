@@ -11,7 +11,7 @@ const HomePage = () => {
 
   useEffect(() => {
     let active = true;
-    fetchProducts({}, { fallbackOnError: true })
+    fetchProducts({}, { fallbackOnError: true, storefront: true })
       .then((data) => {
         if (active && Array.isArray(data)) {
           setProductsList(data);
@@ -31,7 +31,7 @@ const HomePage = () => {
       <section className={styles.hero}>
         <div className={styles.heroContent}>
           <p className={styles.heroPretitle}>ЮВЕЛИРНАЯ МАСТЕРСКАЯ РУЧНОЙ РАБОТЫ</p>
-          <h1 className={styles.heroTitle}>ARU STONE</h1>
+          <h1 className={styles.heroTitle}>Aru Stone</h1>
           <p className={styles.heroSubtitle}>
             Энергия и природная красота натуральных камней в изысканных дизайнерских украшениях для женщин
           </p>
@@ -70,7 +70,9 @@ const HomePage = () => {
         </div>
         <div className={styles.categoriesGrid}>
           <Link to="/catalog?category=СЕРЬГИ" className={styles.categoryCard}>
-            <img 
+            <img
+              loading="lazy"
+              decoding="async" 
               src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=600&h=400&fit=crop" 
               alt="Серьги" 
               className={styles.categoryImage} 
@@ -82,7 +84,9 @@ const HomePage = () => {
             </div>
           </Link>
           <Link to="/catalog?category=БРАСЛЕТЫ" className={styles.categoryCard}>
-            <img 
+            <img
+              loading="lazy"
+              decoding="async" 
               src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600&h=400&fit=crop" 
               alt="Браслеты" 
               className={styles.categoryImage} 
@@ -94,7 +98,9 @@ const HomePage = () => {
             </div>
           </Link>
           <Link to="/catalog?category=КОЛЬЦА" className={styles.categoryCard}>
-            <img 
+            <img
+              loading="lazy"
+              decoding="async" 
               src="https://images.unsplash.com/photo-1603561591411-07134e71a2a9?w=600&h=400&fit=crop" 
               alt="Кольца" 
               className={styles.categoryImage} 

@@ -76,10 +76,10 @@ export default function AuthPage() {
 
   useEffect(() => {
     document.title = isAuthenticated
-      ? `Личный кабинет — ${user?.username || 'ARU STONE'}`
-      : 'Вход и регистрация — ARU STONE';
+      ? `Личный кабинет — ${user?.username || 'Aru Stone'}`
+      : 'Вход и регистрация — Aru Stone';
     return () => {
-      document.title = 'ARU STONE — Украшения ручной работы';
+      document.title = 'Aru Stone — Украшения ручной работы';
     };
   }, [isAuthenticated, user?.username]);
 
@@ -259,7 +259,7 @@ export default function AuthPage() {
       <section className={styles.authPage}>
         <div className={styles.authSpread}>
           <aside className={styles.authEditorialPane}>
-            <span className={styles.eyebrow}>ARU STONE ATELIER</span>
+            <span className={`${styles.eyebrow} ${styles.eyebrowBrand}`}>Aru Stone Atelier</span>
             <h1 className={styles.editorialHeading}>
               Украшения из природных камней с личной историей
             </h1>
@@ -421,7 +421,7 @@ export default function AuthPage() {
             <span className={styles.eyebrow}>ЛИЧНЫЙ КАБИНЕТ</span>
             <h1 className={styles.cabinetTitle}>Здравствуйте, {user?.username}</h1>
             <p className={styles.cabinetMeta}>
-              {user?.created_at ? `В клубе ARU STONE с ${formatDateShort(user.created_at)}` : 'Профиль покупателя'}
+              {user?.created_at ? `В клубе Aru Stone с ${formatDateShort(user.created_at)}` : 'Профиль покупателя'}
               {isAdmin ? ' · Администратор' : ''}
             </p>
           </div>
@@ -596,7 +596,7 @@ export default function AuthPage() {
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
                         className={styles.input}
-                        placeholder="Алматы"
+                        placeholder="Астана"
                       />
                     </div>
                   </div>

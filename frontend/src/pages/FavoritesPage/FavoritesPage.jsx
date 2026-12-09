@@ -78,6 +78,8 @@ const FavoritesPage = () => {
             <div key={product.id} className={styles.itemCard}>
               <Link to={`/product/${product.id}`} className={styles.imageLink}>
                 <img
+              loading="lazy"
+              decoding="async"
                   src={product.image || FALLBACK_JEWELRY_IMAGE}
                   alt={product.name}
                   className={styles.image}

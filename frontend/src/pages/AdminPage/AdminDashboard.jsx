@@ -30,6 +30,7 @@ import {
   updateOrderStatus,
   categories as defaultCategories,
   collections as defaultCollections,
+  hiddenCategories,
 } from '../../services/api';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
 import {
@@ -112,9 +113,9 @@ export default function AdminDashboard() {
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    document.title = 'Студия управления — ARU STONE';
+    document.title = 'Студия управления — Aru Stone';
     return () => {
-      document.title = 'ARU STONE — Украшения ручной работы';
+      document.title = 'Aru Stone — Украшения ручной работы';
     };
   }, []);
 
@@ -234,8 +235,10 @@ export default function AdminDashboard() {
     });
   }, [ordersList, orderStatusFilter, orderSearch]);
 
+  // Скрытые с витрины разделы (например, КАФФЫ) остаются в админке,
+  // чтобы старые товары можно было найти, перенести или удалить.
   const editableCategories = useMemo(
-    () => defaultCategories.filter((c) => c !== 'Все'),
+    () => [...defaultCategories, ...hiddenCategories].filter((c) => c !== 'Все'),
     []
   );
 
@@ -490,7 +493,7 @@ export default function AdminDashboard() {
       <header className={styles.studioHeader}>
         <div className={styles.headerInner}>
           <div className={styles.brandGroup}>
-            <span className={styles.brandWord}>ARU STONE</span>
+            <span className={styles.brandWord}>Aru Stone</span>
             <span className={styles.brandDivider} />
             <span className={styles.brandSub}>Студия управления</span>
           </div>
@@ -602,7 +605,7 @@ export default function AdminDashboard() {
                   className={styles.filterSelect}
                   aria-label="Фильтр по категории"
                 >
-                  {defaultCategories.map((cat) => (
+                  {['Все', ...editableCategories].map((cat) => (
                     <option key={cat} value={cat}>
                       {cat === 'Все' ? 'Все категории' : cat}
                     </option>
