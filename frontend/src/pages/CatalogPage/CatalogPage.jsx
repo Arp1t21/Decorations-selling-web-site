@@ -119,6 +119,9 @@ const CatalogPage = () => {
       result = [...result].sort((a, b) => b.price - a.price);
     } else if (sortOrder === 'name') {
       result = [...result].sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+    } else if (categoryQuery === 'СЕРТИФИКАТЫ') {
+      // Сертификаты по умолчанию идут по возрастанию номинала: 25 000 → 200 000
+      result = [...result].sort((a, b) => a.price - b.price);
     }
 
     return result;
