@@ -55,9 +55,14 @@ export function FavoritesProvider({ children }) {
           }
           if (
             fresh.price !== item.price ||
+            fresh.old_price !== item.old_price ||
+            fresh.discount_percent !== item.discount_percent ||
             fresh.in_stock !== item.in_stock ||
+            fresh.expected_date !== item.expected_date ||
             fresh.name !== item.name ||
-            fresh.image !== item.image
+            fresh.collection !== item.collection ||
+            fresh.image !== item.image ||
+            JSON.stringify(fresh.images || []) !== JSON.stringify(item.images || [])
           ) {
             changed = true;
             return fresh;

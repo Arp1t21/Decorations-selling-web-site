@@ -136,17 +136,14 @@ export default function AdminDashboard() {
   const loadOrders = useCallback(async () => {
     setOrdersLoading(true);
     try {
-      const data = await fetchOrders(
-        orderStatusFilter !== 'all' ? orderStatusFilter : null,
-        orderSearch
-      );
+      const data = await fetchOrders();
       setOrdersList(Array.isArray(data) ? data : []);
     } catch (err) {
       notify('error', err.message || 'Не удалось загрузить заказы');
     } finally {
       setOrdersLoading(false);
     }
-  }, [orderStatusFilter, orderSearch, notify]);
+  }, [notify]);
 
   const loadAllData = useCallback(async () => {
     setDataLoading(true);
@@ -297,18 +294,20 @@ export default function AdminDashboard() {
     }
 
     setUploadingPhotos(true);
-    setModalError('');
+    setModalError(
+      files.length > remaining
+        ? `Лимит — 10 фото. Будут загружены первые ${remaining} из ${files.length} выбранных.`
+        : ''
+    );
     try {
       const slice = files.slice(0, remaining);
-      const uploadedUrls = [];
       for (const file of slice) {
         const url = await uploadImage(file);
-        uploadedUrls.push(url);
+        setFormData((prev) => ({
+          ...prev,
+          images: [...prev.images, url].slice(0, 10),
+        }));
       }
-      setFormData((prev) => ({
-        ...prev,
-        images: [...prev.images, ...uploadedUrls].slice(0, 10),
-      }));
     } catch (err) {
       setModalError(err.message || 'Не удалось загрузить фотографию');
     } finally {
@@ -377,28 +376,31 @@ export default function AdminDashboard() {
       return;
     }
 
-    let numOldPrice = formData.old_price ? Number(formData.old_price) : null;
-    let numDiscount = formData.discount_percent ? Number(formData.discount_percent) : null;
+    let numOldPrice = formData.old_price !== '' ? Number(formData.old_price) : null;
+    let numDiscount = formData.discount_percent !== '' ? Number(formData.discount_percent) : null;
 
-    if (numDiscount !== null && (numDiscount < 0 || numDiscount > 99)) {
+    if (numDiscount !== null && (!Number.isFinite(numDiscount) || numDiscount < 0 || numDiscount > 99)) {
       setModalError('Скидка должна быть в диапазоне от 0 до 99%');
+      return;
+    }
+    if (numOldPrice !== null && (!Number.isFinite(numOldPrice) || numOldPrice <= 0)) {
+      setModalError('Старая цена должна быть больше нуля');
       return;
     }
     if (numDiscount === 0) {
       numOldPrice = null;
       numDiscount = null;
-    } else if (numOldPrice && numOldPrice > numPrice && !numDiscount) {
-      numDiscount = Math.round(((numOldPrice - numPrice) / numOldPrice) * 100);
-    } else if (numDiscount && numDiscount > 0 && numDiscount < 100 && !numOldPrice) {
-      numOldPrice = Math.round(numPrice / (1 - numDiscount / 100));
     } else if (numOldPrice !== null && numOldPrice <= numPrice) {
       numOldPrice = null;
       numDiscount = null;
+    } else if (numOldPrice && numOldPrice > numPrice) {
+      numDiscount = Math.max(1, Math.min(99, Math.round(((numOldPrice - numPrice) / numOldPrice) * 100)));
+    } else if (numDiscount && numDiscount > 0 && numDiscount < 100) {
+      numOldPrice = Math.round(numPrice / (1 - numDiscount / 100));
     }
 
     const cleanImages = formData.images.map((u) => u.trim()).filter(Boolean).slice(0, 10);
-    const primaryImage = cleanImages[0] || FALLBACK_JEWELRY_IMAGE;
-    const finalImages = cleanImages.length > 0 ? cleanImages : [primaryImage];
+    const primaryImage = cleanImages[0] || null;
 
     const payload = {
       name: cleanName,
@@ -416,7 +418,7 @@ export default function AdminDashboard() {
       in_stock: Boolean(formData.in_stock),
       expected_date: formData.in_stock ? null : formData.expected_date || null,
       image: primaryImage,
-      images: finalImages,
+      images: cleanImages,
     };
 
     setSubmitting(true);
@@ -1008,7 +1010,25 @@ export default function AdminDashboard() {
                     type="number"
                     min="1"
                     value={formData.price}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, price: e.target.value }))}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setFormData((prev) => {
+                        const next = { ...prev, price: val };
+                        const p = Number(val);
+                        const oldP = Number(prev.old_price);
+                        if (prev.old_price !== '' && Number.isFinite(p) && p > 0) {
+                          if (oldP <= p) {
+                            next.old_price = '';
+                            next.discount_percent = '';
+                          } else {
+                            next.discount_percent = String(
+                              Math.max(1, Math.min(99, Math.round(((oldP - p) / oldP) * 100)))
+                            );
+                          }
+                        }
+                        return next;
+                      });
+                    }}
                     className={styles.modalInput}
                     required
                   />
@@ -1023,9 +1043,26 @@ export default function AdminDashboard() {
                     type="number"
                     min="1"
                     value={formData.old_price}
-                    onChange={(e) =>
-                      setFormData((prev) => ({ ...prev, old_price: e.target.value }))
-                    }
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setFormData((prev) => {
+                        const next = { ...prev, old_price: val };
+                        if (val === '') {
+                          next.discount_percent = '';
+                        } else {
+                          const p = Number(prev.price);
+                          const oldP = Number(val);
+                          if (p > 0 && oldP > p) {
+                            next.discount_percent = String(
+                              Math.max(1, Math.min(99, Math.round(((oldP - p) / oldP) * 100)))
+                            );
+                          } else if (p > 0 && oldP <= p) {
+                            next.discount_percent = '';
+                          }
+                        }
+                        return next;
+                      });
+                    }}
                     className={styles.modalInput}
                     placeholder="Для зачеркнутой цены"
                   />
@@ -1041,9 +1078,22 @@ export default function AdminDashboard() {
                     min="0"
                     max="99"
                     value={formData.discount_percent}
-                    onChange={(e) =>
-                      setFormData((prev) => ({ ...prev, discount_percent: e.target.value }))
-                    }
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setFormData((prev) => {
+                        const next = { ...prev, discount_percent: val };
+                        if (val === '' || Number(val) <= 0) {
+                          next.old_price = '';
+                        } else {
+                          const p = Number(prev.price);
+                          const disc = Number(val);
+                          if (p > 0 && disc > 0 && disc < 100) {
+                            next.old_price = String(Math.round(p / (1 - disc / 100)));
+                          }
+                        }
+                        return next;
+                      });
+                    }}
                     className={styles.modalInput}
                     placeholder="0–99"
                   />

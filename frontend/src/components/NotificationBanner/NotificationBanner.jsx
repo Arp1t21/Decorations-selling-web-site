@@ -18,14 +18,16 @@ export default function NotificationBanner() {
         replace: true,
         state: null,
       });
-
-      const timer = setTimeout(() => {
-        setVisible(false);
-      }, 5500);
-
-      return () => clearTimeout(timer);
     }
   }, [location.state, location.pathname, location.search, navigate]);
+
+  useEffect(() => {
+    if (!visible) return undefined;
+    const timer = setTimeout(() => {
+      setVisible(false);
+    }, 5500);
+    return () => clearTimeout(timer);
+  }, [visible, message]);
 
   if (!visible) return null;
 

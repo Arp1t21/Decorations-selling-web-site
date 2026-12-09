@@ -8,20 +8,33 @@ function CategorySidebar({
   onCategoryChange,
   onCollectionChange,
 }) {
+  const handleKeyActivate = (e, category) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onCategoryChange(category);
+    }
+  };
+
   return (
     <aside className={styles.sidebar}>
       <ul className={styles.categoryList}>
         <li
+          role="button"
+          tabIndex={0}
           className={`${styles.categoryItem} ${selectedCategory === 'Все' ? styles.categoryItemActive : ''}`}
           onClick={() => onCategoryChange('Все')}
+          onKeyDown={(e) => handleKeyActivate(e, 'Все')}
         >
           Все
         </li>
         {categories.map((cat) => (
           <li
             key={cat}
+            role="button"
+            tabIndex={0}
             className={`${styles.categoryItem} ${selectedCategory === cat ? styles.categoryItemActive : ''}`}
             onClick={() => onCategoryChange(cat)}
+            onKeyDown={(e) => handleKeyActivate(e, cat)}
           >
             {cat}
           </li>

@@ -168,8 +168,8 @@ export default function AuthPage() {
     setStatusMessage({ type: '', text: '' });
     try {
       const uploadedUrl = await uploadAvatar(file);
-      setAvatarUrl(uploadedUrl);
       const res = await updateUserProfile({ avatar_url: uploadedUrl });
+      setAvatarUrl(uploadedUrl);
       updateUser(res.user, res.access_token);
       showStatus('success', 'Фотография профиля обновлена');
     } catch (err) {
@@ -444,7 +444,12 @@ export default function AuthPage() {
             <div className={styles.identityBlock}>
               <div className={styles.avatarFrame}>
                 {avatarUrl ? (
-                  <img src={avatarUrl} alt={user?.username} className={styles.avatarImg} />
+                  <img
+                    src={avatarUrl}
+                    alt={user?.username}
+                    className={styles.avatarImg}
+                    onError={() => setAvatarUrl('')}
+                  />
                 ) : (
                   <span className={styles.avatarMonogram}>{userInitial}</span>
                 )}

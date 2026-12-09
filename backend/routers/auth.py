@@ -2,6 +2,7 @@ from pathlib import Path
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
@@ -56,9 +57,11 @@ async def register(data: UserRegister, db: AsyncSession = Depends(get_db)):
             detail="Пользователь с таким логином уже существует",
         )
 
-    normalized_email = data.email.strip() if data.email else None
+    normalized_email = data.email.strip().lower() if data.email else None
     if normalized_email:
-        result = await db.execute(select(User).where(User.email == normalized_email))
+        result = await db.execute(
+            select(User).where(func.lower(User.email) == normalized_email)
+        )
         if result.scalars().first():
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -159,10 +162,15 @@ async def update_user_profile(
         current_user.username = data.username
 
     if "email" in data.model_fields_set:
-        normalized_email = data.email.strip() if data.email else None
+        normalized_email = data.email.strip().lower() if data.email else None
         if normalized_email != current_user.email:
             if normalized_email:
-                res = await db.execute(select(User).where(User.email == normalized_email))
+                res = await db.execute(
+                    select(User).where(
+                        func.lower(User.email) == normalized_email,
+                        User.id != current_user.id,
+                    )
+                )
                 if res.scalars().first():
                     raise HTTPException(
                         status_code=status.HTTP_400_BAD_REQUEST,
@@ -176,12 +184,12 @@ async def update_user_profile(
         current_user.avatar_url = data.avatar_url
         avatar_changed = True
 
-    if data.phone is not None:
-        current_user.phone = data.phone
-    if data.city is not None:
-        current_user.city = data.city
-    if data.address is not None:
-        current_user.address = data.address
+    if "phone" in data.model_fields_set:
+        current_user.phone = data.phone.strip() if data.phone and data.phone.strip() else None
+    if "city" in data.model_fields_set:
+        current_user.city = data.city.strip() if data.city and data.city.strip() else None
+    if "address" in data.model_fields_set:
+        current_user.address = data.address.strip() if data.address and data.address.strip() else None
 
     if data.new_password:
         if len(data.new_password) < 6:

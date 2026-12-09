@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ShoppingBag, Check, Heart, Pencil, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
@@ -15,10 +15,14 @@ function ProductCard({ product }) {
   const navigate = useNavigate();
   const [added, setAdded] = useState(false);
   const [activeImgIndex, setActiveImgIndex] = useState(0);
+  const addedTimerRef = useRef(null);
 
   useEffect(() => {
     setActiveImgIndex(0);
     setAdded(false);
+    return () => {
+      if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
+    };
   }, [product.id]);
 
   const imagesList =
@@ -26,7 +30,8 @@ function ProductCard({ product }) {
       ? product.images
       : [product.image];
 
-  const currentImage = imagesList[activeImgIndex] || product.image;
+  const safeImgIndex = activeImgIndex < imagesList.length ? activeImgIndex : 0;
+  const currentImage = imagesList[safeImgIndex] || product.image;
   const hasMultipleImages = imagesList.length > 1;
   const isOutOfStock = product.in_stock === false;
   const hasDiscount = Boolean(
@@ -47,8 +52,9 @@ function ProductCard({ product }) {
     e.stopPropagation();
     if (isOutOfStock) return;
     if (addToCart(product, 1)) {
+      if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
       setAdded(true);
-      setTimeout(() => setAdded(false), 1600);
+      addedTimerRef.current = setTimeout(() => setAdded(false), 1600);
     }
   };
 
@@ -131,7 +137,7 @@ function ProductCard({ product }) {
                   <button
                     key={idx}
                     type="button"
-                    className={`${styles.dot} ${idx === activeImgIndex ? styles.activeDot : ''}`}
+                    className={`${styles.dot} ${idx === safeImgIndex ? styles.activeDot : ''}`}
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();

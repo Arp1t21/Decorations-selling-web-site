@@ -29,7 +29,7 @@ function Footer() {
                 </svg>
               </a>
               <a 
-                href="https://t.me" 
+                href="https://t.me/aru_stone" 
                 className={styles.socialLink} 
                 target="_blank" 
                 rel="noopener noreferrer" 
@@ -71,7 +71,7 @@ function Footer() {
             </div>
             <div className={styles.contactItem}>
               <Send size={16} />
-              <a href="https://t.me" target="_blank" rel="noopener noreferrer" className={styles.contactLink}>Telegram: @aru_stone</a>
+              <a href="https://t.me/aru_stone" target="_blank" rel="noopener noreferrer" className={styles.contactLink}>Telegram: @aru_stone</a>
             </div>
             <div className={styles.contactItem}>
               <Mail size={16} />

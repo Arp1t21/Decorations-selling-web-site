@@ -42,8 +42,6 @@
 .categoryItem:first-child {
   text-transform: none;
   font-size: 0.88rem;
-  font-weight: 500;
-  color: #222;
 }
 
 .categoryItem:hover {

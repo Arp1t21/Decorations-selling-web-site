@@ -32,11 +32,11 @@ const CartPage = () => {
   };
 
   const handlePaymentSuccess = () => {
-    setTimeout(() => {
-      clearCart();
-    }, 1500);
+    clearCart();
   };
 
+  const cartSubtotal = getCartTotal();
+  const isFreeDelivery = cartSubtotal >= 20000;
   const hasUnavailableItems = cartItems.some((item) => item.product.in_stock === false);
   const totalCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
@@ -124,15 +124,17 @@ const CartPage = () => {
               <h3 className={styles.summaryTitle}>Итого заказа</h3>
               <div className={styles.summaryRow}>
                 <span>Товары ({totalCount})</span>
-                <span>{formatPrice(getCartTotal())}</span>
+                <span>{formatPrice(cartSubtotal)}</span>
               </div>
               <div className={styles.summaryRow}>
                 <span>Доставка по Казахстану</span>
-                <span className={styles.freeDelivery}>Бесплатно</span>
+                <span className={isFreeDelivery ? styles.freeDelivery : undefined}>
+                  {isFreeDelivery ? 'Бесплатно' : 'По тарифу (бесплатно от 20 000 ₸)'}
+                </span>
               </div>
               <div className={styles.summaryTotal}>
                 <span>К оплате</span>
-                <span>{formatPrice(getCartTotal())}</span>
+                <span>{formatPrice(cartSubtotal)}</span>
               </div>
 
               <button

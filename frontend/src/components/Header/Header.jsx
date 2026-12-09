@@ -29,6 +29,11 @@ function Header() {
   const location = useLocation();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [avatarBroken, setAvatarBroken] = useState(false);
+
+  useEffect(() => {
+    setAvatarBroken(false);
+  }, [user?.avatar_url]);
 
   const cartCount = getCartCount();
   const favoritesCount = getFavoritesCount();
@@ -123,8 +128,13 @@ function Header() {
                 aria-label={isAuthenticated ? 'Личный кабинет' : 'Вход в аккаунт'}
                 title={isAuthenticated ? `Личный кабинет (${user?.username})` : 'Вход / Регистрация'}
               >
-                {isAuthenticated && user?.avatar_url ? (
-                  <img src={user.avatar_url} alt="" className={styles.tinyHeaderAvatar} />
+                {isAuthenticated && user?.avatar_url && !avatarBroken ? (
+                  <img
+                    src={user.avatar_url}
+                    alt=""
+                    className={styles.tinyHeaderAvatar}
+                    onError={() => setAvatarBroken(true)}
+                  />
                 ) : (
                   <User size={18} />
                 )}

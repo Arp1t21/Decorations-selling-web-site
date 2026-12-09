@@ -6,7 +6,7 @@ After=network.target postgresql.service
 Type=simple
 User=www-data
 Group=www-data
-WorkingDirectory=/var/www/arustone/backend
+WorkingDirectory=/var/www/arustone
 Environment="PATH=/var/www/arustone/backend/venv/bin"
 ExecStart=/var/www/arustone/backend/venv/bin/uvicorn backend.main:app --host 127.0.0.1 --port 8000 --workers 4
 

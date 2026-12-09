@@ -37,6 +37,16 @@ async function apiRequest(path, options = {}, fallbackError = 'Ошибка за
     data = null;
   }
 
+  if (res.status === 401 && path !== '/auth/login') {
+    try {
+      localStorage.removeItem('aru_auth_token');
+      localStorage.removeItem('aru_admin_token');
+      window.dispatchEvent(new CustomEvent('aru-auth-expired'));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
   if (!res.ok) {
     throw new Error(extractErrorMessage(data, fallbackError));
   }
@@ -52,7 +62,8 @@ export async function checkBackendHealth() {
   }
 }
 
-export async function fetchProducts(params = {}) {
+export async function fetchProducts(params = {}, options = {}) {
+  const { fallbackOnError = false } = options;
   const searchParams = new URLSearchParams();
   if (params.category && params.category !== 'Все') {
     searchParams.set('category', params.category);
@@ -63,22 +74,28 @@ export async function fetchProducts(params = {}) {
     searchParams.set('in_stock', String(params.in_stock));
   }
   if (params.sort) searchParams.set('sort', params.sort);
-  if (params.limit) searchParams.set('limit', String(params.limit));
+  searchParams.set('limit', String(params.limit ?? 500));
   if (params.offset) searchParams.set('offset', String(params.offset));
 
   const query = searchParams.toString();
   const url = `${API_BASE}/products${query ? `?${query}` : ''}`;
 
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
+    const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data)) {
         return data;
       }
     }
-  } catch {
-    // Fallback to static showcase data only if backend is unreachable
+    if (!fallbackOnError) {
+      const errData = await res.json().catch(() => null);
+      throw new Error(extractErrorMessage(errData, 'Не удалось загрузить каталог товаров'));
+    }
+  } catch (err) {
+    if (!fallbackOnError) {
+      throw err;
+    }
   }
 
   return initialProducts;
@@ -225,10 +242,11 @@ export async function fetchMyOrders() {
   );
 }
 
-export async function fetchOrders(statusFilter = null, search = '') {
+export async function fetchOrders(statusFilter = null, search = '', limit = 500) {
   const params = new URLSearchParams();
   if (statusFilter) params.set('status_filter', statusFilter);
   if (search && search.trim()) params.set('search', search.trim());
+  if (limit) params.set('limit', String(limit));
   const query = params.toString();
 
   return apiRequest(

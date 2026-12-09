@@ -1,5 +1,6 @@
 import asyncio
 from datetime import datetime, timezone
+import html
 import json
 import secrets
 from typing import List, Optional
@@ -60,15 +61,18 @@ async def _notify_new_order(
     if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
         return
     lines = [
-        f"<b>Новый заказ {order_number}</b>",
-        f"Клиент: {customer_name}",
-        f"Телефон: {customer_phone}",
+        f"<b>Новый заказ {html.escape(str(order_number))}</b>",
+        f"Клиент: {html.escape(str(customer_name))}",
+        f"Телефон: {html.escape(str(customer_phone))}",
         f"Сумма: {total_amount:,} ₸".replace(",", " "),
         "",
         "Состав заказа:",
     ]
     for item in items:
-        lines.append(f"• {item['name']} × {item['quantity']} ({item['price']:,} ₸)".replace(",", " "))
+        safe_name = html.escape(str(item.get("name", "")))
+        lines.append(
+            f"• {safe_name} × {item['quantity']} ({item['price']:,} ₸)".replace(",", " ")
+        )
     await asyncio.to_thread(_send_telegram_sync, "\n".join(lines))
 
 

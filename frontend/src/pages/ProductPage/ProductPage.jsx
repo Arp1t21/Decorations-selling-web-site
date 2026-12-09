@@ -52,9 +52,9 @@ const ProductPage = () => {
   const [quantity, setQuantity] = useState(1);
   const [selectedImgIndex, setSelectedImgIndex] = useState(0);
 
-  // Режим редактирования товара
+  // Режим редактирования товара (доступен только администратору)
   const isEditFromUrl = searchParams.get('edit') === 'true';
-  const [isEditing, setIsEditing] = useState(isEditFromUrl);
+  const [isEditing, setIsEditing] = useState(false);
 
   // Поля формы редактирования
   const [editName, setEditName] = useState('');
@@ -97,7 +97,7 @@ const ProductPage = () => {
       setIsEditing(false);
     }
 
-    Promise.allSettled([fetchProductById(id), fetchProducts()])
+    Promise.allSettled([fetchProductById(id), fetchProducts({}, { fallbackOnError: true })])
       .then(([itemRes, listRes]) => {
         if (!active) return;
         const fetchedItem = itemRes.status === 'fulfilled' ? itemRes.value : null;
@@ -145,10 +145,11 @@ const ProductPage = () => {
     }
   }, [product]);
 
-  // Синхронизация флага edit из URL
+  // Синхронизация флага edit из URL строго при наличии прав администратора
   useEffect(() => {
-    if (isEditFromUrl && isAdmin) {
-      setIsEditing(true);
+    setIsEditing(Boolean(isEditFromUrl && isAdmin));
+    if (!isAdmin) {
+      setShowDeleteModal(false);
     }
   }, [isEditFromUrl, isAdmin]);
 
@@ -224,10 +225,11 @@ const ProductPage = () => {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
 
-    if (editImages.length + files.length > 10) {
-      setFeedbackMessage({ 
-        type: 'error', 
-        text: `Максимум 10 фотографий. Вы можете добавить еще ${10 - editImages.length} шт.` 
+    const remaining = 10 - editImages.length;
+    if (remaining <= 0) {
+      setFeedbackMessage({
+        type: 'error',
+        text: 'Достигнут лимит в 10 фотографий на одно изделие.',
       });
       return;
     }
@@ -235,16 +237,27 @@ const ProductPage = () => {
     setUploadingPhotos(true);
     setFeedbackMessage({ type: '', text: '' });
 
+    let uploadedCount = 0;
     try {
-      const uploadedUrls = [];
-      for (const file of files) {
+      const slice = files.slice(0, remaining);
+      for (const file of slice) {
         const url = await uploadImage(file);
-        uploadedUrls.push(url);
+        uploadedCount += 1;
+        setEditImages((prev) => [...prev, url].slice(0, 10));
       }
-      setEditImages(prev => [...prev, ...uploadedUrls].slice(0, 10));
-      setFeedbackMessage({ type: 'success', text: `Успешно загружено ${uploadedUrls.length} фото!` });
+      const limitNote =
+        files.length > remaining
+          ? ` (загружены первые ${remaining} до лимита в 10 фото)`
+          : '';
+      setFeedbackMessage({
+        type: 'success',
+        text: `Успешно загружено ${uploadedCount} фото${limitNote}!`,
+      });
     } catch (err) {
-      setFeedbackMessage({ type: 'error', text: 'Ошибка при загрузке фотографий' });
+      setFeedbackMessage({
+        type: 'error',
+        text: err.message || 'Ошибка при загрузке фотографий',
+      });
     } finally {
       setUploadingPhotos(false);
       if (multiFileInputRef.current) {
@@ -304,7 +317,11 @@ const ProductPage = () => {
       setFeedbackMessage({ type: 'error', text: 'У товара должна оставаться хотя бы одна фотография' });
       return;
     }
-    setEditImages(prev => prev.filter((_, idx) => idx !== indexToRemove));
+    setEditImages((prev) => {
+      const next = prev.filter((_, idx) => idx !== indexToRemove);
+      setSelectedImgIndex((cur) => Math.min(cur, Math.max(0, next.length - 1)));
+      return next;
+    });
   };
 
   // Назначение фотографии главной (перенос на 1-ю позицию)
@@ -331,17 +348,30 @@ const ProductPage = () => {
   // Сохранение изменений товара
   const handleSaveProduct = async (e) => {
     e.preventDefault();
-    if (!editName.trim()) {
-      setFeedbackMessage({ type: 'error', text: 'Название товара не может быть пустым' });
+    if (editName.trim().length < 2) {
+      setFeedbackMessage({ type: 'error', text: 'Название товара должно содержать минимум 2 символа' });
       return;
     }
-    const numPrice = Number(editPrice);
-    if (isNaN(numPrice) || numPrice <= 0) {
-      setFeedbackMessage({ type: 'error', text: 'Укажите корректную стоимость товара' });
+    const rawPrice = Number(editPrice);
+    if (!Number.isFinite(rawPrice) || rawPrice <= 0) {
+      setFeedbackMessage({ type: 'error', text: 'Укажите корректную стоимость товара больше нуля' });
       return;
     }
+    const numPrice = Math.round(rawPrice);
     if (editImages.length === 0) {
       setFeedbackMessage({ type: 'error', text: 'Добавьте хотя бы одну фотографию товара' });
+      return;
+    }
+
+    let numOldPrice = editOldPrice !== '' ? Math.round(Number(editOldPrice)) : null;
+    let numDiscount = editDiscountPercent !== '' ? Math.round(Number(editDiscountPercent)) : null;
+
+    if (numDiscount !== null && (!Number.isFinite(numDiscount) || numDiscount < 0 || numDiscount > 99)) {
+      setFeedbackMessage({ type: 'error', text: 'Скидка должна быть в диапазоне от 0 до 99%' });
+      return;
+    }
+    if (numOldPrice !== null && (!Number.isFinite(numOldPrice) || numOldPrice <= 0)) {
+      setFeedbackMessage({ type: 'error', text: 'Старая цена должна быть больше нуля' });
       return;
     }
 
@@ -349,11 +379,15 @@ const ProductPage = () => {
     setFeedbackMessage({ type: '', text: '' });
 
     try {
-      let numOldPrice = editOldPrice ? Number(editOldPrice) : null;
-      let numDiscount = editDiscountPercent ? Number(editDiscountPercent) : null;
-      if (numOldPrice && numOldPrice > numPrice && !numDiscount) {
-        numDiscount = Math.round(((numOldPrice - numPrice) / numOldPrice) * 100);
-      } else if (numDiscount && numDiscount > 0 && numDiscount < 100 && !numOldPrice) {
+      if (numDiscount === 0) {
+        numOldPrice = null;
+        numDiscount = null;
+      } else if (numOldPrice !== null && numOldPrice <= numPrice) {
+        numOldPrice = null;
+        numDiscount = null;
+      } else if (numOldPrice && numOldPrice > numPrice) {
+        numDiscount = Math.max(1, Math.min(99, Math.round(((numOldPrice - numPrice) / numOldPrice) * 100)));
+      } else if (numDiscount && numDiscount > 0 && numDiscount < 100) {
         numOldPrice = Math.round(numPrice / (1 - numDiscount / 100));
       }
 
@@ -361,12 +395,12 @@ const ProductPage = () => {
         name: editName.trim(),
         price: numPrice,
         category: editCategory,
-        collection: editCollection.trim(),
-        description: editDescription.trim(),
+        collection: editCollection.trim() || 'БАЗОВАЯ',
+        description: editDescription.trim() || null,
         image: editImages[0],
         images: editImages,
         in_stock: editInStock,
-        expected_date: !editInStock ? editExpectedDate : null,
+        expected_date: !editInStock ? editExpectedDate || null : null,
         material: editMaterial.trim() || null,
         weight: editWeight.trim() || null,
         length: editLength.trim() || null,
@@ -416,8 +450,14 @@ const ProductPage = () => {
     }
   };
 
-  const currentDisplayImages = isEditing ? editImages : productImages;
-  const activeMainImage = currentDisplayImages[selectedImgIndex] || currentDisplayImages[0] || product.image;
+  const canEdit = Boolean(isAdmin && isEditing);
+  const currentDisplayImages = canEdit ? editImages : productImages;
+  const safeSelectedImgIndex =
+    currentDisplayImages.length > 0
+      ? Math.min(selectedImgIndex, currentDisplayImages.length - 1)
+      : 0;
+  const activeMainImage =
+    currentDisplayImages[safeSelectedImgIndex] || currentDisplayImages[0] || product.image;
 
   const handlePrevMainImg = () => {
     setSelectedImgIndex(prev => (prev - 1 + currentDisplayImages.length) % currentDisplayImages.length);
@@ -438,7 +478,7 @@ const ProductPage = () => {
           <ArrowLeft size={16} /> Назад в каталог
         </Link>
         <span className={styles.divider}>/</span>
-        {isEditing ? (
+        {canEdit ? (
           <span className={styles.editingTag}>[Режим редактирования товара]</span>
         ) : (
           <span className={styles.currentCategory}>{product.category}</span>
@@ -491,7 +531,7 @@ const ProductPage = () => {
                   <ChevronRight size={22} />
                 </button>
                 <div className={styles.counterBadge}>
-                  {selectedImgIndex + 1} / {currentDisplayImages.length}
+                  {safeSelectedImgIndex + 1} / {currentDisplayImages.length}
                 </div>
               </>
             )}
@@ -504,7 +544,7 @@ const ProductPage = () => {
                 <button
                   key={idx}
                   type="button"
-                  className={`${styles.thumbBtn} ${idx === selectedImgIndex ? styles.thumbActive : ''}`}
+                  className={`${styles.thumbBtn} ${idx === safeSelectedImgIndex ? styles.thumbActive : ''}`}
                   onClick={() => setSelectedImgIndex(idx)}
                 >
                   <img src={imgUrl || FALLBACK_JEWELRY_IMAGE} alt={`Фото ${idx + 1}`} className={styles.thumbImg} onError={handleImageError()} />
@@ -514,7 +554,7 @@ const ProductPage = () => {
           )}
 
           {/* В режиме редактирования: менеджер фотографий с поддержкой DRAG & DROP перетаскивания */}
-          {isEditing && (
+          {canEdit && (
             <div className={styles.photoManagerBox}>
               <div className={styles.photoManagerHeader}>
                 <div>
@@ -638,7 +678,7 @@ const ProductPage = () => {
             </div>
           )}
 
-          {isEditing ? (
+          {canEdit ? (
             /* ========================================================
                ВИЗУАЛЬНОЕ РЕДАКТИРОВАНИЕ ДЛЯ АДМИНИСТРАТОРА
                ======================================================== */
@@ -690,7 +730,22 @@ const ProductPage = () => {
                   <input
                     type="number"
                     value={editPrice}
-                    onChange={(e) => setEditPrice(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setEditPrice(val);
+                      const p = Number(val);
+                      const oldP = Number(editOldPrice);
+                      if (editOldPrice !== '' && Number.isFinite(p) && p > 0) {
+                        if (oldP <= p) {
+                          setEditOldPrice('');
+                          setEditDiscountPercent('');
+                        } else {
+                          setEditDiscountPercent(
+                            String(Math.max(1, Math.min(99, Math.round(((oldP - p) / oldP) * 100))))
+                          );
+                        }
+                      }
+                    }}
                     className={styles.inlinePriceInput}
                     placeholder="15000"
                     min="1"
@@ -714,8 +769,14 @@ const ProductPage = () => {
                       onChange={(e) => {
                         const val = e.target.value;
                         setEditOldPrice(val);
-                        if (val && editPrice && Number(val) > Number(editPrice)) {
-                          setEditDiscountPercent(String(Math.round(((Number(val) - Number(editPrice)) / Number(val)) * 100)));
+                        if (val === '') {
+                          setEditDiscountPercent('');
+                        } else if (editPrice && Number(val) > Number(editPrice)) {
+                          setEditDiscountPercent(
+                            String(Math.max(1, Math.min(99, Math.round(((Number(val) - Number(editPrice)) / Number(val)) * 100))))
+                          );
+                        } else if (editPrice && Number(val) <= Number(editPrice)) {
+                          setEditDiscountPercent('');
                         }
                       }}
                       className={styles.inlinePriceInput}
@@ -731,13 +792,15 @@ const ProductPage = () => {
                       onChange={(e) => {
                         const val = e.target.value;
                         setEditDiscountPercent(val);
-                        if (val && editPrice && Number(val) > 0 && Number(val) < 100) {
+                        if (val === '' || Number(val) <= 0) {
+                          setEditOldPrice('');
+                        } else if (editPrice && Number(val) > 0 && Number(val) < 100) {
                           setEditOldPrice(String(Math.round(Number(editPrice) / (1 - Number(val) / 100))));
                         }
                       }}
                       className={styles.inlinePriceInput}
                       placeholder="Напр.: 20"
-                      min="1"
+                      min="0"
                       max="99"
                     />
                   </div>
@@ -1049,7 +1112,7 @@ const ProductPage = () => {
       </div>
 
       {/* Модальное окно подтверждения удаления товара (Требование 4) */}
-      {showDeleteModal && (
+      {isAdmin && showDeleteModal && (
         <div className={styles.modalOverlay} onClick={() => !deleting && setShowDeleteModal(false)}>
           <div className={styles.deleteModalCard} onClick={(e) => e.stopPropagation()}>
             <AlertCircle size={44} className={styles.deleteModalIcon} />

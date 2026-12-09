@@ -246,8 +246,14 @@
   transition: background 0.2s;
 }
 
-.checkoutBtn:hover {
+.checkoutBtn:hover:not(:disabled) {
   background: #B8860B;
+}
+
+.checkoutBtn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+  opacity: 0.78;
 }
 
 .guarantee {

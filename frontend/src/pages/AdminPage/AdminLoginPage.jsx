@@ -35,6 +35,7 @@ export default function AdminLoginPage() {
     try {
       const data = await login(username.trim(), password);
       if (!data?.user?.is_admin) {
+        logout();
         setError('У этой учётной записи нет прав администратора');
         return;
       }

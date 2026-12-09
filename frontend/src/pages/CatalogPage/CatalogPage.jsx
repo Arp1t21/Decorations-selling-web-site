@@ -24,7 +24,7 @@ const CatalogPage = () => {
 
   useEffect(() => {
     let active = true;
-    fetchProducts()
+    fetchProducts({}, { fallbackOnError: true })
       .then((data) => {
         if (active) setProductsList(data);
       })
@@ -35,6 +35,11 @@ const CatalogPage = () => {
       active = false;
     };
   }, []);
+
+  const availableCollections = useMemo(() => {
+    const custom = productsList.map((p) => p.collection).filter(Boolean);
+    return Array.from(new Set([...collections, ...custom]));
+  }, [productsList]);
 
   useEffect(() => {
     const label = categoryQuery === 'Все' ? 'Каталог украшений' : categoryQuery;
@@ -130,7 +135,7 @@ const CatalogPage = () => {
       <div className={styles.catalogLayout}>
         <CategorySidebar
           categories={categories}
-          collections={collections}
+          collections={availableCollections}
           selectedCategory={categoryQuery}
           onCategoryChange={handleCategoryChange}
           selectedCollections={selectedCollections}

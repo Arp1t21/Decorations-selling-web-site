@@ -592,6 +592,158 @@ class AruStoneApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(st_patch, 200)
         self.assertEqual(json.loads(raw_patch)["status"], "paid")
 
+    async def test_webhook_security_url_validation_orphan_cleanup_and_discount_sort(self):
+        admin_session = await self._login("  admin  ", "AdminStrongPass123!")
+        admin_headers = {"Authorization": f"Bearer {admin_session['access_token']}"}
+
+        # 1. Creating a product with image=None and images=[] succeeds using backend default image
+        st_nophoto, _, raw_nophoto = await asgi_request(
+            self.app,
+            "POST",
+            "/api/products",
+            headers=admin_headers,
+            json_body={
+                "name": "Серьги без фото",
+                "price": 15000,
+                "category": "СЕРЬГИ",
+                "collection": "БАЗОВАЯ",
+                "image": None,
+                "images": [],
+            },
+        )
+        self.assertEqual(st_nophoto, 201, raw_nophoto.decode("utf-8", errors="ignore"))
+
+        # 2. Unsafe javascript:/data: URLs rejected on product create/update
+        st_unsafe, _, _ = await asgi_request(
+            self.app,
+            "POST",
+            "/api/products",
+            headers=admin_headers,
+            json_body={
+                "name": "Bad URL Item",
+                "price": 12000,
+                "category": "СЕРЬГИ",
+                "collection": "БАЗОВАЯ",
+                "image": "javascript:alert(1)",
+            },
+        )
+        self.assertEqual(st_unsafe, 422)
+
+        # 3. Updating a product's photos cleans up orphaned local uploads & partial old_price=None clears discount
+        png_body, png_ct = encode_multipart("file", "orphan.png", make_test_png_bytes((20, 40, 60)), "image/png")
+        st_up, _, raw_up = await asgi_request(
+            self.app,
+            "POST",
+            "/api/upload",
+            headers={**admin_headers, "Content-Type": png_ct},
+            raw_body=png_body,
+        )
+        self.assertEqual(st_up, 200)
+        orphan_url = json.loads(raw_up)["url"]
+        orphan_path = self.products_dir / Path(orphan_url).name
+        self.assertTrue(orphan_path.is_file())
+
+        created_id = json.loads(raw_nophoto)["id"]
+        st_attach, _, _ = await asgi_request(
+            self.app,
+            "PUT",
+            f"/api/products/{created_id}",
+            headers=admin_headers,
+            json_body={"image": orphan_url, "images": [orphan_url], "old_price": 20000},
+        )
+        self.assertEqual(st_attach, 200)
+
+        st_replace, _, raw_replace = await asgi_request(
+            self.app,
+            "PUT",
+            f"/api/products/{created_id}",
+            headers=admin_headers,
+            json_body={
+                "image": "https://example.com/replaced.jpg",
+                "images": ["https://example.com/replaced.jpg"],
+                "old_price": None,
+            },
+        )
+        self.assertEqual(st_replace, 200)
+        replaced_prod = json.loads(raw_replace)
+        self.assertFalse(orphan_path.exists())
+        self.assertIsNone(replaced_prod["old_price"])
+        self.assertIsNone(replaced_prod["discount_percent"])
+
+        # 4. sort=discount places discounted items first (NULLS LAST)
+        st_sort, _, raw_sort = await asgi_request(
+            self.app,
+            "GET",
+            "/api/products",
+            query={"sort": "discount"},
+        )
+        self.assertEqual(st_sort, 200)
+        sorted_items = json.loads(raw_sort)
+        self.assertGreater(sorted_items[0]["discount_percent"] or 0, 0)
+
+        # 5. Payment webhook security: 503 when PAYMENT_SECRET_KEY unset, 401 on substring/invalid token, 200 on exact match
+        st_ord, _, raw_ord = await asgi_request(
+            self.app,
+            "POST",
+            "/api/orders",
+            json_body={
+                "customer_name": "Webhook Buyer <Test>",
+                "customer_phone": "+77012223344",
+                "items": [{"product_id": created_id, "quantity": 1}],
+            },
+        )
+        self.assertEqual(st_ord, 201)
+        ord_num = json.loads(raw_ord)["order_number"]
+
+        prev_secret = os.environ.pop("PAYMENT_SECRET_KEY", None)
+        try:
+            st_no_secret, _, _ = await asgi_request(
+                self.app,
+                "POST",
+                "/api/payments/webhook",
+                json_body={"order_number": ord_num, "status": "paid"},
+            )
+            self.assertEqual(st_no_secret, 503)
+
+            os.environ["PAYMENT_SECRET_KEY"] = "bank-secret-hmac-2026"
+
+            # Substring bypass attempt must fail with 401
+            st_substr, _, _ = await asgi_request(
+                self.app,
+                "POST",
+                "/api/payments/webhook",
+                headers={"X-Payment-Signature": "prefix-bank-secret-hmac-2026-suffix"},
+                json_body={"order_number": ord_num, "status": "paid"},
+            )
+            self.assertEqual(st_substr, 401)
+
+            # Exact secret succeeds and marks order paid
+            st_valid, _, raw_valid = await asgi_request(
+                self.app,
+                "POST",
+                "/api/payments/webhook",
+                headers={"X-Payment-Signature": "bank-secret-hmac-2026"},
+                json_body={"order_number": ord_num, "status": "paid", "payment_id": "TXN-777"},
+            )
+            self.assertEqual(st_valid, 200)
+            self.assertEqual(json.loads(raw_valid)["order_status"], "paid")
+
+            # Subsequent failed callback must NOT downgrade an already-paid order to cancelled
+            st_dup_fail, _, raw_dup_fail = await asgi_request(
+                self.app,
+                "POST",
+                "/api/payments/webhook",
+                headers={"Authorization": "Bearer bank-secret-hmac-2026"},
+                json_body={"order_number": ord_num, "status": "failed"},
+            )
+            self.assertEqual(st_dup_fail, 200)
+            self.assertEqual(json.loads(raw_dup_fail)["order_status"], "paid")
+        finally:
+            if prev_secret is not None:
+                os.environ["PAYMENT_SECRET_KEY"] = prev_secret
+            else:
+                os.environ.pop("PAYMENT_SECRET_KEY", None)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -363,6 +363,11 @@
   border-color: #1c1917;
 }
 
+.refreshBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* ================= CATALOG TABLE ================= */
 
 .tableFrame {
@@ -997,9 +1002,16 @@
   cursor: pointer;
 }
 
-.modalCancelBtn:hover {
+.modalCancelBtn:hover:not(:disabled) {
   border-color: #1c1917;
   color: #1c1917;
+}
+
+.modalCancelBtn:disabled,
+.modalSaveBtn:disabled,
+.confirmDangerBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .modalSaveBtn {

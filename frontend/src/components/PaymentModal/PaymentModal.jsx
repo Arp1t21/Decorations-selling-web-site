@@ -1,33 +1,45 @@
 import { useState, useEffect } from 'react';
 import { CreditCard, Lock, CheckCircle2, X } from 'lucide-react';
 import { createOrder } from '../../services/api';
+import { formatPrice } from '../../utils/format';
 import styles from './PaymentModal.module.css';
 
 function formatCardNumber(value) {
-  const v = value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
-  const matches = v.match(/\d{4,16}/g);
-  const match = (matches && matches[0]) || '';
-  const parts = [];
-
-  for (let i = 0, len = match.length; i < len; i += 4) {
-    parts.push(match.substring(i, i + 4));
-  }
-
-  if (parts.length) {
-    return parts.join(' ');
-  }
-  return value;
+  const digits = String(value || '').replace(/\D/g, '').slice(0, 16);
+  return digits.replace(/(\d{4})(?=\d)/g, '$1 ');
 }
 
 function formatExpiry(value) {
-  const v = value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
-  if (v.length >= 2) {
-    return v.substring(0, 2) + '/' + v.substring(2, 4);
+  const digits = String(value || '').replace(/\D/g, '').slice(0, 4);
+  if (digits.length <= 2) {
+    return digits;
   }
-  return v;
+  return `${digits.slice(0, 2)}/${digits.slice(2)}`;
 }
 
-export default function PaymentModal({ isOpen, onClose, totalAmount, cartItems = [], user = null, onSuccess }) {
+function isValidExpiry(expiry) {
+  const match = /^(\d{2})\/(\d{2})$/.exec(expiry);
+  if (!match) return false;
+  const month = Number(match[1]);
+  const year = 2000 + Number(match[2]);
+  if (month < 1 || month > 12) return false;
+
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth() + 1;
+  if (year < currentYear) return false;
+  if (year === currentYear && month < currentMonth) return false;
+  return true;
+}
+
+export default function PaymentModal({
+  isOpen,
+  onClose,
+  totalAmount = 0,
+  cartItems = [],
+  user = null,
+  onSuccess,
+}) {
   const [cardNumber, setCardNumber] = useState('');
   const [cardHolder, setCardHolder] = useState(user?.username ? user.username.toUpperCase() : '');
   const [phone, setPhone] = useState(user?.phone || '');
@@ -37,39 +49,93 @@ export default function PaymentModal({ isOpen, onClose, totalAmount, cartItems =
   const [processing, setProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [orderNumber, setOrderNumber] = useState('');
+  const [confirmedTotal, setConfirmedTotal] = useState(0);
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
-    if (user) {
-      if (!cardHolder && user.username) setCardHolder(user.username.toUpperCase());
-      if (!phone && user.phone) setPhone(user.phone);
-      if (!address && (user.address || user.city)) setAddress(user.address || user.city);
-    }
-  }, [user]);
+    setCardHolder(user?.username ? user.username.toUpperCase() : '');
+    setPhone(user?.phone || '');
+    setAddress(user?.address || user?.city || '');
+  }, [user?.id, user?.username, user?.phone, user?.address, user?.city]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && !processing) {
+        setCardNumber('');
+        setExpiry('');
+        setCvv('');
+        setIsSuccess(false);
+        setErrorMsg('');
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, processing, onClose]);
 
   if (!isOpen) return null;
+
+  const resetSensitiveFields = () => {
+    setCardNumber('');
+    setExpiry('');
+    setCvv('');
+  };
+
+  const handleClose = () => {
+    if (processing) return;
+    resetSensitiveFields();
+    setIsSuccess(false);
+    setProcessing(false);
+    setErrorMsg('');
+    onClose();
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
 
-    if (!cardNumber || !cardHolder || !expiry || !cvv) {
-      setErrorMsg('Пожалуйста, заполните все данные карты');
+    const cleanPhone = phone.trim();
+    const cleanHolder = cardHolder.trim();
+    const rawCardDigits = cardNumber.replace(/\D/g, '');
+
+    if (cleanPhone.length < 7) {
+      setErrorMsg('Укажите корректный контактный телефон (минимум 7 символов)');
       return;
     }
-
-    if (!phone) {
-      setErrorMsg('Пожалуйста, укажите контактный телефон для доставки');
+    if (rawCardDigits.length !== 16) {
+      setErrorMsg('Введите полный 16-значный номер банковской карты');
+      return;
+    }
+    if (cleanHolder.length < 2) {
+      setErrorMsg('Укажите имя и фамилию владельца карты (минимум 2 символа)');
+      return;
+    }
+    if (!isValidExpiry(expiry)) {
+      setErrorMsg('Укажите корректный и действующий срок карты в формате ММ/ГГ');
+      return;
+    }
+    if (cvv.length !== 3) {
+      setErrorMsg('Укажите 3-значный код CVV / CVC');
+      return;
+    }
+    if (!cartItems.length) {
+      setErrorMsg('Корзина пуста');
       return;
     }
 
     setProcessing(true);
 
     try {
-      // 1. Формируем реальный заказ для бэкенда FastAPI + PostgreSQL
       const orderPayload = {
-        customer_name: cardHolder.trim() || user?.username || 'Покупатель ARU STONE',
-        customer_phone: phone.trim(),
+        customer_name: cleanHolder || user?.username || 'Покупатель ARU STONE',
+        customer_phone: cleanPhone,
         customer_email: user?.email || undefined,
         delivery_address: address.trim() || 'Самовывоз / Уточнить при подтверждении',
         items: cartItems.map(({ product, quantity }) => ({
@@ -82,8 +148,11 @@ export default function PaymentModal({ isOpen, onClose, totalAmount, cartItems =
       };
 
       const result = await createOrder(orderPayload);
-      const confirmedNumber = result?.order_number || ('ARU-' + Date.now().toString().slice(-6));
+      const confirmedNumber =
+        result?.order_number || 'ARU-' + Date.now().toString().slice(-6);
 
+      resetSensitiveFields();
+      setConfirmedTotal(result?.total_amount ?? totalAmount);
       setOrderNumber(confirmedNumber);
       setIsSuccess(true);
 
@@ -97,33 +166,32 @@ export default function PaymentModal({ isOpen, onClose, totalAmount, cartItems =
     }
   };
 
-  const handleClose = () => {
-    setIsSuccess(false);
-    setProcessing(false);
-    setErrorMsg('');
-    onClose();
-  };
-
-  const formatPrice = (price) => {
-    return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸';
-  };
-
   return (
     <div className={styles.overlay} onClick={handleClose}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-        <button className={styles.closeBtn} onClick={handleClose} aria-label="Закрыть">
+        <button
+          type="button"
+          className={styles.closeBtn}
+          onClick={handleClose}
+          disabled={processing}
+          aria-label="Закрыть"
+        >
           <X size={20} />
         </button>
 
         {isSuccess ? (
           <div className={styles.successState}>
             <CheckCircle2 size={56} className={styles.successIcon} />
-            <h3 className={styles.successTitle}>Оплата прошла успешно!</h3>
-            <p className={styles.orderNumber}>Заказ № <strong>{orderNumber}</strong></p>
-            <p className={styles.successDesc}>
-              Спасибо за ваш заказ в <strong>Aru Stone</strong>. Мы уже начали бережно упаковывать ваши украшения ручной работы.
+            <h3 className={styles.successTitle}>Заказ успешно оформлен!</h3>
+            <p className={styles.orderNumber}>
+              Заказ № <strong>{orderNumber}</strong> на сумму{' '}
+              <strong>{formatPrice(confirmedTotal)}</strong>
             </p>
-            <button className={styles.actionBtn} onClick={handleClose}>
+            <p className={styles.successDesc}>
+              Спасибо за ваш заказ в <strong>Aru Stone</strong>. Наш менеджер свяжется с вами для
+              подтверждения оплаты и доставки ваших украшений ручной работы.
+            </p>
+            <button type="button" className={styles.actionBtn} onClick={handleClose}>
               Отлично
             </button>
           </div>
@@ -135,7 +203,9 @@ export default function PaymentModal({ isOpen, onClose, totalAmount, cartItems =
               </div>
               <div>
                 <h3 className={styles.modalTitle}>Оплата банковской картой</h3>
-                <p className={styles.modalSubtitle}>Безопасный эквайринг (Kaspi, Halyk, Visa, Mastercard)</p>
+                <p className={styles.modalSubtitle}>
+                  Безопасный эквайринг (Kaspi, Halyk, Visa, Mastercard)
+                </p>
               </div>
             </div>
 
@@ -145,7 +215,18 @@ export default function PaymentModal({ isOpen, onClose, totalAmount, cartItems =
             </div>
 
             {errorMsg && (
-              <div style={{ color: '#c0392b', background: '#fdf2f2', padding: '0.6rem 0.8rem', borderRadius: '6px', fontSize: '0.85rem', marginBottom: '1rem', border: '1px solid #f5c6cb' }}>
+              <div
+                style={{
+                  color: '#c0392b',
+                  background: '#fdf2f2',
+                  padding: '0.6rem 0.8rem',
+                  borderRadius: '6px',
+                  fontSize: '0.85rem',
+                  marginBottom: '1rem',
+                  border: '1px solid #f5c6cb',
+                }}
+                role="alert"
+              >
                 {errorMsg}
               </div>
             )}
@@ -179,7 +260,9 @@ export default function PaymentModal({ isOpen, onClose, totalAmount, cartItems =
                 <div className={styles.inputWrapper}>
                   <input
                     type="text"
-                    maxLength="19"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    maxLength={19}
                     placeholder="0000 0000 0000 0000"
                     value={cardNumber}
                     onChange={(e) => setCardNumber(formatCardNumber(e.target.value))}
@@ -194,6 +277,7 @@ export default function PaymentModal({ isOpen, onClose, totalAmount, cartItems =
                 <label className={styles.label}>Имя владельца (как на карте)</label>
                 <input
                   type="text"
+                  autoComplete="off"
                   placeholder="АЙЖАН НУРСЕИТОВА"
                   value={cardHolder}
                   onChange={(e) => setCardHolder(e.target.value.toUpperCase())}
@@ -207,7 +291,9 @@ export default function PaymentModal({ isOpen, onClose, totalAmount, cartItems =
                   <label className={styles.label}>Срок (ММ/ГГ)</label>
                   <input
                     type="text"
-                    maxLength="5"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    maxLength={5}
                     placeholder="12/28"
                     value={expiry}
                     onChange={(e) => setExpiry(formatExpiry(e.target.value))}
@@ -221,10 +307,12 @@ export default function PaymentModal({ isOpen, onClose, totalAmount, cartItems =
                   <div className={styles.inputWrapper}>
                     <input
                       type="password"
-                      maxLength="3"
+                      inputMode="numeric"
+                      autoComplete="off"
+                      maxLength={3}
                       placeholder="•••"
                       value={cvv}
-                      onChange={(e) => setCvv(e.target.value.replace(/\D/g, ''))}
+                      onChange={(e) => setCvv(e.target.value.replace(/\D/g, '').slice(0, 3))}
                       className={styles.input}
                       required
                     />
@@ -234,15 +322,11 @@ export default function PaymentModal({ isOpen, onClose, totalAmount, cartItems =
               </div>
 
               <div className={styles.securityNote}>
-                <Lock size={14} /> Все платежные данные зашифрованы по стандарту PCI DSS
+                <Lock size={14} /> Защищённая передача данных по протоколу TLS
               </div>
 
-              <button 
-                type="submit" 
-                className={styles.submitBtn} 
-                disabled={processing}
-              >
-                {processing ? 'Обработка платежа...' : `Оплатить ${formatPrice(totalAmount)}`}
+              <button type="submit" className={styles.submitBtn} disabled={processing}>
+                {processing ? 'Обработка заказа...' : `Оплатить ${formatPrice(totalAmount)}`}
               </button>
             </form>
           </div>

@@ -24,12 +24,27 @@ def _validate_safe_url(value: Optional[str]) -> Optional[str]:
     cleaned = value.strip()
     if not cleaned:
         return None
+    if len(cleaned) > 500:
+        raise ValueError("URL изображения не должен превышать 500 символов")
     lowered = cleaned.lower()
-    if lowered.startswith(("javascript:", "vbscript:", "data:text/html")):
+    if lowered.startswith(("javascript:", "vbscript:", "data:")):
         raise ValueError("Недопустимый URL изображения")
     if not (cleaned.startswith("/uploads/") or lowered.startswith(("https://", "http://"))):
-        raise ValueError("URL аватара должен начинаться с /uploads/ или http(s)://")
+        raise ValueError("URL изображения должен начинаться с /uploads/ или http(s)://")
     return cleaned
+
+
+def _validate_safe_url_list(values: Optional[List[str]]) -> Optional[List[str]]:
+    if values is None:
+        return None
+    cleaned_list: List[str] = []
+    for item in values:
+        if item is None:
+            continue
+        validated = _validate_safe_url(str(item))
+        if validated:
+            cleaned_list.append(validated)
+    return cleaned_list[:10]
 
 
 # --- Схемы пользователя и авторизации ---
@@ -56,6 +71,14 @@ class UserRegister(BaseModel):
 class UserLogin(BaseModel):
     username: str = Field(..., min_length=1, max_length=50)
     password: str = Field(..., min_length=1, max_length=72)
+
+    @field_validator("username")
+    @classmethod
+    def clean_login_username(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("Введите имя пользователя")
+        return cleaned
 
 
 class UserResponse(BaseModel):
@@ -135,7 +158,15 @@ class ProductBase(BaseModel):
 
 
 class ProductCreate(ProductBase):
-    pass
+    @field_validator("image")
+    @classmethod
+    def validate_product_image(cls, v: Optional[str]) -> Optional[str]:
+        return _validate_safe_url(v)
+
+    @field_validator("images")
+    @classmethod
+    def validate_product_images(cls, v: Optional[List[str]]) -> List[str]:
+        return _validate_safe_url_list(v) or []
 
 
 class ProductUpdate(BaseModel):
@@ -155,6 +186,16 @@ class ProductUpdate(BaseModel):
     extra_details: Optional[str] = None
     old_price: Optional[int] = Field(default=None, gt=0)
     discount_percent: Optional[int] = Field(default=None, ge=0, le=99)
+
+    @field_validator("image")
+    @classmethod
+    def validate_update_image(cls, v: Optional[str]) -> Optional[str]:
+        return _validate_safe_url(v)
+
+    @field_validator("images")
+    @classmethod
+    def validate_update_images(cls, v: Optional[List[str]]) -> Optional[List[str]]:
+        return _validate_safe_url_list(v)
 
 
 class ProductResponse(ProductBase):

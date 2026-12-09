@@ -124,8 +124,8 @@ sudo systemctl status arustone.service
 
 ### Шаг 6: Сборка фронтенда React
 ```bash
-# Установка Node.js 20+ (если ещё не установлен)
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+# Установка Node.js 22+ (если ещё не установлен)
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt install -y nodejs
 
 cd /var/www/arustone/frontend
@@ -150,18 +150,46 @@ sudo certbot --nginx -d aru-stone.kz -d www.aru-stone.kz
 
 ---
 
-## 4. Запуск через Docker Compose (альтернативный вариант)
+## 4. Запуск через Docker Compose (рекомендуемый вариант для Debian 12/13 и Ubuntu 24.04)
 
+> **Совет для VPS с 2 ГБ RAM:** перед первой сборкой создайте swap-файл на 2 ГБ, чтобы параллельная сборка React/Vite и Python не упёрлась в память:
+> ```bash
+> sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+> echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+> ```
+
+1. Подготовьте `.env` и папки загрузок/логов с правами под пользователя контейнера (`UID 1000`):
 ```bash
 cp .env.example .env
-# Обязательно задайте DB_PASSWORD, SECRET_KEY и ADMIN_PASSWORD в .env
-docker compose up -d --build
+# Обязательно задайте POSTGRES_PASSWORD, SECRET_KEY и ADMIN_PASSWORD в .env
+# Сгенерировать SECRET_KEY можно командой: openssl rand -hex 32
+
+mkdir -p backend/uploads/products backend/uploads/avatars backend/logs
+sudo chown -R 1000:1000 backend/uploads backend/logs
 ```
 
-Для выпуска первичного SSL-сертификата через `certbot`:
+2. Соберите образы (по очереди для экономии RAM) и запустите сервисы:
 ```bash
-docker compose run --rm certbot certonly --webroot -w /var/www/certbot -d aru-stone.kz -d www.aru-stone.kz
+docker compose build backend
+docker compose build frontend
+docker compose up -d
+```
+
+3. Для выпуска первичного SSL-сертификата Let's Encrypt (после привязки A-записей `aru-stone.kz` и `www.aru-stone.kz` к IP сервера `83.141.102.31`):
+```bash
+# Удаляем временную самоподписанную заглушку перед первым выпуском
+rm -rf certbot/conf/live/aru-stone.kz certbot/conf/archive/aru-stone.kz certbot/conf/renewal/aru-stone.kz.conf && \
+docker compose run --rm certbot certonly \
+  --webroot -w /var/www/certbot \
+  --cert-name aru-stone.kz \
+  -d aru-stone.kz -d www.aru-stone.kz \
+  --email admin@aru-stone.kz --agree-tos --no-eff-email && \
 docker compose exec frontend nginx -s reload
+```
+
+Проверка автоматического продления сертификата:
+```bash
+docker compose run --rm certbot renew --dry-run
 ```
 
 ---

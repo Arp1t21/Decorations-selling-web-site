@@ -11,19 +11,22 @@
 !**/.env.example
 !*.env.example
 
-# Сертификаты, приватные ключи и токены оплаты
+# SSL-сертификаты, приватные ключи и локальные override-конфиги Docker
 *.pem
 *.key
 *.cert
 *.crt
+*.csr
 *.pfx
 *.p12
 secrets.json
 client_secret*.json
 certbot/
+docker-compose.override.yml
+compose.override.yml
 
 # ==========================================
-# 2. База данных и локальные файлы
+# 2. База данных, дампы, логи и загрузки
 # ==========================================
 *.db
 *.db-journal
@@ -31,9 +34,18 @@ certbot/
 *.db-shm
 *.sqlite
 *.sqlite3
+*.sql
+*.sql.gz
+*.dump
+backups/
+postgres_data/
 backend/arustone.db
+
+*.log
+*.log.*
 backend/logs/*
 !backend/logs/.gitkeep
+
 backend/uploads/*
 !backend/uploads/.gitkeep
 !backend/uploads/products/
@@ -44,7 +56,7 @@ backend/uploads/avatars/*
 !backend/uploads/avatars/.gitkeep
 
 # ==========================================
-# 3. Python (Виртуальные окружения и кэш)
+# 3. Python (Виртуальные окружения, кэш, тесты)
 # ==========================================
 __pycache__/
 *.py[cod]
@@ -53,45 +65,46 @@ __pycache__/
 .Python
 .venv/
 venv/
-env/
-ENV/
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
+backend/env/
+backend/ENV/
+pip-wheel-metadata/
 wheels/
 *.egg-info/
 .installed.cfg
 *.egg
 .pytest_cache/
 .mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
 
 # ==========================================
 # 4. Node.js & React (Фронтенд)
 # ==========================================
 node_modules/
 frontend/node_modules/
-dist/
+/dist/
 frontend/dist/
-dist-ssr/
+/dist-ssr/
 frontend/dist-ssr/
+coverage/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 .eslintcache
+*.tsbuildinfo
 
 # ==========================================
-# 5. Редакторы и операционная система
+# 5. Архивы, редакторы и операционная система
 # ==========================================
-.vscode/
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+.vscode/*
+!.vscode/extensions.json
 .idea/
 *.suo
 *.ntvs*
@@ -99,9 +112,9 @@ pnpm-debug.log*
 *.sln
 *.sw?
 *.bak
+*.tmp
 .DS_Store
 Thumbs.db
 ehthumbs.db
 desktop.ini
 $RECYCLE.BIN/
-

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useCart } from '../../context/CartContext';
@@ -8,22 +8,36 @@ import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallb
 import { formatPrice } from '../../utils/format';
 import styles from './FavoritesPage.module.css';
 
+function pluralizeItems(count) {
+  const mod100 = count % 100;
+  const mod10 = count % 10;
+  if (mod100 >= 11 && mod100 <= 14) return 'изделий';
+  if (mod10 === 1) return 'изделие';
+  if (mod10 >= 2 && mod10 <= 4) return 'изделия';
+  return 'изделий';
+}
+
 const FavoritesPage = () => {
   const { favorites, removeFromFavorites, syncFavoritesWithProducts } = useFavorites();
   const { addToCart } = useCart();
   const [addedId, setAddedId] = useState(null);
+  const addedTimerRef = useRef(null);
 
   useEffect(() => {
     fetchProducts()
       .then((list) => syncFavoritesWithProducts(list))
       .catch(() => {});
+    return () => {
+      if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
+    };
   }, [syncFavoritesWithProducts]);
 
   const handleAddFavoriteToCart = (product) => {
     if (product.in_stock === false) return;
     if (addToCart(product, 1)) {
+      if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
       setAddedId(product.id);
-      setTimeout(() => {
+      addedTimerRef.current = setTimeout(() => {
         setAddedId((prev) => (prev === product.id ? null : prev));
       }, 1500);
     }
@@ -51,8 +65,7 @@ const FavoritesPage = () => {
       <div className={styles.header}>
         <h1 className={styles.title}>Избранные украшения</h1>
         <span className={styles.countBadge}>
-          {favorites.length}{' '}
-          {favorites.length === 1 ? 'изделие' : favorites.length < 5 ? 'изделия' : 'изделий'}
+          {favorites.length} {pluralizeItems(favorites.length)}
         </span>
       </div>
 

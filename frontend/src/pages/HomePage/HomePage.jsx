@@ -10,7 +10,17 @@ const HomePage = () => {
   const [productsList, setProductsList] = useState([]);
 
   useEffect(() => {
-    fetchProducts().then(setProductsList);
+    let active = true;
+    fetchProducts({}, { fallbackOnError: true })
+      .then((data) => {
+        if (active && Array.isArray(data)) {
+          setProductsList(data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   const featuredProducts = productsList.slice(0, 6);

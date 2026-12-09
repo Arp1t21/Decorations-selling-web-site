@@ -40,16 +40,27 @@ else:
 # Режим резервной локальной БД (SQLite) если локальный PostgreSQL не запущен
 FALLBACK_SQLITE_URL = f"sqlite+aiosqlite:///{BASE_DIR / 'arustone.db'}"
 
+def _env_or_default(name: str, default: str) -> str:
+    val = os.getenv(name)
+    if val is None:
+        return default
+    cleaned = val.strip()
+    return cleaned if cleaned else default
+
+
 # 2. Настройки безопасности JWT и авторизации администратора
 DEFAULT_SECRET_KEY = "aru-stone-secret-jwt-key-2026-production-super-secure"
-SECRET_KEY = os.getenv("SECRET_KEY", DEFAULT_SECRET_KEY)
-ALGORITHM = os.getenv("ALGORITHM", "HS256")
-ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", 60 * 24))  # 24 часа
+SECRET_KEY = _env_or_default("SECRET_KEY", DEFAULT_SECRET_KEY)
+ALGORITHM = _env_or_default("ALGORITHM", "HS256")
+try:
+    ACCESS_TOKEN_EXPIRE_MINUTES = int(_env_or_default("ACCESS_TOKEN_EXPIRE_MINUTES", str(60 * 24)))
+except ValueError:
+    ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 24 часа
 
 # 3. Дефолтный администратор (инициализируется при первом запуске)
-ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
-ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123")
-ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@arustone.kz")
+ADMIN_USERNAME = _env_or_default("ADMIN_USERNAME", "admin")
+ADMIN_PASSWORD = _env_or_default("ADMIN_PASSWORD", "admin123")
+ADMIN_EMAIL = _env_or_default("ADMIN_EMAIL", "admin@arustone.kz")
 
 # 4. Уведомления (Telegram)
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()

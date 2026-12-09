@@ -29,7 +29,11 @@ def _normalize_discount(
     """Keep old_price and discount_percent mathematically consistent without ZeroDivisionError."""
     if discount_percent is not None and discount_percent <= 0:
         return None, None
-    if "old_price" in explicit_fields and old_price is None and discount_percent is None:
+    if "old_price" in explicit_fields and old_price is None and (
+        discount_percent is None or "discount_percent" not in explicit_fields
+    ):
+        return None, None
+    if "discount_percent" in explicit_fields and discount_percent is None and "old_price" not in explicit_fields:
         return None, None
 
     if old_price is not None and old_price <= price:
@@ -149,7 +153,7 @@ async def list_products(
     elif sort == "price_desc":
         query = query.order_by(Product.price.desc(), Product.id.desc())
     elif sort == "discount":
-        query = query.order_by(Product.discount_percent.desc(), Product.id.desc())
+        query = query.order_by(Product.discount_percent.desc().nulls_last(), Product.id.desc())
     else:
         query = query.order_by(Product.id.desc())
 
@@ -239,6 +243,7 @@ async def update_product_params(
             detail=f"Товар с ID {product_id} не найден",
         )
 
+    previous_local_urls = _collect_local_product_urls(product)
     explicit_fields = set(product_update.model_fields_set)
     update_dict = product_update.model_dump(exclude_unset=True)
     images_list = update_dict.pop("images", None)
@@ -288,6 +293,10 @@ async def update_product_params(
 
     await db.commit()
     await db.refresh(product)
+
+    removed_local_urls = previous_local_urls - _collect_local_product_urls(product)
+    if removed_local_urls:
+        await _cleanup_orphan_product_files(db, removed_local_urls)
 
     logger.info(
         f"Администратор '{admin.username}' обновил товар ID {product.id} ({product.name})"

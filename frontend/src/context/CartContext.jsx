@@ -9,9 +9,28 @@ function readStoredCart() {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (item) => item && item.product && item.product.id && Number(item.quantity) > 0
-    );
+    return parsed
+      .filter((item) => {
+        const qty = Number(item?.quantity);
+        const price = Number(item?.product?.price);
+        return (
+          item &&
+          item.product &&
+          item.product.id &&
+          Number.isFinite(qty) &&
+          qty > 0 &&
+          Number.isFinite(price) &&
+          price >= 0
+        );
+      })
+      .map((item) => ({
+        ...item,
+        product: {
+          ...item.product,
+          price: Math.round(Number(item.product.price)),
+        },
+        quantity: Math.min(100, Math.max(1, Math.round(Number(item.quantity)))),
+      }));
   } catch {
     return [];
   }
@@ -80,9 +99,14 @@ export function CartProvider({ children }) {
           }
           if (
             fresh.price !== item.product.price ||
+            fresh.old_price !== item.product.old_price ||
+            fresh.discount_percent !== item.product.discount_percent ||
             fresh.in_stock !== item.product.in_stock ||
+            fresh.expected_date !== item.product.expected_date ||
             fresh.name !== item.product.name ||
-            fresh.image !== item.product.image
+            fresh.collection !== item.product.collection ||
+            fresh.image !== item.product.image ||
+            JSON.stringify(fresh.images || []) !== JSON.stringify(item.product.images || [])
           ) {
             changed = true;
             return { ...item, product: fresh };
@@ -99,14 +123,19 @@ export function CartProvider({ children }) {
   }, []);
 
   const getCartTotal = useCallback(() => {
-    return cartItems.reduce(
-      (total, item) => total + Number(item.product.price || 0) * item.quantity,
-      0
-    );
+    return cartItems.reduce((total, item) => {
+      const unitPrice = Number(item.product?.price);
+      const qty = Number(item.quantity);
+      if (!Number.isFinite(unitPrice) || !Number.isFinite(qty)) return total;
+      return total + unitPrice * qty;
+    }, 0);
   }, [cartItems]);
 
   const getCartCount = useCallback(() => {
-    return cartItems.reduce((count, item) => count + item.quantity, 0);
+    return cartItems.reduce((count, item) => {
+      const qty = Number(item.quantity);
+      return count + (Number.isFinite(qty) ? qty : 0);
+    }, 0);
   }, [cartItems]);
 
   const value = useMemo(
