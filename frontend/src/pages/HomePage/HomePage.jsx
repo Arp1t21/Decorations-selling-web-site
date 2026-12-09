@@ -23,7 +23,10 @@ const HomePage = () => {
     };
   }, []);
 
-  const featuredProducts = productsList.slice(0, 6);
+  // На главной показываем только украшения: сертификаты живут в своём разделе каталога
+  const featuredProducts = productsList
+    .filter((p) => p.category !== 'СЕРТИФИКАТЫ')
+    .slice(0, 6);
 
   return (
     <div>
