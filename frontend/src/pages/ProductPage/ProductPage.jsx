@@ -469,6 +469,8 @@ const ProductPage = () => {
 
   const relatedProducts = productsList
     .filter(p => p.id !== product.id && (p.category === product.category || p.collection === product.collection))
+    // Сертификаты не подмешиваем к украшениям, только к другим сертификатам
+    .filter(p => (p.category === 'СЕРТИФИКАТЫ') === (product.category === 'СЕРТИФИКАТЫ'))
     .slice(0, 3);
 
   return (

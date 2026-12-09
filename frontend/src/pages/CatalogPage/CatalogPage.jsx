@@ -81,7 +81,12 @@ const CatalogPage = () => {
   const filteredProducts = useMemo(() => {
     let result = productsList;
 
-    if (categoryQuery !== 'Все') {
+    const q = searchQuery.trim().toLowerCase();
+
+    if (categoryQuery === 'Все') {
+      // Сертификаты показываются только в своём разделе (и находятся через поиск)
+      if (!q) result = result.filter((p) => p.category !== 'СЕРТИФИКАТЫ');
+    } else {
       if (categoryQuery === 'СКИДКИ') {
         result = result.filter(
           (p) =>
@@ -94,7 +99,6 @@ const CatalogPage = () => {
       }
     }
 
-    const q = searchQuery.trim().toLowerCase();
     if (q) {
       result = result.filter((p) => {
         const haystack = [p.name, p.material, p.description, p.collection, p.category]
