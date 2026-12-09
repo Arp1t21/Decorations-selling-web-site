@@ -737,7 +737,7 @@
 
 @media (max-width: 900px) {
   .authSpread {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .authEditorialPane {
@@ -751,7 +751,7 @@
   }
 
   .cabinetGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
   }
 
@@ -789,7 +789,7 @@
   }
 
   .twoColFields {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .orderEntryTop {

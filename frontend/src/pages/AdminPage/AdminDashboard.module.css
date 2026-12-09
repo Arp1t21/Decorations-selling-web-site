@@ -1084,7 +1084,7 @@
 
 @media (max-width: 1024px) {
   .orderRowCard {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
   .orderStatusCol {
     align-items: flex-start;
@@ -1093,7 +1093,7 @@
 
 @media (max-width: 820px) {
   .summaryStrip {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .metricCell:nth-child(2n) {
     border-right: none;
@@ -1115,11 +1115,11 @@
     padding: 1.25rem 1rem 3rem;
   }
   .orderRowCard {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
   .modalGridTwo {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .utilityLink span {
     display: none;
