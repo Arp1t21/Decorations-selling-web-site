@@ -42,7 +42,10 @@ const CatalogPage = () => {
   }, [productsList]);
 
   useEffect(() => {
-    const label = categoryQuery === 'Все' ? 'Каталог украшений' : categoryQuery;
+    const label =
+      categoryQuery === 'Все'
+        ? 'Каталог украшений'
+        : categoryQuery.charAt(0) + categoryQuery.slice(1).toLowerCase();
     document.title = `${label} — Aru Stone`;
     return () => {
       document.title = 'Aru Stone — Украшения ручной работы';
