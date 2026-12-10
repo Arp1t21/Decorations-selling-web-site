@@ -7,6 +7,11 @@ import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallb
 import { formatPrice, formatExpectedDate } from '../../utils/format';
 import styles from './CatalogCard.module.css';
 
+// Для собственных фото товаров (папка /products/) рядом лежит облегчённая копия
+// «-card.jpg»: в каталоге грузим её, а 4K-оригинал — только на странице товара
+const cardSrc = (src) =>
+  typeof src === 'string' && /^\/products\/[^/]+\.jpg$/.test(src) ? src.replace(/\.jpg$/, '-card.jpg') : src;
+
 // Карточка каталога в стиле галереи: крупное фото 3:4, название и цена.
 // На компьютере при наведении проявляется второе фото, на телефоне фото листаются свайпом
 // (нативная прокрутка со «щелчком», без собственных обработчиков жестов).
@@ -53,7 +58,7 @@ function CatalogCard({ product }) {
           {gallery.map((src, i) => (
             <div className={styles.slide} key={`${src}-${i}`}>
               <img
-                src={src}
+                src={cardSrc(src)}
                 alt={i === 0 ? product.name : ''}
                 className={`${styles.image} ${isOutOfStock ? styles.imageMuted : ''}`}
                 loading="lazy"
