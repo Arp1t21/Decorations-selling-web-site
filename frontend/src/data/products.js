@@ -150,6 +150,22 @@ export const products = [
     in_stock: true,
   },
   {
+    id: 10,
+    name: 'Трёхрядное колье из граната',
+    price: 150000,
+    category: 'КОЛЬЕ',
+    collection: 'БАЗОВАЯ',
+    material: 'Гранат',
+    description: 'Три нити гранёного граната глубокого винно-красного оттенка. Застёжка — золотистое кольцо: её можно носить сзади или вывести вперёд как акцент, как на третьем фото. Собрано вручную.',
+    image: '/products/garnet-triple-necklace-1.jpg',
+    images: [
+      '/products/garnet-triple-necklace-1.jpg',
+      '/products/garnet-triple-necklace-2.jpg',
+      '/products/garnet-triple-necklace-3.jpg',
+    ],
+    in_stock: true,
+  },
+  {
     id: 13,
     name: 'Подарочный сертификат на 25 000 ₸',
     price: 25000,

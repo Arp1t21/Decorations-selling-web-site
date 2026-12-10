@@ -122,6 +122,20 @@ INITIAL_PRODUCTS = [
             "/products/garnet-drop-necklace-3.jpg",
         ],
     },
+    {
+        "name": "Трёхрядное колье из граната",
+        "price": 150000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": "Гранат",
+        "description": "Три нити гранёного граната глубокого винно-красного оттенка. Застёжка — золотистое кольцо: её можно носить сзади или вывести вперёд как акцент, как на третьем фото. Собрано вручную.",
+        "image": "/products/garnet-triple-necklace-1.jpg",
+        "images": [
+            "/products/garnet-triple-necklace-1.jpg",
+            "/products/garnet-triple-necklace-2.jpg",
+            "/products/garnet-triple-necklace-3.jpg",
+        ],
+    },
 ]
 
 # Подарочные сертификаты: фирменные картинки лежат во frontend/public/certificates
@@ -214,6 +228,7 @@ _GARNET_CRYSTAL = INITIAL_PRODUCTS[5]
 _CORAL_LONG = INITIAL_PRODUCTS[6]
 _CORAL = INITIAL_PRODUCTS[7]
 _GARNET_DROP = INITIAL_PRODUCTS[8]
+_GARNET_TRIPLE = INITIAL_PRODUCTS[9]
 # Настоящие украшения магазина: их не трогает удаление демо-товаров.
 _REAL_PRODUCT_NAMES = [p["name"] for p in INITIAL_PRODUCTS if p["category"] != "СЕРТИФИКАТЫ"]
 
@@ -334,6 +349,7 @@ _NEW_PRODUCTS = [
     (_CORAL_LONG, UPLOAD_ROOT / ".coral_long_necklace_v1_done"),
     (_CORAL, UPLOAD_ROOT / ".coral_necklace_v1_done"),
     (_GARNET_DROP, UPLOAD_ROOT / ".garnet_drop_necklace_v1_done"),
+    (_GARNET_TRIPLE, UPLOAD_ROOT / ".garnet_triple_necklace_v1_done"),
 ]
 
 
