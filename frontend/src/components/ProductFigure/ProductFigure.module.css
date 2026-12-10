@@ -1,0 +1,81 @@
+.figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--ivory-deep);
+}
+
+.frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.name {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.price {
+  flex: none;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--espresso-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 500ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .frame img {
+    transition:
+      opacity 900ms var(--ease-out),
+      transform 1400ms var(--ease-out);
+  }
+
+  .link:hover .frame img {
+    transform: scale(1.03);
+  }
+
+  .link:hover .name {
+    background-size: 100% 1px;
+  }
+}
+
+@media (max-width: 600px) {
+  .caption {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .name {
+    font-size: 0.98rem;
+  }
+}

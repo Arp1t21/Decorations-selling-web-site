@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import CatalogCard from '../../components/CatalogCard/CatalogCard';
-import { useStorefrontProducts, productSrcSet } from '../../utils/useStorefront';
-import { handleImageError } from '../../utils/imageFallback';
+import ProductFigure from '../../components/ProductFigure/ProductFigure';
+import { useStorefrontProducts } from '../../utils/useStorefront';
 import aruStoneLogo from '../../assets/aru-stone-logo.svg';
 import styles from './HomePage.module.css';
 
@@ -9,23 +9,6 @@ import styles from './HomePage.module.css';
 const CRAFT_IMAGE = '/products/amethyst-necklace-2.jpg';
 const CRAFT_IMAGE_SMALL = '/products/emerald-necklace-2.jpg';
 const GIFT_IMAGE = '/certificates/certificate-100000.jpg';
-
-function Photo({ src, alt, sizes, eager = false, className = '', reveal = true }) {
-  return (
-    <img
-      src={src.replace(/\.jpg$/, '-lg.jpg')}
-      srcSet={productSrcSet(src)}
-      sizes={sizes}
-      alt={alt}
-      className={className}
-      loading={eager ? 'eager' : 'lazy'}
-      fetchPriority={eager ? 'high' : 'auto'}
-      decoding="async"
-      data-reveal={reveal ? 'image' : undefined}
-      onError={handleImageError()}
-    />
-  );
-}
 
 const HomePage = () => {
   const { products, loaded } = useStorefrontProducts();
@@ -90,12 +73,16 @@ const HomePage = () => {
       {/* ── Мастерство ── */}
       <section className={styles.craft}>
         <div className={styles.craftMedia}>
-          <div className={styles.craftMain}>
-            <Photo src={CRAFT_IMAGE} alt="Колье из аметиста с подвеской" sizes="(max-width: 900px) 100vw, 50vw" />
-          </div>
-          <div className={styles.craftSmall}>
-            <Photo src={CRAFT_IMAGE_SMALL} alt="Колье из изумруда" sizes="(max-width: 900px) 45vw, 22vw" />
-          </div>
+          <ProductFigure
+            image={CRAFT_IMAGE}
+            className={styles.craftMain}
+            sizes="(max-width: 900px) 60vw, 32vw"
+          />
+          <ProductFigure
+            image={CRAFT_IMAGE_SMALL}
+            className={styles.craftSmall}
+            sizes="(max-width: 900px) 40vw, 20vw"
+          />
         </div>
 
         <div className={styles.craftText}>

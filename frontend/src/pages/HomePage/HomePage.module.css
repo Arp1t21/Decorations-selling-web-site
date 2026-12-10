@@ -189,33 +189,14 @@
 }
 
 .craftMedia {
-  position: relative;
-  padding-bottom: 14%;
-}
-
-.craftMain {
-  width: 78%;
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
-  background: var(--ivory-deep);
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1rem, 2.5vw, 2rem);
 }
 
 .craftSmall {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 42%;
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
-  background: var(--ivory-deep);
-  outline: 10px solid var(--ivory);
-}
-
-.craftMain img,
-.craftSmall img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  margin-top: 46%;
 }
 
 .craftTitle {

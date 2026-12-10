@@ -5,7 +5,7 @@ import { fetchProducts } from '../../services/api';
 import { categories, collections } from '../../data/products';
 import CatalogCard from '../../components/CatalogCard/CatalogCard';
 import FilterDrawer from './FilterDrawer';
-import { productSrcSet } from '../../utils/useStorefront';
+import ProductFigure from '../../components/ProductFigure/ProductFigure';
 import styles from './CatalogPage.module.css';
 
 const SORTS = [
@@ -387,17 +387,11 @@ const CatalogPage = () => {
 
           {editorial && rest.length > 0 && (
             <section className={styles.interlude} aria-label="Мастерство">
-              <div className={styles.interludeMedia}>
-                <img
-                  src={INTERLUDE_IMAGE.replace(/\.jpg$/, '-lg.jpg')}
-                  srcSet={productSrcSet(INTERLUDE_IMAGE)}
-                  sizes="(max-width: 767px) 100vw, 50vw"
-                  alt="Подвеска из горного хрусталя на гранатовой нити"
-                  loading="lazy"
-                  decoding="async"
-                  data-reveal="image"
-                />
-              </div>
+              <ProductFigure
+                image={INTERLUDE_IMAGE}
+                ratio="4 / 5"
+                sizes="(max-width: 767px) 100vw, 50vw"
+              />
               <div className={styles.interludeText}>
                 <span className="eyebrow" data-reveal>Мастерство</span>
                 <p className={styles.interludeQuote} data-reveal>

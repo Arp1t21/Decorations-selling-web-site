@@ -1,24 +1,10 @@
 import { Link } from 'react-router-dom';
-import { productSrcSet } from '../../utils/useStorefront';
+import ProductFigure from '../../components/ProductFigure/ProductFigure';
 import styles from './AboutPage.module.css';
 
 const IMG_HERO = '/products/spinel-necklace-1.jpg';
 const IMG_A = '/products/turquoise-necklace-2.jpg';
 const IMG_B = '/products/coral-long-necklace-1.jpg';
-
-function Photo({ src, alt, sizes, eager = false }) {
-  return (
-    <img
-      src={src.replace(/\.jpg$/, '-lg.jpg')}
-      srcSet={productSrcSet(src)}
-      sizes={sizes}
-      alt={alt}
-      loading={eager ? 'eager' : 'lazy'}
-      decoding="async"
-      data-reveal={eager ? undefined : 'image'}
-    />
-  );
-}
 
 const AboutPage = () => {
   return (
@@ -33,7 +19,7 @@ const AboutPage = () => {
           </h1>
         </div>
         <div className={styles.heroMedia}>
-          <Photo src={IMG_HERO} alt="Колье из чёрной шпинели" sizes="(max-width: 900px) 100vw, 50vw" eager />
+          <ProductFigure image={IMG_HERO} ratio="4 / 5" sizes="(max-width: 900px) 100vw, 44vw" eager />
         </div>
       </section>
 
@@ -55,12 +41,8 @@ const AboutPage = () => {
       </section>
 
       <section className={styles.duo}>
-        <div className={styles.duoTall}>
-          <Photo src={IMG_A} alt="Колье с бирюзой" sizes="(max-width: 900px) 100vw, 55vw" />
-        </div>
-        <div className={styles.duoSmall}>
-          <Photo src={IMG_B} alt="Длинное колье из коралла" sizes="(max-width: 900px) 100vw, 35vw" />
-        </div>
+        <ProductFigure image={IMG_A} className={styles.duoTall} sizes="(max-width: 900px) 55vw, 50vw" />
+        <ProductFigure image={IMG_B} className={styles.duoSmall} sizes="(max-width: 900px) 45vw, 32vw" />
       </section>
 
       <section className={styles.values}>
