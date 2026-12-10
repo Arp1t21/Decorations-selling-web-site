@@ -115,7 +115,6 @@
 
 .manifestoText em {
   font-style: italic;
-  color: var(--gold-deep);
 }
 
 /* ═══ Коллекция ══════════════════════════════════ */
@@ -238,7 +237,7 @@
   padding-top: 0.35rem;
   font-size: 0.66rem;
   letter-spacing: var(--tracking-caps);
-  color: var(--gold-deep);
+  color: var(--warm-gray);
   font-variant-numeric: tabular-nums;
 }
 

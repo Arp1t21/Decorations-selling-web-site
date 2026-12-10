@@ -272,3 +272,40 @@
     transform: none;
   }
 }
+
+/* ── Крупная карточка в журнальной раскладке каталога ── */
+.feature {
+  height: 100%;
+}
+
+.feature .media {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.feature .name {
+  font-size: 1.55rem;
+}
+
+/* ── Подарочный сертификат: квадратная карточка целиком, на шампанском фоне ── */
+.certificate .media {
+  background: var(--champagne);
+}
+
+.certificate .image {
+  object-fit: contain;
+  padding: 14% 9%;
+  filter: drop-shadow(0 18px 24px rgba(33, 28, 24, 0.16));
+}
+
+@media (max-width: 767px) {
+  .feature .media {
+    flex: none;
+    aspect-ratio: 3 / 4;
+  }
+
+  .feature .name {
+    font-size: 1.3rem;
+  }
+}

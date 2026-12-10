@@ -163,7 +163,7 @@
 .bagCount {
   min-width: 1ch;
   font-variant-numeric: tabular-nums;
-  color: var(--gold-deep);
+  color: var(--warm-gray);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -305,7 +305,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .megaList a:hover {
-    color: var(--gold-deep);
+    color: var(--warm-gray);
   }
 
   .megaListSmall a:hover {

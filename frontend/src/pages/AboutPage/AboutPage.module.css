@@ -126,7 +126,7 @@
 .valueNum {
   font-size: 0.66rem;
   letter-spacing: var(--tracking-caps);
-  color: var(--gold-deep);
+  color: var(--warm-gray);
 }
 
 .valueTitle {

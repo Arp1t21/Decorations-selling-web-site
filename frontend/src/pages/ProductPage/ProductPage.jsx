@@ -519,7 +519,12 @@ const ProductPage = () => {
         {/* Изображение товара и галерея до 10 фотографий */}
         <div className={styles.imageCol}>
           {!canEdit ? (
-            <ProductGallery images={productImages} name={product.name} outOfStock={isOutOfStock} />
+            <ProductGallery
+              images={productImages}
+              name={product.name}
+              outOfStock={isOutOfStock}
+              contain={product.category === 'СЕРТИФИКАТЫ'}
+            />
           ) : (
           <>
           <div className={styles.mainImageContainer}>

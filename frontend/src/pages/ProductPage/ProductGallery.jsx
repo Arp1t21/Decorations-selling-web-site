@@ -12,7 +12,7 @@ const lgSrc = (src) =>
 // Компьютер: все фото крупно друг под другом (как в каталогах ювелирных домов).
 // Телефон: лента со «щелчком» на каждом кадре и тонкими индикаторами.
 // Нажатие открывает полноэкранный просмотр в полном разрешении.
-function ProductGallery({ images, name, outOfStock = false }) {
+function ProductGallery({ images, name, outOfStock = false, contain = false }) {
   const list = (images || []).filter(Boolean);
   const gallery = list.length > 0 ? list : [FALLBACK_JEWELRY_IMAGE];
   const [active, setActive] = useState(0);
@@ -49,7 +49,7 @@ function ProductGallery({ images, name, outOfStock = false }) {
   }, [zoom, close, step]);
 
   return (
-    <div className={styles.gallery}>
+    <div className={`${styles.gallery} ${contain ? styles.contain : ''}`}>
       <div className={styles.track} ref={trackRef} onScroll={gallery.length > 1 ? onScroll : undefined}>
         {gallery.map((src, i) => (
           <button

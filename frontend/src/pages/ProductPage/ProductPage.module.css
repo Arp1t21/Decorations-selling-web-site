@@ -1495,7 +1495,7 @@
 @media (hover: hover) and (pointer: fine) {
   .backLink:hover,
   .currentCategory:hover {
-    color: var(--gold-deep);
+    color: var(--warm-gray);
   }
 }
 
@@ -1588,7 +1588,7 @@
   padding: 1rem 1.1rem;
   background: var(--ivory-deep);
   border: 0;
-  border-left: 1px solid var(--gold);
+  border-left: 1px solid var(--champagne-deep);
   font-size: 0.85rem;
   line-height: 1.6;
   color: var(--espresso-soft);
@@ -1597,7 +1597,7 @@
 .outOfStockNoticeCard svg {
   flex: none;
   margin-top: 0.2rem;
-  color: var(--gold-deep);
+  color: var(--warm-gray);
 }
 
 .actions {
@@ -1709,7 +1709,7 @@
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: var(--gold);
+  background: var(--champagne-deep);
 }
 
 /* ── Раскрывающиеся разделы ── */

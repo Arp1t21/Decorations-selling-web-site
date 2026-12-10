@@ -15,7 +15,7 @@ const cardSrc = (src) =>
 // Карточка каталога в стиле галереи: крупное фото 3:4, название и цена.
 // На компьютере при наведении проявляется второе фото, на телефоне фото листаются свайпом
 // (нативная прокрутка со «щелчком», без собственных обработчиков жестов).
-function CatalogCard({ product }) {
+function CatalogCard({ product, variant }) {
   const { isFavorite, toggleFavorite } = useFavorites();
   const { isAdmin } = useAuth();
   const navigate = useNavigate();
@@ -52,7 +52,11 @@ function CatalogCard({ product }) {
   };
 
   return (
-    <article className={`${styles.card} ${multiple ? styles.hasSecond : ''}`}>
+    <article
+      className={`${styles.card} ${multiple ? styles.hasSecond : ''} ${
+        variant === 'feature' ? styles.feature : ''
+      } ${product.category === 'СЕРТИФИКАТЫ' ? styles.certificate : ''}`}
+    >
       <Link to={url} className={styles.media} aria-label={product.name}>
         <div className={styles.track} onScroll={multiple ? onTrackScroll : undefined}>
           {gallery.map((src, i) => (

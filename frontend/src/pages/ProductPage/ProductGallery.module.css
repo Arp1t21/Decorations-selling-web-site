@@ -229,3 +229,14 @@
     transition: none;
   }
 }
+
+/* Подарочный сертификат: квадратная картинка целиком на шампанском фоне */
+.contain .frame {
+  background: var(--champagne);
+}
+
+.contain .image {
+  object-fit: contain;
+  padding: 12%;
+  filter: drop-shadow(0 24px 32px rgba(33, 28, 24, 0.16));
+}

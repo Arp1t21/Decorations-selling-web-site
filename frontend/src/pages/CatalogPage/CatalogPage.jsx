@@ -1,10 +1,11 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { SlidersHorizontal, List, ChevronDown, Search, X, ArrowUp } from 'lucide-react';
+import { useSearchParams, Link } from 'react-router-dom';
+import { SlidersHorizontal, ChevronDown, Search, X, ArrowUp } from 'lucide-react';
 import { fetchProducts } from '../../services/api';
 import { categories, collections } from '../../data/products';
 import CatalogCard from '../../components/CatalogCard/CatalogCard';
 import FilterDrawer from './FilterDrawer';
+import { productSrcSet } from '../../utils/useStorefront';
 import styles from './CatalogPage.module.css';
 
 const SORTS = [
@@ -21,10 +22,22 @@ const categoryLabel = (cat) =>
 const pluralGoods = (n) => {
   const m10 = n % 10;
   const m100 = n % 100;
-  if (m10 === 1 && m100 !== 11) return `${n} товар`;
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return `${n} товара`;
-  return `${n} товаров`;
+  if (m10 === 1 && m100 !== 11) return `${n} изделие`;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return `${n} изделия`;
+  return `${n} изделий`;
 };
+
+// Заголовок и подзаголовок раздела
+const HEADINGS = {
+  Все: ['Коллекция', 'Украшения ручной работы. Каждое изделие собрано вручную в Астане.'],
+  СЕРТИФИКАТЫ: ['Подарочные сертификаты', 'Номиналом от 25 000 до 200 000 ₸, в фирменном конверте.'],
+};
+
+// Крупный план для вставки между изделиями (собственное фото магазина)
+const INTERLUDE_IMAGE = '/products/garnet-crystal-necklace-3.jpg';
+
+// Сколько колонок у ряда после вставки: чтобы ряд не оставался с дырой
+const restCols = (n) => (n >= 4 ? 4 : Math.max(2, n));
 
 // Закрытие всплывающего меню по клику снаружи и по Escape
 function useDismiss(open, ref, onClose) {
@@ -63,17 +76,15 @@ const CatalogPage = () => {
   const [productsList, setProductsList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filterOpen, setFilterOpen] = useState(false);
-  const [menu, setMenu] = useState(null); // 'category' | 'sort' | null
+  const [menu, setMenu] = useState(null); // 'sort' | null
   const [searchOpen, setSearchOpen] = useState(Boolean(searchQuery));
   const [showTop, setShowTop] = useState(false);
   // Текст поиска живёт в поле, а в адрес страницы попадает с задержкой 200 мс
   const [searchText, setSearchText] = useState(searchQuery);
 
-  const categoryRef = useRef(null);
   const sortRef = useRef(null);
   const searchInputRef = useRef(null);
 
-  useDismiss(menu === 'category', categoryRef, () => setMenu(null));
   useDismiss(menu === 'sort', sortRef, () => setMenu(null));
 
   useEffect(() => {
@@ -212,17 +223,45 @@ const CatalogPage = () => {
     setParams({ q: null });
   };
 
-  const title = categoryQuery === 'Все' ? 'Каталог' : categoryLabel(categoryQuery);
+  const [title, lead] = HEADINGS[categoryQuery] || [
+    categoryLabel(categoryQuery),
+    'Украшения ручной работы. Каждое изделие собрано вручную в Астане.',
+  ];
+
+  // Разделы, в которых есть изделия — только они попадают в навигацию
+  const presentCategories = CATEGORY_OPTIONS.filter(
+    (c) => c === 'Все' || productsList.some((p) => p.category === c)
+  );
+
+  // Журнальная раскладка: крупное изделие + четыре рядом, вставка, остальные
+  const editorial =
+    !loading && !searchQuery && categoryQuery !== 'СЕРТИФИКАТЫ' && filteredProducts.length >= 5;
+  const spread = editorial ? filteredProducts.slice(0, 5) : [];
+  const rest = editorial ? filteredProducts.slice(5) : filteredProducts;
   const currentSort = SORTS.find((s) => s.value === sortOrder) || SORTS[0];
 
   return (
     <div className={styles.page}>
-      <div className={styles.head}>
-        <h1 className={styles.title}>
-          {title}
-          {!loading && <span className={styles.count}>{pluralGoods(filteredProducts.length)}</span>}
-        </h1>
-      </div>
+      <header className={styles.head}>
+        <span className={`eyebrow ${styles.headEyebrow}`}>Aru Stone</span>
+        <h1 className={styles.title}>{title}</h1>
+        <p className={styles.lead}>{lead}</p>
+        {presentCategories.length > 1 && (
+          <nav className={styles.cats} aria-label="Разделы каталога">
+            {presentCategories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                className={`${styles.cat} ${cat === categoryQuery ? styles.catActive : ''}`}
+                onClick={() => pickCategory(cat)}
+                aria-current={cat === categoryQuery ? 'page' : undefined}
+              >
+                {cat === 'Все' ? 'Все украшения' : categoryLabel(cat)}
+              </button>
+            ))}
+          </nav>
+        )}
+      </header>
 
       <div className={styles.toolbarWrap}>
         <div className={styles.toolbar}>
@@ -237,38 +276,9 @@ const CatalogPage = () => {
             {activeFilterCount > 0 && <span className={styles.badge}>{activeFilterCount}</span>}
           </button>
 
-          <div className={styles.menuAnchor} ref={categoryRef}>
-            <button
-              type="button"
-              className={styles.tool}
-              onClick={() => setMenu(menu === 'category' ? null : 'category')}
-              aria-expanded={menu === 'category'}
-              aria-haspopup="listbox"
-            >
-              <List size={18} strokeWidth={1.5} className={styles.toolIconNarrowHide} />
-              <span>Категория</span>
-            </button>
-            <ul
-              className={`${styles.menu} ${styles.menuLeft} ${menu === 'category' ? styles.menuOpen : ''}`}
-              role="listbox"
-              aria-label="Категория"
-            >
-              {CATEGORY_OPTIONS.map((cat) => (
-                <li key={cat}>
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={cat === categoryQuery}
-                    className={`${styles.menuItem} ${cat === categoryQuery ? styles.menuItemActive : ''}`}
-                    onClick={() => pickCategory(cat)}
-                    tabIndex={menu === 'category' ? 0 : -1}
-                  >
-                    {categoryLabel(cat)}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <span className={styles.resultCount} aria-live="polite">
+            {loading ? '' : pluralGoods(filteredProducts.length)}
+          </span>
 
           <div className={styles.spacer} />
 
@@ -359,13 +369,63 @@ const CatalogPage = () => {
           ))}
         </div>
       ) : filteredProducts.length > 0 ? (
-        <div className={styles.grid}>
-          {filteredProducts.map((product, i) => (
-            <div key={product.id} data-reveal style={{ '--reveal-delay': `${(i % 4) * 70}ms` }}>
-              <CatalogCard product={product} />
+        <>
+          {editorial && (
+            <div className={styles.spread}>
+              {spread.map((product, i) => (
+                <div
+                  key={product.id}
+                  className={i === 0 ? styles.feature : undefined}
+                  data-reveal
+                  style={{ '--reveal-delay': `${i * 80}ms` }}
+                >
+                  <CatalogCard product={product} variant={i === 0 ? 'feature' : undefined} />
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          )}
+
+          {editorial && rest.length > 0 && (
+            <section className={styles.interlude} aria-label="Мастерство">
+              <div className={styles.interludeMedia}>
+                <img
+                  src={INTERLUDE_IMAGE.replace(/\.jpg$/, '-lg.jpg')}
+                  srcSet={productSrcSet(INTERLUDE_IMAGE)}
+                  sizes="(max-width: 767px) 100vw, 50vw"
+                  alt="Подвеска из горного хрусталя на гранатовой нити"
+                  loading="lazy"
+                  decoding="async"
+                  data-reveal="image"
+                />
+              </div>
+              <div className={styles.interludeText}>
+                <span className="eyebrow" data-reveal>Мастерство</span>
+                <p className={styles.interludeQuote} data-reveal>
+                  Каждое колье собирается вручную — <em>бусина за бусиной</em>, пока камни не займут свои места.
+                </p>
+                <div data-reveal>
+                  <Link to="/about" className="link-line">О бренде</Link>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {rest.length > 0 && (
+            <div
+              className={styles.grid}
+              style={(() => {
+                const cols = categoryQuery === 'СЕРТИФИКАТЫ' ? 3 : editorial ? restCols(rest.length) : 4;
+                return { '--cols': cols, '--cols-md': Math.min(cols, 3) };
+              })()}
+            >
+              {rest.map((product, i) => (
+                <div key={product.id} data-reveal style={{ '--reveal-delay': `${(i % 4) * 70}ms` }}>
+                  <CatalogCard product={product} />
+                </div>
+              ))}
+            </div>
+          )}
+        </>
       ) : (
         <div className={styles.empty}>
           <p className={styles.emptyTitle}>Ничего не нашлось</p>

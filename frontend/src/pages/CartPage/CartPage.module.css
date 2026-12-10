@@ -342,7 +342,7 @@
 }
 
 .emptyIcon {
-  color: var(--gold);
+  color: var(--champagne-deep);
   stroke-width: 1;
 }
 
@@ -447,7 +447,7 @@
 }
 
 .freeDelivery {
-  color: var(--gold-deep);
+  color: var(--espresso);
   font-weight: 500;
 }
 
