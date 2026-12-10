@@ -94,6 +94,22 @@ export const products = [
     in_stock: true,
   },
   {
+    id: 6,
+    name: 'Колье из граната с горным хрусталём',
+    price: 80000,
+    category: 'КОЛЬЕ',
+    collection: 'БАЗОВАЯ',
+    material: 'Натуральный гранат, горный хрусталь, позолоченная фурнитура',
+    description: 'Длинное колье из натурального граната с огранкой и позолоченными бусинами. Подвеска — крупный горный хрусталь в позолоченной оправе на держателе с камнями. Ручная сборка.',
+    image: '/products/garnet-crystal-necklace-1.jpg',
+    images: [
+      '/products/garnet-crystal-necklace-1.jpg',
+      '/products/garnet-crystal-necklace-2.jpg',
+      '/products/garnet-crystal-necklace-3.jpg',
+    ],
+    in_stock: true,
+  },
+  {
     id: 13,
     name: 'Подарочный сертификат на 25 000 ₸',
     price: 25000,

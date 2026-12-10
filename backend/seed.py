@@ -74,6 +74,20 @@ INITIAL_PRODUCTS = [
             "/products/amethyst-necklace-2.jpg",
         ],
     },
+    {
+        "name": "Колье из граната с горным хрусталём",
+        "price": 80000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": "Натуральный гранат, горный хрусталь, позолоченная фурнитура",
+        "description": "Длинное колье из натурального граната с огранкой и позолоченными бусинами. Подвеска — крупный горный хрусталь в позолоченной оправе на держателе с камнями. Ручная сборка.",
+        "image": "/products/garnet-crystal-necklace-1.jpg",
+        "images": [
+            "/products/garnet-crystal-necklace-1.jpg",
+            "/products/garnet-crystal-necklace-2.jpg",
+            "/products/garnet-crystal-necklace-3.jpg",
+        ],
+    },
 ]
 
 # Подарочные сертификаты: фирменные картинки лежат во frontend/public/certificates
@@ -162,6 +176,7 @@ _EMERALD = INITIAL_PRODUCTS[1]
 _SPINEL = INITIAL_PRODUCTS[2]
 _TURQUOISE = INITIAL_PRODUCTS[3]
 _AMETHYST = INITIAL_PRODUCTS[4]
+_GARNET_CRYSTAL = INITIAL_PRODUCTS[5]
 # Настоящие украшения магазина: их не трогает удаление демо-товаров.
 _REAL_PRODUCT_NAMES = [p["name"] for p in INITIAL_PRODUCTS if p["category"] != "СЕРТИФИКАТЫ"]
 
@@ -278,6 +293,7 @@ _NEW_PRODUCTS = [
     (_SPINEL, UPLOAD_ROOT / ".spinel_necklace_v1_done"),
     (_TURQUOISE, UPLOAD_ROOT / ".turquoise_necklace_v1_done"),
     (_AMETHYST, UPLOAD_ROOT / ".amethyst_necklace_v1_done"),
+    (_GARNET_CRYSTAL, UPLOAD_ROOT / ".garnet_crystal_necklace_v1_done"),
 ]
 
 
