@@ -134,6 +134,22 @@ export const products = [
     in_stock: true,
   },
   {
+    id: 9,
+    name: 'Колье с гранатовой каплей',
+    price: 200000,
+    category: 'КОЛЬЕ',
+    collection: 'БАЗОВАЯ',
+    material: 'Гранат, золото 585',
+    description: 'Длинная цепочка из золота 585 с гранёными бусинами граната и золотыми шариками. В центре — подвеска-капля из граната глубокого винного оттенка на ажурном золотом держателе. Собрано вручную.',
+    image: '/products/garnet-drop-necklace-1.jpg',
+    images: [
+      '/products/garnet-drop-necklace-1.jpg',
+      '/products/garnet-drop-necklace-2.jpg',
+      '/products/garnet-drop-necklace-3.jpg',
+    ],
+    in_stock: true,
+  },
+  {
     id: 13,
     name: 'Подарочный сертификат на 25 000 ₸',
     price: 25000,

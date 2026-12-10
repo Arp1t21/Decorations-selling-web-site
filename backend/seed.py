@@ -108,6 +108,20 @@ INITIAL_PRODUCTS = [
         "image": "/products/coral-necklace-1.jpg",
         "images": ["/products/coral-necklace-1.jpg"],
     },
+    {
+        "name": "Колье с гранатовой каплей",
+        "price": 200000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": "Гранат, золото 585",
+        "description": "Длинная цепочка из золота 585 с гранёными бусинами граната и золотыми шариками. В центре — подвеска-капля из граната глубокого винного оттенка на ажурном золотом держателе. Собрано вручную.",
+        "image": "/products/garnet-drop-necklace-1.jpg",
+        "images": [
+            "/products/garnet-drop-necklace-1.jpg",
+            "/products/garnet-drop-necklace-2.jpg",
+            "/products/garnet-drop-necklace-3.jpg",
+        ],
+    },
 ]
 
 # Подарочные сертификаты: фирменные картинки лежат во frontend/public/certificates
@@ -199,6 +213,7 @@ _AMETHYST = INITIAL_PRODUCTS[4]
 _GARNET_CRYSTAL = INITIAL_PRODUCTS[5]
 _CORAL_LONG = INITIAL_PRODUCTS[6]
 _CORAL = INITIAL_PRODUCTS[7]
+_GARNET_DROP = INITIAL_PRODUCTS[8]
 # Настоящие украшения магазина: их не трогает удаление демо-товаров.
 _REAL_PRODUCT_NAMES = [p["name"] for p in INITIAL_PRODUCTS if p["category"] != "СЕРТИФИКАТЫ"]
 
@@ -318,6 +333,7 @@ _NEW_PRODUCTS = [
     (_GARNET_CRYSTAL, UPLOAD_ROOT / ".garnet_crystal_necklace_v1_done"),
     (_CORAL_LONG, UPLOAD_ROOT / ".coral_long_necklace_v1_done"),
     (_CORAL, UPLOAD_ROOT / ".coral_necklace_v1_done"),
+    (_GARNET_DROP, UPLOAD_ROOT / ".garnet_drop_necklace_v1_done"),
 ]
 
 
