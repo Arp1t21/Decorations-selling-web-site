@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
 import { FavoritesProvider } from './context/FavoritesContext';
@@ -29,6 +29,18 @@ function ScrollToTop() {
   return null;
 }
 
+// Тонкая полоска загрузки сверху при переходе между страницами — как на обычных сайтах.
+// На самом первом открытии сайта не показывается.
+function RouteProgress() {
+  const { pathname } = useLocation();
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+  }, []);
+  if (!mounted.current) return null;
+  return <div key={pathname} className="route-progress" aria-hidden="true" />;
+}
+
 function PageFallback() {
   return (
     <div style={{ padding: '4rem 1.5rem', textAlign: 'center', color: '#78716c', fontSize: '0.9rem' }}>
@@ -44,9 +56,15 @@ function AppLayout() {
   return (
     <div className="app">
       <ScrollToTop />
+      <RouteProgress />
       <NotificationBanner />
       {!isAdminRoute && <Header />}
       <main className="main-content">
+        {/* Новая страница мягко проявляется и чуть поднимается снизу */}
+        <div
+          key={location.pathname}
+          className={`page-enter ${location.pathname === '/' ? 'page-enter-fade' : ''}`}
+        >
         <Suspense fallback={<PageFallback />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
@@ -66,6 +84,7 @@ function AppLayout() {
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
+        </div>
       </main>
       {!isAdminRoute && <Footer />}
     </div>
