@@ -136,6 +136,20 @@ INITIAL_PRODUCTS = [
             "/products/garnet-triple-necklace-3.jpg",
         ],
     },
+    {
+        "name": "Комплект с бирюзой: колье и серьги",
+        "price": 200000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": "Бирюза, золотистая фурнитура",
+        "description": "Трёхрядное колье из гранёной бирюзы с застёжкой-кольцом и подвеской-кистью под ажурным золотистым куполом. В комплекте серьги-кисти в том же стиле. Собрано вручную.",
+        "image": "/products/turquoise-set-1.jpg",
+        "images": [
+            "/products/turquoise-set-1.jpg",
+            "/products/turquoise-set-2.jpg",
+            "/products/turquoise-set-3.jpg",
+        ],
+    },
 ]
 
 # Подарочные сертификаты: фирменные картинки лежат во frontend/public/certificates
@@ -229,6 +243,7 @@ _CORAL_LONG = INITIAL_PRODUCTS[6]
 _CORAL = INITIAL_PRODUCTS[7]
 _GARNET_DROP = INITIAL_PRODUCTS[8]
 _GARNET_TRIPLE = INITIAL_PRODUCTS[9]
+_TURQUOISE_SET = INITIAL_PRODUCTS[10]
 # Настоящие украшения магазина: их не трогает удаление демо-товаров.
 _REAL_PRODUCT_NAMES = [p["name"] for p in INITIAL_PRODUCTS if p["category"] != "СЕРТИФИКАТЫ"]
 
@@ -350,6 +365,7 @@ _NEW_PRODUCTS = [
     (_CORAL, UPLOAD_ROOT / ".coral_necklace_v1_done"),
     (_GARNET_DROP, UPLOAD_ROOT / ".garnet_drop_necklace_v1_done"),
     (_GARNET_TRIPLE, UPLOAD_ROOT / ".garnet_triple_necklace_v1_done"),
+    (_TURQUOISE_SET, UPLOAD_ROOT / ".turquoise_set_v1_done"),
 ]
 
 

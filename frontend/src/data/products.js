@@ -166,6 +166,22 @@ export const products = [
     in_stock: true,
   },
   {
+    id: 11,
+    name: 'Комплект с бирюзой: колье и серьги',
+    price: 200000,
+    category: 'КОЛЬЕ',
+    collection: 'БАЗОВАЯ',
+    material: 'Бирюза, золотистая фурнитура',
+    description: 'Трёхрядное колье из гранёной бирюзы с застёжкой-кольцом и подвеской-кистью под ажурным золотистым куполом. В комплекте серьги-кисти в том же стиле. Собрано вручную.',
+    image: '/products/turquoise-set-1.jpg',
+    images: [
+      '/products/turquoise-set-1.jpg',
+      '/products/turquoise-set-2.jpg',
+      '/products/turquoise-set-3.jpg',
+    ],
+    in_stock: true,
+  },
+  {
     id: 13,
     name: 'Подарочный сертификат на 25 000 ₸',
     price: 25000,
