@@ -1,0 +1,270 @@
+/* Карточка каталога. Анимируются только opacity и transform (Emil: композитные свойства),
+   эффекты наведения включены лишь там, где есть мышь (mobile-native: нет «залипшего» hover). */
+
+.card {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.media {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: #f6f5f3;
+  -webkit-touch-callout: none;
+}
+
+/* Телефон: лента фото, листается пальцем и «защёлкивается» на каждом кадре */
+.track {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  flex: 0 0 100%;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.imageMuted {
+  opacity: 0.55;
+}
+
+/* Тонкие полоски-индикаторы фото — только на сенсорных экранах */
+.bars {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  display: flex;
+  gap: 4px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.bar,
+.barActive {
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: rgba(17, 17, 17, 0.18);
+  transition: background-color 200ms ease;
+}
+
+.barActive {
+  background: rgba(17, 17, 17, 0.75);
+}
+
+.tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 3px 7px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: #111;
+}
+
+.iconBtn {
+  position: absolute;
+  top: 6px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #111;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 140ms var(--ease-out), opacity 200ms ease;
+}
+
+.iconBtn:active {
+  transform: scale(0.9);
+}
+
+.iconBtn:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: -6px;
+}
+
+.favBtn {
+  right: 6px;
+}
+
+.favOn {
+  color: #c62828;
+}
+
+.editBtn {
+  left: 6px;
+}
+
+.info {
+  display: block;
+  padding: 14px 14px 0;
+  color: #111;
+  text-decoration: none;
+}
+
+.name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.priceRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+  margin-top: 8px;
+}
+
+.price {
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.priceSale {
+  color: #b3261e;
+}
+
+.oldPrice {
+  font-size: 13px;
+  color: #9a9a9a;
+  text-decoration: line-through;
+  white-space: nowrap;
+}
+
+.stock {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #8a8a8a;
+}
+
+/* Компьютер с мышью: фото лежат стопкой, второе проявляется при наведении */
+@media (hover: hover) and (pointer: fine) {
+  .track {
+    position: relative;
+    overflow: hidden;
+    scroll-snap-type: none;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+  }
+
+  .slide:nth-child(n + 3) {
+    display: none;
+  }
+
+  .hasSecond .slide:nth-child(2) {
+    opacity: 0;
+    transition: opacity 320ms ease;
+  }
+
+  .hasSecond:hover .slide:nth-child(2) {
+    opacity: 1;
+  }
+
+  /* Если фото одно — лёгкое приближение внутри рамки (рамка не растёт) */
+  .card:not(.hasSecond) .image {
+    transition: transform 600ms var(--ease-out);
+  }
+
+  .card:not(.hasSecond):hover .image {
+    transform: scale(1.03);
+  }
+
+  .bars {
+    display: none;
+  }
+
+  /* Сердечко появляется при наведении, а отмеченное видно всегда */
+  .favBtn:not(.favOn),
+  .editBtn {
+    opacity: 0;
+  }
+
+  .card:hover .favBtn,
+  .card:hover .editBtn,
+  .favBtn:focus-visible,
+  .editBtn:focus-visible {
+    opacity: 1;
+  }
+
+  .favBtn:hover {
+    color: #c62828;
+  }
+}
+
+@media (max-width: 767px) {
+  .info {
+    padding: 12px 12px 0;
+  }
+
+  .name {
+    font-size: 13px;
+  }
+
+  .price {
+    font-size: 15px;
+  }
+
+  .iconBtn {
+    top: 2px;
+  }
+
+  .favBtn {
+    right: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card .image,
+  .slide,
+  .iconBtn {
+    transition: none !important;
+  }
+
+  .card:not(.hasSecond):hover .image {
+    transform: none;
+  }
+}

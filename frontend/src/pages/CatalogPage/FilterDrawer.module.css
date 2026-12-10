@@ -1,0 +1,337 @@
+/* Боковая панель фильтра. Выезжает по «iOS-кривой» (Emil: drawer 200–500 мс, ease-drawer),
+   закрывается быстрее, чем открывается; при «уменьшить движение» — без сдвига. */
+
+.root {
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s linear 260ms;
+}
+
+.open {
+  pointer-events: auto;
+  visibility: visible;
+  transition: visibility 0s;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(17, 17, 17, 0.35);
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.open .overlay {
+  opacity: 1;
+  transition-duration: 300ms;
+}
+
+.panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(380px, 100%);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  transform: translateX(-100%);
+  transition: transform 240ms var(--ease-drawer);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+}
+
+.open .panel {
+  transform: translateX(0);
+  transition-duration: 380ms;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 8px 14px 24px;
+  padding-top: calc(14px + env(safe-area-inset-top, 0px));
+  border-bottom: 1px solid #ececec;
+}
+
+.heading {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #111;
+}
+
+.reset {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: #8a8a8a;
+  cursor: pointer;
+}
+
+.reset:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.close {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: #111;
+  cursor: pointer;
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.close:active {
+  transform: scale(0.9);
+}
+
+.body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 24px 24px;
+}
+
+.group {
+  padding: 20px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.group:last-child {
+  border-bottom: 0;
+}
+
+.groupTitle {
+  margin: 0 0 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #8a8a8a;
+}
+
+/* Двойной ползунок цены: два range-инпута поверх общей дорожки */
+.range {
+  position: relative;
+  height: 28px;
+  margin: 0 10px;
+}
+
+.rail,
+.fill {
+  position: absolute;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+}
+
+.rail {
+  left: 0;
+  right: 0;
+  background: #e6e6e6;
+}
+
+.fill {
+  background: #111;
+}
+
+.thumb {
+  position: absolute;
+  inset: 0;
+  width: calc(100% + 20px);
+  margin: 0 -10px;
+  height: 28px;
+  background: none;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.thumb::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid #111;
+  border-radius: 50%;
+  background: #fff;
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.thumb::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #111;
+  border-radius: 50%;
+  background: #fff;
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.thumb::-webkit-slider-runnable-track,
+.thumb::-moz-range-track {
+  background: none;
+}
+
+.thumb:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px rgba(17, 17, 17, 0.15);
+}
+
+.priceInputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.priceField {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  border-bottom: 1px solid #dcdcdc;
+  padding-bottom: 6px;
+  font-size: 13px;
+  color: #8a8a8a;
+}
+
+.priceField input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 16px;
+  color: #111;
+  background: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.priceField:focus-within {
+  border-color: #111;
+}
+
+.checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.check {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  font-size: 14px;
+  color: #111;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.check input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.box {
+  flex: none;
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #bdbdbd;
+  background: #fff;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.box::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 1px;
+  width: 5px;
+  height: 10px;
+  border: solid #fff;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg) scale(0.6);
+  opacity: 0;
+  transition: opacity 120ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.check input:checked + .box {
+  background: #111;
+  border-color: #111;
+}
+
+.check input:checked + .box::after {
+  opacity: 1;
+  transform: rotate(45deg) scale(1);
+}
+
+.check input:focus-visible + .box {
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}
+
+.footer {
+  padding: 16px 24px;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid #ececec;
+}
+
+.apply {
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  background: #111;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease;
+}
+
+.apply:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .apply:hover {
+    background: #2b2b2b;
+  }
+
+  .reset:not(:disabled):hover {
+    color: #111;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .open .panel {
+    transform: none;
+    transition: none;
+  }
+
+  .root:not(.open) .panel {
+    opacity: 0;
+  }
+}

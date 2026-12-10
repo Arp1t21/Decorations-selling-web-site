@@ -67,9 +67,6 @@ function Header() {
 
             <nav className={styles.leftGroup}>
               <Link to="/catalog" className={styles.navLink}>КАТАЛОГ</Link>
-              <Link to="/catalog?category=СКИДКИ" className={styles.navLink}>
-                СКИДКИ
-              </Link>
 
               <Link to="/favorites" className={styles.actionBtnText} aria-label="Избранные товары">
                 <Heart size={16} />
