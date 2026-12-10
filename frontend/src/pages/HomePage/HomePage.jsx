@@ -38,7 +38,6 @@ const HomePage = () => {
       {/* ── Первый экран: знак бренда на шампанском фоне ── */}
       <section className={styles.hero}>
         <div className={styles.heroInner}>
-          <span className={`eyebrow ${styles.heroEyebrow}`}>Ручная работа · Астана</span>
           <h1 className={styles.heroLogo}>
             <img src={aruStoneLogo} alt="Aru Stone" width="1235" height="209" fetchPriority="high" />
           </h1>
