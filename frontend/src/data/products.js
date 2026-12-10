@@ -34,6 +34,21 @@ export const products = [
     in_stock: true,
   },
   {
+    id: 2,
+    name: 'Колье из изумруда',
+    price: 60000,
+    category: 'КОЛЬЕ',
+    collection: 'БАЗОВАЯ',
+    material: 'Натуральный изумруд, позолоченные бусины',
+    description: 'Колье из натурального изумруда: гранёные бусины-кубики насыщенного зелёного цвета с позолоченными бусинами в центре. Ручная сборка.',
+    image: '/products/emerald-necklace-1.jpg',
+    images: [
+      '/products/emerald-necklace-1.jpg',
+      '/products/emerald-necklace-2.jpg',
+    ],
+    in_stock: true,
+  },
+  {
     id: 13,
     name: 'Подарочный сертификат на 25 000 ₸',
     price: 25000,

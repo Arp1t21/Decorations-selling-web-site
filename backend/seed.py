@@ -22,6 +22,19 @@ INITIAL_PRODUCTS = [
             "/products/garnet-necklace-2.jpg",
         ],
     },
+    {
+        "name": "Колье из изумруда",
+        "price": 60000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": "Натуральный изумруд, позолоченные бусины",
+        "description": "Колье из натурального изумруда: гранёные бусины-кубики насыщенного зелёного цвета с позолоченными бусинами в центре. Ручная сборка.",
+        "image": "/products/emerald-necklace-1.jpg",
+        "images": [
+            "/products/emerald-necklace-1.jpg",
+            "/products/emerald-necklace-2.jpg",
+        ],
+    },
 ]
 
 # Подарочные сертификаты: фирменные картинки лежат во frontend/public/certificates
@@ -106,6 +119,9 @@ async def _sync_certificates(db: AsyncSession) -> None:
 # Выполняется один раз (файл-отметка в uploads), чтобы последующие правки в админке не затирались.
 _NECKLACES_MARKER = UPLOAD_ROOT / ".necklaces_v1_done"
 _GARNET = INITIAL_PRODUCTS[0]
+_EMERALD = INITIAL_PRODUCTS[1]
+# Настоящие украшения магазина: их не трогает удаление демо-товаров.
+_REAL_PRODUCT_NAMES = [_GARNET["name"], _EMERALD["name"]]
 
 
 async def _sync_necklaces(db: AsyncSession) -> None:
@@ -186,7 +202,7 @@ async def _sync_necklace_photos(db: AsyncSession) -> None:
 
 
 # Демо-украшения удалены: на сайте остаются только настоящие товары
-# («Колье из граната») и подарочные сертификаты. Выполняется один раз.
+# (колье из граната и изумруда) и подарочные сертификаты. Выполняется один раз.
 _DEMO_CLEANUP_MARKER = UPLOAD_ROOT / ".demo_cleanup_v1_done"
 
 
@@ -196,7 +212,7 @@ async def _cleanup_demo_products(db: AsyncSession) -> None:
     result = await db.execute(
         select(Product).where(
             Product.category != "СЕРТИФИКАТЫ",
-            Product.name != _GARNET["name"],
+            Product.name.notin_(_REAL_PRODUCT_NAMES),
         )
     )
     removed = 0
@@ -211,6 +227,37 @@ async def _cleanup_demo_products(db: AsyncSession) -> None:
         _DEMO_CLEANUP_MARKER.write_text("ok", encoding="utf-8")
     except OSError as exc:
         logger.warning(f"Не удалось сохранить отметку удаления демо-товаров: {exc}")
+
+
+# «Колье из изумруда»: добавляется в уже работающую базу один раз.
+# Если администратор потом удалит товар, при перезапуске он не вернётся.
+_EMERALD_MARKER = UPLOAD_ROOT / ".emerald_necklace_v1_done"
+
+
+async def _add_emerald_necklace(db: AsyncSession) -> None:
+    if _EMERALD_MARKER.exists():
+        return
+    result = await db.execute(select(Product).where(Product.name == _EMERALD["name"]))
+    if result.scalars().first() is None:
+        product = Product(
+            name=_EMERALD["name"],
+            price=_EMERALD["price"],
+            category=_EMERALD["category"],
+            collection=_EMERALD["collection"],
+            material=_EMERALD["material"],
+            description=_EMERALD["description"],
+            image=_EMERALD["image"],
+            in_stock=True,
+        )
+        product.images = _EMERALD["images"]
+        db.add(product)
+        await db.commit()
+        logger.info("Добавлено «Колье из изумруда»")
+    try:
+        _EMERALD_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _EMERALD_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку добавления колье из изумруда: {exc}")
 
 
 _URL_REPLACEMENTS = {
@@ -296,3 +343,4 @@ async def seed_data(db: AsyncSession):
     await _sync_necklaces(db)
     await _sync_necklace_photos(db)
     await _cleanup_demo_products(db)
+    await _add_emerald_necklace(db)
