@@ -9,12 +9,13 @@
 # Поддерживает обе схемы из DEPLOYMENT_GUIDE.md: systemd-служба arustone и Docker.
 # Если новых коммитов нет — ничего не делает.
 #
-# Установка: sudo bash /var/www/arustone/deploy/install-auto-update.sh
+# Установка: sudo bash <папка сайта>/deploy/install-auto-update.sh
 # Журнал:    /var/log/arustone-auto-update.log
 
 set -euo pipefail
 
-APP_DIR="${APP_DIR:-/var/www/arustone}"
+# Папка сайта — та, где лежит этот скрипт (на уровень выше deploy/)
+APP_DIR="${APP_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 BRANCH="${BRANCH:-main}"
 SERVICE="${SERVICE:-arustone}"
 LOCK_FILE="/tmp/arustone-auto-update.lock"
@@ -66,7 +67,11 @@ fi
 if [ "$USE_DOCKER" = 1 ]; then
   if [ "$FRONT_CHANGED" = 1 ] || [ "$BACK_CHANGED" = 1 ]; then
     log "Docker: пересборка контейнеров"
-    docker compose up -d --build
+    if docker compose version >/dev/null 2>&1; then
+      docker compose up -d --build
+    else
+      docker-compose up -d --build
+    fi
   fi
 else
   if [ "$FRONT_CHANGED" = 1 ]; then

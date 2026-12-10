@@ -2,7 +2,7 @@
 # Включает автообновление сайта: сервер каждые 2 минуты проверяет GitHub
 # и сам выкладывает новые изменения.
 #
-#   Включить:  sudo bash /var/www/arustone/deploy/install-auto-update.sh
+#   Включить:  sudo bash <папка сайта>/deploy/install-auto-update.sh  (например /opt/arustone)
 #   Выключить: sudo rm /etc/cron.d/arustone-auto-update
 #   Журнал:    tail -n 30 /var/log/arustone-auto-update.log
 
