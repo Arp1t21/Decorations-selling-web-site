@@ -10,17 +10,18 @@ from .models import Product, User
 
 INITIAL_PRODUCTS = [
     {
-        "name": "Позолоченное колье с шарами БАЗОВАЯ",
-        "price": 29900,
-        "old_price": 36000,
-        "discount_percent": 17,
+        "name": "Колье из граната",
+        "price": 50000,
         "category": "КОЛЬЕ",
         "collection": "БАЗОВАЯ",
-        "material": "Латунь, гальваническое золочение 24К",
-        "length": "45 см + 5 см удлинитель",
-        "weight": "18 г",
-        "description": "Изящное длинное колье с подвесными сферами из натурального латунного сплава с гальваническим золочением 24 карата. Ручная сборка.",
-        "image": "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&h=700&fit=crop",
+        "material": "Натуральный гранат, позолоченные бусины",
+        "description": "Колье из натурального граната с огранкой и позолоченными бусинами. Глубокий винный цвет камня красиво играет на свету. Ручная сборка.",
+        "image": "/products/garnet-necklace-1.jpg",
+        "images": [
+            "/products/garnet-necklace-1.jpg",
+            "/products/garnet-necklace-2.jpg",
+            "/products/garnet-necklace-3.jpg",
+        ],
     },
     {
         "name": "Позолоченные серьги с малахитом",
@@ -76,17 +77,6 @@ INITIAL_PRODUCTS = [
         "weight": "14 г",
         "description": "Фактурное кольцо из ювелирного сплава с крупным натуральным кристаллом раухтопаза необработанной природной формы.",
         "image": "https://images.unsplash.com/photo-1603561591411-07134e71a2a9?w=600&h=700&fit=crop",
-    },
-    {
-        "name": "Колье-чокер из барочного жемчуга БАРОККО",
-        "price": 42000,
-        "category": "КОЛЬЕ",
-        "collection": "БАРОККО",
-        "material": "Крупный барочный жемчуг, замок-тогл с позолотой 24К",
-        "length": "40 см",
-        "weight": "38 г",
-        "description": "Эксклюзивное колье из крупного барочного жемчуга неправильной формы с позолоченным замком-тоглом.",
-        "image": "https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=600&h=700&fit=crop",
     },
     {
         "name": "Браслет манжета с черным ониксом АР-ДЕКО",
@@ -247,6 +237,65 @@ async def _sync_certificates(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку обновления сертификатов: {exc}")
 
 
+# Колье из граната вместо «Позолоченного колье с шарами», чокер из барочного жемчуга убран.
+# Выполняется один раз (файл-отметка в uploads), чтобы последующие правки в админке не затирались.
+_NECKLACES_MARKER = UPLOAD_ROOT / ".necklaces_v1_done"
+_GARNET = INITIAL_PRODUCTS[0]
+
+
+async def _sync_necklaces(db: AsyncSession) -> None:
+    if _NECKLACES_MARKER.exists():
+        return
+
+    changed = 0
+    result = await db.execute(select(Product).where(Product.name == _GARNET["name"]))
+    garnet = result.scalars().first()
+
+    if garnet is None:
+        result = await db.execute(
+            select(Product).where(Product.name.startswith("Позолоченное колье с шарами"))
+        )
+        garnet = result.scalars().first()
+        if garnet is None:
+            garnet = Product(name=_GARNET["name"], price=_GARNET["price"],
+                             category=_GARNET["category"], collection=_GARNET["collection"],
+                             image=_GARNET["image"])
+            db.add(garnet)
+        garnet.name = _GARNET["name"]
+        garnet.price = _GARNET["price"]
+        garnet.old_price = None
+        garnet.discount_percent = None
+        garnet.category = _GARNET["category"]
+        garnet.collection = _GARNET["collection"]
+        garnet.material = _GARNET["material"]
+        garnet.length = None
+        garnet.weight = None
+        garnet.size = None
+        garnet.description = _GARNET["description"]
+        garnet.image = _GARNET["image"]
+        garnet.images = _GARNET["images"]
+        garnet.in_stock = True
+        garnet.expected_date = None
+        changed += 1
+
+    result = await db.execute(
+        select(Product).where(Product.name.startswith("Колье-чокер из барочного жемчуга"))
+    )
+    for old in result.scalars().all():
+        await db.delete(old)
+        changed += 1
+
+    if changed:
+        await db.commit()
+        logger.info(f"Колье обновлены: {changed} изменений")
+
+    try:
+        _NECKLACES_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _NECKLACES_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку обновления колье: {exc}")
+
+
 _URL_REPLACEMENTS = {
     "https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop",
     "https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop",
@@ -299,7 +348,7 @@ async def seed_data(db: AsyncSession):
                 image=p["image"],
                 in_stock=True,
             )
-            product_obj.images = [p["image"]]
+            product_obj.images = p.get("images") or [p["image"]]
             db.add(product_obj)
         await db.commit()
         logger.info(
@@ -327,3 +376,4 @@ async def seed_data(db: AsyncSession):
             logger.info(f"В каталоге уже содержится {len(existing_products)} товаров")
 
     await _sync_certificates(db)
+    await _sync_necklaces(db)

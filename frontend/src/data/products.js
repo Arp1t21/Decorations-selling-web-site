@@ -20,23 +20,17 @@ export const collections = [
 export const products = [
   {
     id: 1,
-    name: 'Позолоченное колье с шарами БАЗОВАЯ',
-    price: 29900,
-    old_price: 36000,
-    discount_percent: 17,
+    name: 'Колье из граната',
+    price: 50000,
     category: 'КОЛЬЕ',
     collection: 'БАЗОВАЯ',
-    description: 'Изящное длинное колье с подвесными сферами из натурального латунного сплава с гальваническим золочением 24 карата. Ручная сборка.',
-    material: 'Латунь, гальваническое золочение 24 карата',
-    weight: '32 г',
-    length: '55 см (+5 см удлинитель)',
-    size: 'Универсальный',
-    extra_details: 'Замок: фирменный карабин с позолотой Aru Stone',
-    image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&h=700&fit=crop',
+    material: 'Натуральный гранат, позолоченные бусины',
+    description: 'Колье из натурального граната с огранкой и позолоченными бусинами. Глубокий винный цвет камня красиво играет на свету. Ручная сборка.',
+    image: '/products/garnet-necklace-1.jpg',
     images: [
-      'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&h=700&fit=crop',
-      'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600&h=700&fit=crop',
-      'https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=600&h=700&fit=crop'
+      '/products/garnet-necklace-1.jpg',
+      '/products/garnet-necklace-2.jpg',
+      '/products/garnet-necklace-3.jpg',
     ],
     in_stock: true,
   },
@@ -134,20 +128,6 @@ export const products = [
     images: [
       'https://images.unsplash.com/photo-1603561591411-07134e71a2a9?w=600&h=700&fit=crop',
       'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=600&h=700&fit=crop'
-    ],
-    in_stock: true,
-  },
-  {
-    id: 7,
-    name: 'Колье-чокер из барочного жемчуга БАРОККО',
-    price: 42000,
-    category: 'КОЛЬЕ',
-    collection: 'БАРОККО',
-    description: 'Эксклюзивное колье из крупного барочного жемчуга неправильной формы с позолоченным замком-тоглом.',
-    image: 'https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=600&h=700&fit=crop',
-    images: [
-      'https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=600&h=700&fit=crop',
-      'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&h=700&fit=crop'
     ],
     in_stock: true,
   },
