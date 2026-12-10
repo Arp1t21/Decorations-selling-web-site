@@ -93,10 +93,7 @@ function Header() {
   return (
     <>
       <div className={styles.announce}>
-        <p>
-          Бесплатная доставка по Астане от 50 000 ₸
-          <span className={styles.announceExtra}> · По Казахстану — СДЭК и Рика</span>
-        </p>
+<p>Бесплатная доставка по Астане от 50 000 ₸</p>
       </div>
 
       <header

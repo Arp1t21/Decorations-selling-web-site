@@ -7,6 +7,8 @@
 }
 
 .announce p {
+  margin: 0 auto;
+  text-align: center;
   font-size: 0.66rem;
   font-weight: 400;
   letter-spacing: 0.14em;
@@ -447,9 +449,6 @@
     letter-spacing: 0.1em;
   }
 
-  .announceExtra {
-    display: none;
-  }
 
   .bar {
     height: 64px;
