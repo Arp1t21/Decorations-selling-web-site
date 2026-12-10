@@ -99,6 +99,12 @@
 .logo img {
   width: auto;
   height: 24px;
+  transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out);
+}
+
+.logoHidden img {
+  opacity: 0;
+  transform: translateY(4px);
 }
 
 .right {

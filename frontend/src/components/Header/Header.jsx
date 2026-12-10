@@ -6,7 +6,7 @@ import { useFavorites } from '../../context/FavoritesContext';
 import { useAuth } from '../../context/AuthContext';
 import { categories as allCategories } from '../../data/products';
 import { useStorefrontProducts, categoryTitle, cardSrc } from '../../utils/useStorefront';
-import aruStoneLogo from '../../assets/AruStone.png';
+import aruStoneLogo from '../../assets/aru-stone-logo.svg';
 import styles from './Header.module.css';
 
 const PHONE = '+7 (775) 999-91-52';
@@ -23,6 +23,9 @@ function Header() {
   const [menuOpen, setMenuOpen] = useState(false); // мобильное меню
   const [megaOpen, setMegaOpen] = useState(false); // выпадающее меню «Украшения» на компьютере
   const [scrolled, setScrolled] = useState(false);
+  // На главной крупный логотип стоит на первом экране — в шапке он появляется после прокрутки
+  const isHome = location.pathname === '/';
+  const [pastHero, setPastHero] = useState(!isHome);
   const headerRef = useRef(null);
   const closeTimer = useRef(null);
 
@@ -39,11 +42,14 @@ function Header() {
   }, []);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      setPastHero(!isHome || window.scrollY > window.innerHeight * 0.32);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [isHome]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -135,8 +141,12 @@ function Header() {
             </div>
           </nav>
 
-          <Link to="/" className={styles.logo} aria-label="Aru Stone — на главную">
-            <img src={aruStoneLogo} alt="Aru Stone" width="1231" height="205" />
+          <Link
+            to="/"
+            className={`${styles.logo} ${pastHero || menuOpen ? '' : styles.logoHidden}`}
+            aria-label="Aru Stone — на главную"
+          >
+            <img src={aruStoneLogo} alt="Aru Stone" width="1235" height="209" />
           </Link>
 
           <div className={styles.right}>

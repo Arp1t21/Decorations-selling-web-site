@@ -2,10 +2,10 @@ import { Link } from 'react-router-dom';
 import CatalogCard from '../../components/CatalogCard/CatalogCard';
 import { useStorefrontProducts, productSrcSet } from '../../utils/useStorefront';
 import { handleImageError } from '../../utils/imageFallback';
+import aruStoneLogo from '../../assets/aru-stone-logo.svg';
 import styles from './HomePage.module.css';
 
 // Снимки собственных украшений магазина (папка public/products)
-const HERO_IMAGE = '/products/garnet-crystal-necklace-3.jpg';
 const CRAFT_IMAGE = '/products/amethyst-necklace-2.jpg';
 const CRAFT_IMAGE_SMALL = '/products/emerald-necklace-2.jpg';
 const GIFT_IMAGE = '/certificates/certificate-100000.jpg';
@@ -35,20 +35,15 @@ const HomePage = () => {
 
   return (
     <div className={styles.page}>
-      {/* ── Первый экран ── */}
+      {/* ── Первый экран: знак бренда на шампанском фоне ── */}
       <section className={styles.hero}>
-        <div className={styles.heroText}>
+        <div className={styles.heroInner}>
           <span className={`eyebrow ${styles.heroEyebrow}`}>Ручная работа · Астана</span>
-          <h1 className={styles.heroTitle}>
-            <span className={styles.heroLine}>Камни,</span>
-            <span className={styles.heroLine}>
-              собранные <em>вручную</em>
-            </span>
+          <h1 className={styles.heroLogo}>
+            <img src={aruStoneLogo} alt="Aru Stone" width="1235" height="209" fetchPriority="high" />
           </h1>
-          <p className={styles.heroLead}>
-            Колье из граната, изумруда, аметиста и коралла с позолоченными деталями. Каждое изделие
-            собирается вручную, бусина за бусиной.
-          </p>
+          <span className={styles.heroRule} aria-hidden="true" />
+          <p className={styles.heroLead}>Украшения ручной работы из натуральных камней</p>
           <div className={styles.heroActions}>
             <Link to="/catalog" className="btn">
               Смотреть коллекцию
@@ -58,17 +53,7 @@ const HomePage = () => {
             </Link>
           </div>
         </div>
-
-        <div className={styles.heroMedia}>
-          <Photo
-            src={HERO_IMAGE}
-            alt="Колье из граната с подвеской из горного хрусталя"
-            sizes="(max-width: 900px) 100vw, 58vw"
-            eager
-            reveal={false}
-            className={styles.heroImg}
-          />
-        </div>
+        <span className={styles.scrollCue} aria-hidden="true" />
       </section>
 
       {/* ── Манифест ── */}

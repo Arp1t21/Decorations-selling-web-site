@@ -4,81 +4,83 @@
 
 /* ═══ Первый экран ═══════════════════════════════ */
 .hero {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+  place-items: center;
   min-height: calc(100svh - var(--site-header-h, 84px) - 34px);
-  max-height: 1000px;
+  max-height: 960px;
+  padding: 5rem var(--gutter) 6rem;
+  background: var(--champagne);
+  text-align: center;
+  overflow: hidden;
 }
 
-.heroText {
+.heroInner {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 4rem clamp(2rem, 5vw, 5.5rem) 4rem var(--gutter);
+  align-items: center;
 }
 
 .heroEyebrow {
+  color: var(--espresso-soft);
   animation: rise 900ms var(--ease-out) 150ms backwards;
 }
 
-.heroTitle {
-  margin-top: 1.75rem;
-  font-size: clamp(3.2rem, 6.2vw, 6.4rem);
-  font-weight: 300;
-  line-height: 0.98;
-  letter-spacing: -0.025em;
+.heroLogo {
+  margin-top: clamp(2rem, 4vw, 3rem);
+  line-height: 0;
 }
 
-.heroTitle em {
-  font-style: italic;
-  font-weight: 300;
+.heroLogo img {
+  width: clamp(260px, 56vw, 760px);
+  height: auto;
+  animation: hero-logo 1600ms var(--ease-out) 250ms backwards;
 }
 
-.heroLine {
+.heroRule {
   display: block;
-  animation: rise 1100ms var(--ease-out) backwards;
-}
-
-.heroLine:nth-child(1) {
-  animation-delay: 250ms;
-}
-
-.heroLine:nth-child(2) {
-  animation-delay: 380ms;
+  width: 64px;
+  height: 1px;
+  margin-top: clamp(2.25rem, 4vw, 3rem);
+  background: var(--espresso);
+  opacity: 0.45;
+  transform-origin: center;
+  animation: rule 1200ms var(--ease-out) 700ms backwards;
 }
 
 .heroLead {
-  max-width: 38ch;
-  margin-top: 2rem;
-  font-size: 0.95rem;
-  line-height: 1.75;
-  color: var(--espresso-soft);
-  animation: rise 1000ms var(--ease-out) 520ms backwards;
+  max-width: 34ch;
+  margin-top: 1.75rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--espresso);
+  animation: rise 1000ms var(--ease-out) 850ms backwards;
 }
 
 .heroActions {
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
-  gap: 1.5rem 2.25rem;
-  margin-top: 2.75rem;
-  animation: rise 1000ms var(--ease-out) 640ms backwards;
+  gap: 1.5rem 2.5rem;
+  margin-top: clamp(2.5rem, 4vw, 3.25rem);
+  animation: rise 1000ms var(--ease-out) 1000ms backwards;
 }
 
-.heroMedia {
-  position: relative;
-  overflow: hidden;
-  background: var(--ivory-deep);
-}
-
-.heroImg {
+/* Тонкая линия внизу экрана — подсказка «листайте» */
+.scrollCue {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 45%;
-  animation: hero-image 1800ms var(--ease-out) backwards;
+  left: 50%;
+  bottom: 0;
+  width: 1px;
+  height: 56px;
+  background: var(--espresso);
+  opacity: 0.35;
+  transform-origin: top center;
+  animation: cue 2600ms var(--ease-in-out) 1600ms infinite backwards;
 }
 
 @keyframes rise {
@@ -88,10 +90,35 @@
   }
 }
 
-@keyframes hero-image {
+@keyframes hero-logo {
   from {
     opacity: 0;
-    transform: scale(1.06);
+    transform: scale(0.97);
+  }
+}
+
+@keyframes rule {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top center;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top center;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: bottom center;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom center;
   }
 }
 
@@ -334,39 +361,22 @@
 
 @media (max-width: 900px) {
   .hero {
-    grid-template-columns: 1fr;
-    min-height: 0;
-    max-height: none;
+    min-height: calc(88svh - var(--site-header-h, 64px));
+    padding: 4rem var(--gutter) 5rem;
   }
 
-  .heroMedia {
-    order: -1;
-    aspect-ratio: 4 / 5;
-  }
-
-  .heroText {
-    padding: 2.75rem var(--gutter) 4rem;
-  }
-
-  .heroTitle {
-    margin-top: 1.25rem;
-    font-size: clamp(2.9rem, 12vw, 4.2rem);
-  }
-
-  .heroLead {
-    margin-top: 1.4rem;
+  .heroLogo img {
+    width: min(82vw, 420px);
   }
 
   .heroActions {
-    margin-top: 2rem;
+    flex-direction: column;
+    width: 100%;
+    max-width: 340px;
   }
 
   .heroActions :global(.btn) {
     width: 100%;
-  }
-
-  .heroActions :global(.link-line) {
-    margin: 0 auto;
   }
 
   .craft {
@@ -415,10 +425,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .heroEyebrow,
-  .heroLine,
+  .heroLogo img,
+  .heroRule,
   .heroLead,
   .heroActions,
-  .heroImg {
+  .scrollCue {
     animation: none;
   }
 }
