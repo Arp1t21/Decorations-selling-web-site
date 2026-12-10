@@ -75,8 +75,10 @@ function preloadPage(pathname) {
   return Promise.resolve(loader()).catch(() => {});
 }
 
-// Длительность угасания старой страницы
-const EXIT_MS = 340;
+// Смена страницы как на сайтах ювелирных домов: старая гаснет (EXIT_MS),
+// короткая пауза с линией загрузки (HOLD_MS), затем новая медленно проявляется.
+const EXIT_MS = 480;
+const HOLD_MS = 160;
 
 
 // Тонкая полоска загрузки сверху при переходе между страницами — как на обычных сайтах.
@@ -113,19 +115,14 @@ function AppLayout() {
       setLeaving(false);
       return undefined;
     }
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const swap = () => {
       setShown(location);
       setLeaving(false);
       window.scrollTo(0, 0);
     };
-    if (reduce) {
-      swap();
-      return undefined;
-    }
     setLeaving(true);
     let done = false;
-    const minDelay = new Promise((r) => setTimeout(r, EXIT_MS));
+    const minDelay = new Promise((r) => setTimeout(r, EXIT_MS + HOLD_MS));
     // Ждём, пока старая страница погаснет и код новой загрузится (не дольше 1,2 с)
     const ready = Promise.race([preloadPage(location.pathname), new Promise((r) => setTimeout(r, 1200))]);
     Promise.all([minDelay, ready]).then(() => {
