@@ -182,6 +182,21 @@ export const products = [
     in_stock: true,
   },
   {
+    id: 12,
+    name: 'Длинное колье с жемчугом и бирюзой',
+    price: 200000,
+    category: 'КОЛЬЕ',
+    collection: 'БАЗОВАЯ',
+    material: 'Жемчуг, бирюза, золотистая цепочка',
+    description: 'Длинная золотистая цепочка с жемчугом, бусинами бирюзы и блестящими шариками. Можно носить одной длинной нитью или сложить в два ряда, как на фото. Собрано вручную.',
+    image: '/products/pearl-turquoise-necklace-1.jpg',
+    images: [
+      '/products/pearl-turquoise-necklace-1.jpg',
+      '/products/pearl-turquoise-necklace-2.jpg',
+    ],
+    in_stock: true,
+  },
+  {
     id: 13,
     name: 'Подарочный сертификат на 25 000 ₸',
     price: 25000,
