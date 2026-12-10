@@ -88,6 +88,26 @@ INITIAL_PRODUCTS = [
             "/products/garnet-crystal-necklace-3.jpg",
         ],
     },
+    {
+        "name": "Длинное колье из коралла",
+        "price": 80000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": "Коралл",
+        "description": "Длинное колье из круглых бусин коралла насыщенного красно-кораллового цвета. Можно носить в несколько рядов или завязать узлом, как на фото. Ручная сборка.",
+        "image": "/products/coral-long-necklace-1.jpg",
+        "images": ["/products/coral-long-necklace-1.jpg"],
+    },
+    {
+        "name": "Колье из коралла",
+        "price": 70000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": "Коралл, позолоченные бусины",
+        "description": "Колье из гранёных бусин коралла: к центру бусины крупнее и чередуются с позолоченными бусинами. Ручная сборка.",
+        "image": "/products/coral-necklace-1.jpg",
+        "images": ["/products/coral-necklace-1.jpg"],
+    },
 ]
 
 # Подарочные сертификаты: фирменные картинки лежат во frontend/public/certificates
@@ -177,6 +197,8 @@ _SPINEL = INITIAL_PRODUCTS[2]
 _TURQUOISE = INITIAL_PRODUCTS[3]
 _AMETHYST = INITIAL_PRODUCTS[4]
 _GARNET_CRYSTAL = INITIAL_PRODUCTS[5]
+_CORAL_LONG = INITIAL_PRODUCTS[6]
+_CORAL = INITIAL_PRODUCTS[7]
 # Настоящие украшения магазина: их не трогает удаление демо-товаров.
 _REAL_PRODUCT_NAMES = [p["name"] for p in INITIAL_PRODUCTS if p["category"] != "СЕРТИФИКАТЫ"]
 
@@ -294,6 +316,8 @@ _NEW_PRODUCTS = [
     (_TURQUOISE, UPLOAD_ROOT / ".turquoise_necklace_v1_done"),
     (_AMETHYST, UPLOAD_ROOT / ".amethyst_necklace_v1_done"),
     (_GARNET_CRYSTAL, UPLOAD_ROOT / ".garnet_crystal_necklace_v1_done"),
+    (_CORAL_LONG, UPLOAD_ROOT / ".coral_long_necklace_v1_done"),
+    (_CORAL, UPLOAD_ROOT / ".coral_necklace_v1_done"),
 ]
 
 
