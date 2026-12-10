@@ -42,7 +42,7 @@
 }
 
 .brandWord {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: var(--font-serif);
   font-size: 1.2rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -201,7 +201,7 @@
 }
 
 .metricValue {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: var(--font-serif);
   font-size: 1.65rem;
   font-weight: 500;
   color: #1c1917;
@@ -297,7 +297,7 @@
   border: 1px solid #d6d3d1;
   border-radius: 2px;
   background: #ffffff;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.85rem;
   color: #1c1917;
 }
@@ -312,7 +312,7 @@
   border: 1px solid #d6d3d1;
   border-radius: 2px;
   background: #ffffff;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.82rem;
   color: #1c1917;
   cursor: pointer;
@@ -674,7 +674,7 @@
 }
 
 .orderAmountTotal {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: var(--font-serif);
   font-size: 1.15rem;
   font-weight: 600;
   color: #1c1917;
@@ -719,7 +719,7 @@
   border: none;
   background: transparent;
   padding: 0.48rem 0.65rem 0.48rem 0.45rem;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.78rem;
   font-weight: 500;
   color: #1c1917;
@@ -766,7 +766,7 @@
 }
 
 .modalTitle {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: var(--font-serif);
   font-size: 1.35rem;
   font-weight: 500;
   color: #1c1917;
@@ -944,7 +944,7 @@
   padding: 0.62rem 0.8rem;
   border: 1px solid #d6d3d1;
   border-radius: 2px;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.85rem;
   color: #1c1917;
   background: #ffffff;
@@ -1043,7 +1043,7 @@
 }
 
 .confirmTitle {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: var(--font-serif);
   font-size: 1.25rem;
   font-weight: 500;
   color: #1c1917;

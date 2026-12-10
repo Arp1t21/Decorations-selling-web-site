@@ -6,6 +6,8 @@ import { AuthProvider } from './context/AuthContext';
 import Header from './components/Header/Header';
 import Footer from './components/Footer/Footer';
 import NotificationBanner from './components/NotificationBanner/NotificationBanner';
+import CartDrawer from './components/CartDrawer/CartDrawer';
+import { useRevealOnScroll } from './utils/reveal';
 
 const HomePage = lazy(() => import('./pages/HomePage/HomePage'));
 const CatalogPage = lazy(() => import('./pages/CatalogPage/CatalogPage'));
@@ -43,15 +45,14 @@ function RouteProgress() {
 
 function PageFallback() {
   return (
-    <div style={{ padding: '4rem 1.5rem', textAlign: 'center', color: '#78716c', fontSize: '0.9rem' }}>
-      Загрузка...
-    </div>
+    <div style={{ minHeight: '70vh' }} aria-busy="true" />
   );
 }
 
 function AppLayout() {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/admin');
+  useRevealOnScroll();
 
   return (
     <div className="app">
@@ -87,6 +88,7 @@ function AppLayout() {
         </div>
       </main>
       {!isAdminRoute && <Footer />}
+      {!isAdminRoute && <CartDrawer />}
     </div>
   );
 }

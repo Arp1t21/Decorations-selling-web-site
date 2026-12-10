@@ -13,11 +13,7 @@ import {
   collections as defaultCollections 
 } from '../../services/api';
 import { 
-  ShoppingBag, 
-  ArrowLeft, 
   Check, 
-  Sparkles, 
-  Truck, 
   ShieldCheck, 
   Heart, 
   Pencil, 
@@ -32,7 +28,9 @@ import {
   Star,
   GripVertical
 } from 'lucide-react';
-import ProductCard from '../../components/ProductCard/ProductCard';
+import CatalogCard from '../../components/CatalogCard/CatalogCard';
+import ProductGallery from './ProductGallery';
+import { categoryTitle } from '../../utils/useStorefront';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
 import { formatPrice, formatExpectedDate } from '../../utils/format';
 import styles from './ProductPage.module.css';
@@ -41,7 +39,7 @@ const ProductPage = () => {
   const { id } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { addToCart } = useCart();
+  const { addToCart, openCart } = useCart();
   const { isFavorite, toggleFavorite } = useFavorites();
   const { isAdmin } = useAuth();
 
@@ -85,6 +83,9 @@ const ProductPage = () => {
   const [feedbackMessage, setFeedbackMessage] = useState({ type: '', text: '' });
 
   const multiFileInputRef = useRef(null);
+  const buyRef = useRef(null);
+  const [showStickyBuy, setShowStickyBuy] = useState(false);
+  const [openSection, setOpenSection] = useState('details');
 
   useEffect(() => {
     let active = true;
@@ -113,6 +114,18 @@ const ProductPage = () => {
       active = false;
     };
   }, [id, isEditFromUrl]);
+
+  // Нижняя панель покупки на телефоне: появляется, когда основная кнопка ушла с экрана
+  useEffect(() => {
+    const el = buyRef.current;
+    if (!el || !('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver(
+      ([entry]) => setShowStickyBuy(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+      { threshold: 0 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [loadingProduct, isEditing, id]);
 
   const product = directProduct || productsList.find((p) => p.id === parseInt(id, 10));
 
@@ -185,6 +198,7 @@ const ProductPage = () => {
     if (addToCart(product, quantity)) {
       setAdded(true);
       setTimeout(() => setAdded(false), 2000);
+      openCart();
     }
   };
 
@@ -472,21 +486,26 @@ const ProductPage = () => {
     // Сертификаты не подмешиваем к украшениям, только к другим сертификатам
     .filter(p => (p.category === 'СЕРТИФИКАТЫ') === (product.category === 'СЕРТИФИКАТЫ'))
     .sort((a, b) => (product.category === 'СЕРТИФИКАТЫ' ? a.price - b.price : 0))
-    .slice(0, 3);
+    .slice(0, 4);
 
   return (
     <div className={styles.page}>
-      <div className={styles.breadcrumb}>
+      <nav className={styles.breadcrumb} aria-label="Навигация">
         <Link to="/catalog" className={styles.backLink}>
-          <ArrowLeft size={16} /> Назад в каталог
+          Каталог
         </Link>
         <span className={styles.divider}>/</span>
         {canEdit ? (
           <span className={styles.editingTag}>[Режим редактирования товара]</span>
         ) : (
-          <span className={styles.currentCategory}>{product.category}</span>
+          <Link
+            to={`/catalog?category=${encodeURIComponent(product.category)}`}
+            className={styles.currentCategory}
+          >
+            {categoryTitle(product.category)}
+          </Link>
         )}
-      </div>
+      </nav>
 
       {/* Сообщения обратной связи */}
       {feedbackMessage.text && (
@@ -499,6 +518,10 @@ const ProductPage = () => {
       <div className={styles.productLayout}>
         {/* Изображение товара и галерея до 10 фотографий */}
         <div className={styles.imageCol}>
+          {!canEdit ? (
+            <ProductGallery images={productImages} name={product.name} outOfStock={isOutOfStock} />
+          ) : (
+          <>
           <div className={styles.mainImageContainer}>
             <img 
               src={activeMainImage || FALLBACK_JEWELRY_IMAGE} 
@@ -554,6 +577,8 @@ const ProductPage = () => {
                 </button>
               ))}
             </div>
+          )}
+          </>
           )}
 
           {/* В режиме редактирования: менеджер фотографий с поддержкой DRAG & DROP перетаскивания */}
@@ -957,124 +982,62 @@ const ProductPage = () => {
                ОБЫЧНЫЙ ВИД СТРАНИЦЫ ТОВАРА ДЛЯ ПОКУПАТЕЛЕЙ
                ======================================================== */
             <>
-              <div className={styles.collection}>Коллекция: {product.collection}</div>
               <h1 className={styles.productName}>{product.name}</h1>
-              
-              {/* Блок цены с поддержкой скидок */}
+
+              {/* Цена (со скидкой, если она есть) */}
               <div className={styles.priceContainer}>
                 <span className={`${styles.price} ${hasProductDiscount ? styles.priceWithDiscount : ''}`}>
                   {formatPrice(product.price)}
                 </span>
                 {hasProductDiscount && product.old_price && (
-                  <div className={styles.discountMetaInline}>
+                  <span className={styles.discountMetaInline}>
                     <span className={styles.oldPrice}>{formatPrice(product.old_price)}</span>
-                    <span className={styles.discountBadge}>-{productDiscountPercent}%</span>
-                  </div>
+                    <span className={styles.discountBadge}>−{productDiscountPercent}%</span>
+                  </span>
                 )}
               </div>
-              {hasProductDiscount && product.old_price && (
-                <div className={styles.savingsNotice}>
-                  Экономия: <strong>{formatPrice(product.old_price - product.price)}</strong>
-                </div>
-              )}
 
-              {/* Лейбл об отсутствии товара и дате поступления */}
+              {product.material && <p className={styles.materialLine}>{product.material}</p>}
+
+              <p className={styles.description}>
+                {product.description ||
+                  'Украшение ручной работы из натуральных камней с позолоченной фурнитурой.'}
+              </p>
+
+              {/* Нет в наличии — дата поступления */}
               {isOutOfStock && (
                 <div className={styles.outOfStockNoticeCard}>
-                  <div className={styles.outOfStockCardHeader}>
-                    <Clock size={18} className={styles.clockIconLarge} />
-                    <span className={styles.outOfStockStatusTitle}>ВРЕМЕННО НЕТ В НАЛИЧИИ</span>
-                  </div>
-                  {product.expected_date ? (
-                    <p className={styles.expectedDateInfoText}>
-                      Ожидаемая дата поступления в продажу: <strong>{formatExpectedDate(product.expected_date)}</strong>
-                    </p>
-                  ) : (
-                    <p className={styles.expectedDateInfoText}>
-                      Изделие находится в мастерской. Скоро будет доступно к заказу.
-                    </p>
-                  )}
-                </div>
-              )}
-              
-              <div className={styles.description}>
-                {product.description || 'Изысканное дизайнерское украшение ручной работы из натуральных полудрагоценных камней.'}
-              </div>
-
-              {/* Характеристики изделия (Материал, Вес, Длина, Размер, Другое) */}
-              {hasSpecifications && (
-                <div className={styles.specificationsCard}>
-                  <h3 className={styles.specificationsHeading}>Характеристики изделия</h3>
-                  <div className={styles.specificationsList}>
-                    {product.material && (
-                      <div className={styles.specRow}>
-                        <span className={styles.specKey}>Материал</span>
-                        <span className={styles.specDots}></span>
-                        <span className={styles.specVal}>{product.material}</span>
-                      </div>
+                  <Clock size={16} strokeWidth={1.25} />
+                  <p>
+                    {product.expected_date ? (
+                      <>
+                        Временно нет в наличии. Ожидается{' '}
+                        <strong>{formatExpectedDate(product.expected_date)}</strong>.
+                      </>
+                    ) : (
+                      'Временно нет в наличии — изделие в мастерской и скоро вернётся.'
                     )}
-                    {product.weight && (
-                      <div className={styles.specRow}>
-                        <span className={styles.specKey}>Вес</span>
-                        <span className={styles.specDots}></span>
-                        <span className={styles.specVal}>{product.weight}</span>
-                      </div>
-                    )}
-                    {product.length && (
-                      <div className={styles.specRow}>
-                        <span className={styles.specKey}>Длина</span>
-                        <span className={styles.specDots}></span>
-                        <span className={styles.specVal}>{product.length}</span>
-                      </div>
-                    )}
-                    {product.size && (
-                      <div className={styles.specRow}>
-                        <span className={styles.specKey}>Размер</span>
-                        <span className={styles.specDots}></span>
-                        <span className={styles.specVal}>{product.size}</span>
-                      </div>
-                    )}
-                    {product.extra_details && (
-                      <div className={styles.specRow}>
-                        <span className={styles.specKey}>Дополнительно</span>
-                        <span className={styles.specDots}></span>
-                        <span className={styles.specVal}>{product.extra_details}</span>
-                      </div>
-                    )}
-                  </div>
+                  </p>
                 </div>
               )}
 
-              <div className={styles.features}>
-                <div className={styles.featureItem}>
-                  <Sparkles size={18} className={styles.featureIcon} />
-                  <span>100% ручная авторская работа</span>
-                </div>
-                <div className={styles.featureItem}>
-                  <Truck size={18} className={styles.featureIcon} />
-                  <span>Бесплатная доставка при заказе от 50 000 ₸</span>
-                </div>
-                <div className={styles.featureItem}>
-                  <ShieldCheck size={18} className={styles.featureIcon} />
-                  <span>Фирменная подарочная упаковка в комплекте</span>
-                </div>
-              </div>
-              
-              <div className={styles.actions}>
+              <div className={styles.actions} ref={buyRef}>
                 {!isOutOfStock && (
-                  <div className={styles.qtySelector}>
-                    <button 
-                      type="button" 
+                  <div className={styles.qtySelector} aria-label="Количество">
+                    <button
+                      type="button"
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
                       className={styles.qtyBtn}
+                      aria-label="Уменьшить количество"
                     >
-                      -
+                      −
                     </button>
                     <span className={styles.qtyNum}>{quantity}</span>
-                    <button 
-                      type="button" 
-                      onClick={() => setQuantity(quantity + 1)}
+                    <button
+                      type="button"
+                      onClick={() => setQuantity(Math.min(100, quantity + 1))}
                       className={styles.qtyBtn}
+                      aria-label="Увеличить количество"
                     >
                       +
                     </button>
@@ -1082,35 +1045,144 @@ const ProductPage = () => {
                 )}
 
                 {!isOutOfStock ? (
-                  <button 
-                    className={`${styles.addToCartBtn} ${added ? styles.addToCartBtnSuccess : ''}`} 
+                  <button
+                    type="button"
+                    className={`btn ${styles.addToCartBtn} ${added ? styles.addToCartBtnSuccess : ''}`}
                     onClick={handleAddToCart}
                   >
                     {added ? (
                       <>
-                        <Check size={18} /> Добавлено в корзину!
+                        <Check size={16} strokeWidth={1.5} /> Добавлено
                       </>
                     ) : (
-                      <>
-                        <ShoppingBag size={18} /> Добавить в корзину
-                      </>
+                      'Добавить в корзину'
                     )}
                   </button>
                 ) : (
                   <div className={styles.outOfStockActionBtn}>
-                    <Clock size={18} />
-                    <span>Ожидается поступление {product.expected_date ? `(${formatExpectedDate(product.expected_date)})` : ''}</span>
+                    Ожидается поступление
+                    {product.expected_date ? ` · ${formatExpectedDate(product.expected_date)}` : ''}
                   </div>
                 )}
 
                 <button
                   type="button"
-                  className={styles.favBtn}
+                  className={`${styles.favBtn} ${fav ? styles.favBtnOn : ''}`}
                   onClick={() => toggleFavorite(product)}
-                  title={fav ? 'Удалить из избранного' : 'Добавить в избранное'}
+                  aria-pressed={fav}
+                  aria-label={fav ? 'Убрать из избранного' : 'Добавить в избранное'}
+                  title={fav ? 'Убрать из избранного' : 'Добавить в избранное'}
                 >
-                  <Heart size={20} fill={fav ? '#e53935' : 'none'} color={fav ? '#e53935' : '#222'} />
+                  <Heart size={18} strokeWidth={1.25} fill={fav ? 'currentColor' : 'none'} />
                 </button>
+              </div>
+
+              <ul className={styles.assurance}>
+                <li>Ручная работа</li>
+                <li>Доставка по Астане бесплатно от 50 000 ₸</li>
+                <li>Подарочная упаковка</li>
+              </ul>
+
+              {/* Подробности — раскрывающиеся разделы */}
+              <div className={styles.accordion}>
+                {[
+                  {
+                    id: 'details',
+                    title: 'Материалы и характеристики',
+                    body: hasSpecifications ? (
+                      <dl className={styles.specList}>
+                        {product.material && (
+                          <div className={styles.specRow}>
+                            <dt>Материал</dt>
+                            <dd>{product.material}</dd>
+                          </div>
+                        )}
+                        {product.length && (
+                          <div className={styles.specRow}>
+                            <dt>Длина</dt>
+                            <dd>{product.length}</dd>
+                          </div>
+                        )}
+                        {product.size && (
+                          <div className={styles.specRow}>
+                            <dt>Размер</dt>
+                            <dd>{product.size}</dd>
+                          </div>
+                        )}
+                        {product.weight && (
+                          <div className={styles.specRow}>
+                            <dt>Вес</dt>
+                            <dd>{product.weight}</dd>
+                          </div>
+                        )}
+                        {product.extra_details && (
+                          <div className={styles.specRow}>
+                            <dt>Дополнительно</dt>
+                            <dd>{product.extra_details}</dd>
+                          </div>
+                        )}
+                        <div className={styles.specRow}>
+                          <dt>Раздел</dt>
+                          <dd>{categoryTitle(product.category)}</dd>
+                        </div>
+                      </dl>
+                    ) : (
+                      <p>Украшение ручной работы. Подробности о камнях и размере уточним в Instagram или по телефону.</p>
+                    ),
+                  },
+                  {
+                    id: 'delivery',
+                    title: 'Доставка и упаковка',
+                    body: (
+                      <>
+                        <p>
+                          Курьером по Астане — бесплатно при заказе от 50 000 ₸, иначе 1 500 ₸. По Казахстану — СДЭК
+                          и Рика, до двери или в пункт выдачи за 2–5 рабочих дней.
+                        </p>
+                        <p>Каждое украшение упаковываем в фирменную подарочную упаковку.</p>
+                        <p>
+                          <Link to="/delivery" className={styles.inlineLink}>
+                            Подробнее о доставке и возврате
+                          </Link>
+                        </p>
+                      </>
+                    ),
+                  },
+                  {
+                    id: 'care',
+                    title: 'Уход за украшением',
+                    body: (
+                      <>
+                        <p>
+                          Надевайте украшение после духов и крема, снимайте перед душем, бассейном и спортом. Вода и
+                          косметика тускнят камни и позолоту.
+                        </p>
+                        <p>
+                          Храните отдельно от других украшений, в мешочке или футляре, и протирайте мягкой сухой
+                          тканью.
+                        </p>
+                      </>
+                    ),
+                  },
+                ].map((sec) => {
+                  const open = openSection === sec.id;
+                  return (
+                    <div key={sec.id} className={`${styles.accItem} ${open ? styles.accOpen : ''}`}>
+                      <button
+                        type="button"
+                        className={styles.accHead}
+                        onClick={() => setOpenSection(open ? null : sec.id)}
+                        aria-expanded={open}
+                      >
+                        <span>{sec.title}</span>
+                        <span className={styles.accIcon} aria-hidden="true" />
+                      </button>
+                      <div className={styles.accBody}>
+                        <div className={styles.accInner}>{sec.body}</div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </>
           )}
@@ -1167,13 +1239,36 @@ const ProductPage = () => {
 
       {relatedProducts.length > 0 && (
         <section className={styles.relatedSection}>
-          <h2 className={styles.relatedTitle}>Вам также может понравиться</h2>
+          <div className={styles.relatedHead}>
+            <span className="eyebrow">Коллекция</span>
+            <h2 className={styles.relatedTitle}>Вам может понравиться</h2>
+          </div>
           <div className={styles.relatedGrid}>
-            {relatedProducts.map(relProduct => (
-              <ProductCard key={relProduct.id} product={relProduct} />
+            {relatedProducts.map((relProduct, i) => (
+              <div key={relProduct.id} data-reveal style={{ '--reveal-delay': `${i * 80}ms` }}>
+                <CatalogCard product={relProduct} />
+              </div>
             ))}
           </div>
         </section>
+      )}
+
+      {/* Панель покупки внизу экрана на телефоне */}
+      {!canEdit && !isOutOfStock && (
+        <div className={`${styles.stickyBuy} ${showStickyBuy ? styles.stickyBuyVisible : ''}`} aria-hidden={!showStickyBuy}>
+          <div className={styles.stickyInfo}>
+            <span className={styles.stickyName}>{product.name}</span>
+            <span className={styles.stickyPrice}>{formatPrice(product.price)}</span>
+          </div>
+          <button
+            type="button"
+            className="btn"
+            onClick={handleAddToCart}
+            tabIndex={showStickyBuy ? 0 : -1}
+          >
+            {added ? 'Добавлено' : 'В корзину'}
+          </button>
+        </div>
       )}
     </div>
   );

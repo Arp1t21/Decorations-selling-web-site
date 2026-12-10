@@ -16,34 +16,34 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: #666;
+  color: var(--warm-gray);
   text-decoration: none;
   font-size: 0.85rem;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   letter-spacing: 0.5px;
   transition: color 0.2s;
 }
 
 .backLink:hover {
-  color: #111;
+  color: var(--espresso);
 }
 
 .divider {
-  color: #ccc;
+  color: var(--line);
   font-size: 0.85rem;
 }
 
 .currentCategory {
-  color: #999;
+  color: var(--warm-gray);
   font-size: 0.85rem;
   text-transform: uppercase;
 }
 
 .editingTag {
-  color: #B8860B;
+  color: var(--gold);
   font-weight: 600;
   font-size: 0.85rem;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   letter-spacing: 0.5px;
 }
 
@@ -52,9 +52,9 @@
   align-items: center;
   gap: 0.6rem;
   background: #e8f5e9;
-  color: #2e7d32;
+  color: var(--success);
   padding: 0.85rem 1.2rem;
-  border-radius: 6px;
+  border-radius: 0;
   font-size: 0.9rem;
   border: 1px solid #c8e6c9;
   margin-bottom: 2rem;
@@ -65,9 +65,9 @@
   align-items: center;
   gap: 0.6rem;
   background: #ffebee;
-  color: #c62828;
+  color: var(--danger);
   padding: 0.85rem 1.2rem;
-  border-radius: 6px;
+  border-radius: 0;
   font-size: 0.9rem;
   border: 1px solid #ffcdd2;
   margin-bottom: 2rem;
@@ -91,9 +91,9 @@
   position: relative;
   aspect-ratio: 1 / 1;
   overflow: hidden;
-  background: #fdfdfd;
-  border-radius: 6px;
-  border: 1px solid #f0f0f0;
+  background: var(--ivory-deep);
+  border-radius: 0;
+  border: 1px solid var(--line);
 }
 
 .productImage {
@@ -112,10 +112,10 @@
   top: 15px;
   left: 15px;
   background: rgba(17, 17, 17, 0.9);
-  color: #ff8a80;
+  color: var(--danger);
   padding: 0.45rem 0.9rem;
-  border-radius: 4px;
-  font-family: 'Montserrat', sans-serif;
+  border-radius: 0;
+  font-family: var(--font-sans);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 1px;
@@ -131,7 +131,7 @@
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(0, 0, 0, 0.08);
-  color: #111;
+  color: var(--espresso);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -142,7 +142,7 @@
 }
 
 .galleryArrow:hover {
-  background: #111;
+  background: var(--espresso);
   color: #fff;
   transform: translateY(-50%) scale(1.08);
 }
@@ -162,8 +162,8 @@
   background: rgba(17, 17, 17, 0.75);
   color: #ffffff;
   padding: 0.25rem 0.65rem;
-  border-radius: 12px;
-  font-family: 'Montserrat', sans-serif;
+  border-radius: 0;
+  font-family: var(--font-sans);
   font-size: 0.75rem;
   letter-spacing: 0.5px;
 }
@@ -179,7 +179,7 @@
 .thumbBtn {
   width: 70px;
   height: 70px;
-  border-radius: 4px;
+  border-radius: 0;
   overflow: hidden;
   border: 2px solid transparent;
   background: none;
@@ -190,12 +190,12 @@
 }
 
 .thumbBtn:hover {
-  border-color: #d4af37;
+  border-color: var(--gold);
   transform: translateY(-2px);
 }
 
 .thumbActive {
-  border-color: #B8860B !important;
+  border-color: var(--gold) !important;
   box-shadow: 0 2px 8px rgba(184, 134, 11, 0.3);
 }
 
@@ -207,9 +207,9 @@
 
 /* Менеджер фотографий для администратора */
 .photoManagerBox {
-  background: #faf8f5;
-  border: 1px solid #ebdcc5;
-  border-radius: 8px;
+  background: var(--ivory);
+  border: 1px solid var(--ivory-deep);
+  border-radius: 0;
   padding: 1.2rem;
   margin-top: 0.5rem;
 }
@@ -222,29 +222,29 @@
 }
 
 .photoManagerTitle {
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.85rem;
   font-weight: 600;
-  color: #333;
+  color: var(--espresso-soft);
 }
 
 .dragHelpText {
   font-size: 0.76rem;
-  color: #888;
+  color: var(--warm-gray);
   margin: 0.25rem 0 0 0;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
 }
 
 .addPhotosBtn {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  background: #B8860B;
+  background: var(--gold);
   color: #fff;
   border: none;
   padding: 0.45rem 0.9rem;
-  border-radius: 4px;
-  font-family: 'Montserrat', sans-serif;
+  border-radius: 0;
+  font-family: var(--font-sans);
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
@@ -252,7 +252,7 @@
 }
 
 .addPhotosBtn:hover:not(:disabled) {
-  background: #d4af37;
+  background: var(--gold);
 }
 
 .addPhotosBtn:disabled {
@@ -269,9 +269,9 @@
 .photoThumbCard {
   position: relative;
   aspect-ratio: 1 / 1;
-  border-radius: 6px;
+  border-radius: 0;
   overflow: hidden;
-  border: 2px solid #e0e0e0;
+  border: 2px solid var(--line);
   background: #fff;
   cursor: grab;
   transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
@@ -284,12 +284,12 @@
 
 .isDragging {
   opacity: 0.35;
-  border: 2px dashed #B8860B !important;
+  border: 2px dashed var(--gold) !important;
   transform: scale(0.95);
 }
 
 .isDragOver {
-  border: 2px solid #B8860B !important;
+  border: 2px solid var(--gold) !important;
   box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.3);
   transform: scale(1.05);
 }
@@ -325,12 +325,12 @@
   position: absolute;
   top: 4px;
   left: 4px;
-  background: #B8860B;
+  background: var(--gold);
   color: #fff;
   font-size: 0.62rem;
   font-weight: 700;
   padding: 2px 5px;
-  border-radius: 3px;
+  border-radius: 0;
   text-transform: uppercase;
 }
 
@@ -342,8 +342,8 @@
   height: 22px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.9);
-  border: 1px solid #ccc;
-  color: #666;
+  border: 1px solid var(--line);
+  color: var(--warm-gray);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -352,9 +352,9 @@
 }
 
 .setPrimaryBtn:hover {
-  background: #B8860B;
+  background: var(--gold);
   color: #fff;
-  border-color: #B8860B;
+  border-color: var(--gold);
 }
 
 .deletePhotoBtn {
@@ -365,8 +365,8 @@
   height: 22px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.9);
-  border: 1px solid #ccc;
-  color: #c62828;
+  border: 1px solid var(--line);
+  color: var(--danger);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -375,9 +375,9 @@
 }
 
 .deletePhotoBtn:hover {
-  background: #c62828;
+  background: var(--danger);
   color: #fff;
-  border-color: #c62828;
+  border-color: var(--danger);
 }
 
 .photoMoveBar {
@@ -391,10 +391,10 @@
 .movePhotoBtn {
   width: 22px;
   height: 22px;
-  border-radius: 4px;
+  border-radius: 0;
   background: rgba(255, 255, 255, 0.92);
-  border: 1px solid #ccc;
-  color: #333;
+  border: 1px solid var(--line);
+  color: var(--espresso-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -403,9 +403,9 @@
 }
 
 .movePhotoBtn:hover {
-  background: #1c1917;
+  background: var(--espresso);
   color: #fff;
-  border-color: #1c1917;
+  border-color: var(--espresso);
 }
 
 .infoCol {
@@ -418,10 +418,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #fdfaf3;
+  background: var(--ivory-deep);
   border: 1px solid #f0dfa8;
   padding: 0.65rem 1rem;
-  border-radius: 6px;
+  border-radius: 0;
   margin-bottom: 1.5rem;
   box-shadow: 0 2px 6px rgba(184, 134, 11, 0.08);
 }
@@ -431,7 +431,7 @@
   align-items: center;
   gap: 0.5rem;
   color: #8c6800;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.82rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -442,12 +442,12 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  background: #111111;
-  color: #d4af37;
-  border: 1px solid #d4af37;
+  background: var(--espresso);
+  color: var(--gold);
+  border: 1px solid var(--gold);
   padding: 0.5rem 1.1rem;
-  border-radius: 4px;
-  font-family: 'Montserrat', sans-serif;
+  border-radius: 0;
+  font-family: var(--font-sans);
   font-size: 0.82rem;
   font-weight: 600;
   letter-spacing: 0.5px;
@@ -457,9 +457,9 @@
 }
 
 .pageEditProductBtn:hover {
-  background: #B8860B;
+  background: var(--gold);
   color: #ffffff;
-  border-color: #B8860B;
+  border-color: var(--gold);
   transform: translateY(-1px);
   box-shadow: 0 4px 10px rgba(184, 134, 11, 0.3);
 }
@@ -484,42 +484,42 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 1px;
-  color: #B8860B;
-  font-family: 'Montserrat', sans-serif;
+  color: var(--gold);
+  font-family: var(--font-sans);
 }
 
 .inlineCollectionInput {
   font-size: 0.85rem;
-  color: #555;
+  color: var(--espresso-soft);
   text-transform: uppercase;
   letter-spacing: 1.5px;
-  font-family: 'Montserrat', sans-serif;
-  border: 1px dashed #d4af37;
-  background: #fffdfa;
+  font-family: var(--font-sans);
+  border: 1px dashed var(--gold);
+  background: var(--ivory);
   padding: 0.45rem 0.75rem;
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 .inlineTitleInput {
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 1.6rem;
   font-weight: 700;
-  color: #111;
-  border: 1px dashed #d4af37;
-  background: #fffdfa;
+  color: var(--espresso);
+  border: 1px dashed var(--gold);
+  background: var(--ivory);
   padding: 0.55rem 0.85rem;
-  border-radius: 4px;
+  border-radius: 0;
   width: 100%;
 }
 
 .inlineSelectInput {
   padding: 0.65rem 0.85rem;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  border: 1px solid var(--line);
+  border-radius: 0;
   font-size: 0.9rem;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   background: #fff;
-  color: #222;
+  color: var(--espresso);
 }
 
 .priceInputGroup {
@@ -529,44 +529,44 @@
 }
 
 .inlinePriceInput {
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 1.5rem;
   font-weight: 700;
-  color: #111;
-  border: 1px dashed #d4af37;
-  background: #fffdfa;
+  color: var(--espresso);
+  border: 1px dashed var(--gold);
+  background: var(--ivory);
   padding: 0.45rem 0.75rem;
-  border-radius: 4px;
+  border-radius: 0;
   width: 180px;
 }
 
 .tengeSign {
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 1.4rem;
   font-weight: 700;
-  color: #222;
+  color: var(--espresso);
 }
 
 .inlineTextarea {
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.95rem;
-  color: #444;
+  color: var(--espresso-soft);
   line-height: 1.6;
-  border: 1px dashed #d4af37;
-  background: #fffdfa;
+  border: 1px dashed var(--gold);
+  background: var(--ivory);
   padding: 0.75rem;
-  border-radius: 4px;
+  border-radius: 0;
   resize: vertical;
 }
 
 .inlineTextInput {
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.92rem;
-  color: #222;
-  border: 1px dashed #d4af37;
-  background: #fffdfa;
+  color: var(--espresso);
+  border: 1px dashed var(--gold);
+  background: var(--ivory);
   padding: 0.5rem 0.75rem;
-  border-radius: 4px;
+  border-radius: 0;
   width: 100%;
 }
 
@@ -577,15 +577,15 @@
 .inlineTextInput:focus,
 .inlineTextarea:focus {
   outline: none;
-  border-color: #B8860B;
+  border-color: var(--gold);
   box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.15);
   background: #ffffff;
 }
 
 .adminSectionCard {
-  background: #faf9f6;
-  border: 1px solid #ede8de;
-  border-radius: 6px;
+  background: var(--ivory);
+  border: 1px solid var(--line);
+  border-radius: 0;
   padding: 1rem 1.2rem;
   display: flex;
   flex-direction: column;
@@ -599,7 +599,7 @@
 }
 
 .adminSectionTitle {
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.88rem;
   font-weight: 700;
   color: #6d5218;
@@ -625,17 +625,17 @@
 }
 
 .helperNoticeText {
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.76rem;
-  color: #777;
+  color: var(--warm-gray);
   line-height: 1.4;
 }
 
 /* Настройка статуса наличия и даты поступления (Требование 2) */
 .stockConfigCard {
-  background: #fbfbfb;
-  border: 1px solid #eee;
-  border-radius: 6px;
+  background: var(--ivory);
+  border: 1px solid var(--line);
+  border-radius: 0;
   padding: 1rem 1.2rem;
   display: flex;
   flex-direction: column;
@@ -647,15 +647,15 @@
   align-items: center;
   gap: 0.6rem;
   font-size: 0.9rem;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   cursor: pointer;
-  color: #333;
+  color: var(--espresso-soft);
 }
 
 .checkboxWrapper input {
   width: 18px;
   height: 18px;
-  accent-color: #B8860B;
+  accent-color: var(--gold);
   cursor: pointer;
 }
 
@@ -668,7 +668,7 @@
   flex-direction: column;
   gap: 0.4rem;
   padding-top: 0.8rem;
-  border-top: 1px dashed #ddd;
+  border-top: 1px dashed var(--line);
 }
 
 .expectedDateLabel {
@@ -677,29 +677,29 @@
   gap: 0.4rem;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #b8860b;
-  font-family: 'Montserrat', sans-serif;
+  color: var(--gold);
+  font-family: var(--font-sans);
 }
 
 .expectedDateInput {
   padding: 0.55rem 0.85rem;
-  border: 1px solid #d4af37;
-  border-radius: 4px;
-  font-family: 'Montserrat', sans-serif;
+  border: 1px solid var(--gold);
+  border-radius: 0;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
   width: 200px;
-  background: #fffdfa;
+  background: var(--ivory);
 }
 
 .expectedDateInput:focus {
   outline: none;
-  border-color: #B8860B;
+  border-color: var(--gold);
   box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.15);
 }
 
 .dateHelperText {
   font-size: 0.72rem;
-  color: #777;
+  color: var(--warm-gray);
   font-style: italic;
 }
 
@@ -711,7 +711,7 @@
   gap: 1rem;
   margin-top: 1.5rem;
   padding-top: 1.5rem;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--line);
 }
 
 .leftEditActions {
@@ -725,12 +725,12 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: #2e7d32;
+  background: var(--success);
   color: #ffffff;
   border: none;
   padding: 0.9rem 1.8rem;
-  border-radius: 4px;
-  font-family: 'Montserrat', sans-serif;
+  border-radius: 0;
+  font-family: var(--font-sans);
   font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 1px;
@@ -740,7 +740,7 @@
 }
 
 .saveProductBtn:hover:not(:disabled) {
-  background: #256628;
+  background: var(--success);
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
 }
@@ -755,11 +755,11 @@
   align-items: center;
   gap: 0.4rem;
   background: transparent;
-  color: #666;
-  border: 1px solid #ccc;
+  color: var(--warm-gray);
+  border: 1px solid var(--line);
   padding: 0.9rem 1.5rem;
-  border-radius: 4px;
-  font-family: 'Montserrat', sans-serif;
+  border-radius: 0;
+  font-family: var(--font-sans);
   font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
@@ -767,9 +767,9 @@
 }
 
 .cancelProductBtn:hover:not(:disabled) {
-  border-color: #111;
-  color: #111;
-  background: #f7f7f7;
+  border-color: var(--espresso);
+  color: var(--espresso);
+  background: var(--ivory);
 }
 
 .deleteProductBtn {
@@ -777,11 +777,11 @@
   align-items: center;
   gap: 0.45rem;
   background: #fff5f5;
-  color: #c62828;
+  color: var(--danger);
   border: 1px solid #ffcdd2;
   padding: 0.9rem 1.3rem;
-  border-radius: 4px;
-  font-family: 'Montserrat', sans-serif;
+  border-radius: 0;
+  font-family: var(--font-sans);
   font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 0.5px;
@@ -790,9 +790,9 @@
 }
 
 .deleteProductBtn:hover:not(:disabled) {
-  background: #c62828;
+  background: var(--danger);
   color: #ffffff;
-  border-color: #c62828;
+  border-color: var(--danger);
   box-shadow: 0 4px 12px rgba(198, 40, 40, 0.25);
   transform: translateY(-1px);
 }
@@ -807,18 +807,18 @@
    ======================================================== */
 .collection {
   font-size: 0.8rem;
-  color: #888;
+  color: var(--warm-gray);
   text-transform: uppercase;
   letter-spacing: 1.5px;
   margin-bottom: 0.6rem;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
 }
 
 .productName {
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 1.8rem;
   font-weight: 700;
-  color: #111;
+  color: var(--espresso);
   margin-bottom: 1rem;
   line-height: 1.3;
 }
@@ -832,15 +832,15 @@
 }
 
 .price {
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 1.6rem;
   font-weight: 700;
-  color: #111;
+  color: var(--espresso);
   margin-bottom: 0;
 }
 
 .priceWithDiscount {
-  color: #d32f2f;
+  color: var(--danger);
 }
 
 .discountMetaInline {
@@ -850,56 +850,56 @@
 }
 
 .oldPrice {
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 1.15rem;
-  color: #888;
+  color: var(--warm-gray);
   text-decoration: line-through;
   font-weight: 400;
 }
 
 .discountBadge {
-  background: linear-gradient(135deg, #d32f2f, #b71c1c);
+  background: linear-gradient(135deg, var(--danger), var(--danger));
   color: #fff;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.82rem;
   font-weight: 700;
   padding: 0.22rem 0.6rem;
-  border-radius: 4px;
+  border-radius: 0;
   box-shadow: 0 2px 6px rgba(211, 47, 47, 0.25);
   text-transform: uppercase;
 }
 
 .savingsNotice {
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.85rem;
-  color: #2e7d32;
+  color: var(--success);
   background: #e8f5e9;
   border: 1px solid #c8e6c9;
   padding: 0.35rem 0.75rem;
-  border-radius: 4px;
+  border-radius: 0;
   display: inline-block;
   margin-bottom: 1.4rem;
 }
 
 /* Карточка характеристик изделия (Материал, Вес, Длина, Размер, Другое) */
 .specificationsCard {
-  background: #faf9f6;
-  border: 1px solid #ede8de;
-  border-radius: 8px;
+  background: var(--ivory);
+  border: 1px solid var(--line);
+  border-radius: 0;
   padding: 1.25rem 1.5rem;
   margin: 1.6rem 0;
 }
 
 .specificationsHeading {
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.95rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 1px;
-  color: #111;
+  color: var(--espresso);
   margin: 0 0 1rem 0;
   padding-bottom: 0.6rem;
-  border-bottom: 1px solid #e5dfd2;
+  border-bottom: 1px solid var(--ivory-deep);
 }
 
 .specificationsList {
@@ -911,13 +911,13 @@
 .specRow {
   display: flex;
   align-items: baseline;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.88rem;
-  color: #333;
+  color: var(--espresso-soft);
 }
 
 .specKey {
-  color: #777;
+  color: var(--warm-gray);
   font-weight: 500;
   white-space: nowrap;
   min-width: 110px;
@@ -925,13 +925,13 @@
 
 .specDots {
   flex: 1;
-  border-bottom: 1px dotted #ccc;
+  border-bottom: 1px dotted var(--line);
   margin: 0 0.6rem;
 }
 
 .specVal {
   font-weight: 600;
-  color: #111;
+  color: var(--espresso);
   text-align: right;
 }
 
@@ -940,7 +940,7 @@
   background: #fff9f0;
   border: 1px solid #ffd8a8;
   border-left: 4px solid #f59f00;
-  border-radius: 6px;
+  border-radius: 0;
   padding: 1rem 1.3rem;
   margin-bottom: 1.8rem;
 }
@@ -957,7 +957,7 @@
 }
 
 .outOfStockStatusTitle {
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 1px;
@@ -966,7 +966,7 @@
 }
 
 .expectedDateInfoText {
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
   color: #495057;
   line-height: 1.5;
@@ -974,12 +974,12 @@
 }
 
 .expectedDateInfoText strong {
-  color: #111;
+  color: var(--espresso);
   font-weight: 700;
 }
 
 .description {
-  color: #555;
+  color: var(--espresso-soft);
   line-height: 1.8;
   margin-bottom: 2.2rem;
   font-size: 0.95rem;
@@ -991,8 +991,8 @@
   gap: 0.85rem;
   margin-bottom: 2.5rem;
   padding: 1.2rem;
-  background: #faf8f5;
-  border-radius: 4px;
+  background: var(--ivory);
+  border-radius: 0;
 }
 
 .featureItem {
@@ -1000,11 +1000,11 @@
   align-items: center;
   gap: 0.75rem;
   font-size: 0.85rem;
-  color: #444;
+  color: var(--espresso-soft);
 }
 
 .featureIcon {
-  color: #B8860B;
+  color: var(--gold);
   flex-shrink: 0;
 }
 
@@ -1017,8 +1017,8 @@
 .qtySelector {
   display: flex;
   align-items: center;
-  border: 1px solid #ccc;
-  border-radius: 3px;
+  border: 1px solid var(--line);
+  border-radius: 0;
   height: 48px;
 }
 
@@ -1029,7 +1029,7 @@
   height: 100%;
   font-size: 1.2rem;
   cursor: pointer;
-  color: #333;
+  color: var(--espresso-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1037,7 +1037,7 @@
 }
 
 .qtyBtn:hover {
-  background-color: #f0f0f0;
+  background-color: var(--line);
 }
 
 .qtyNum {
@@ -1050,11 +1050,11 @@
 .addToCartBtn {
   flex: 1;
   height: 48px;
-  background: #111;
+  background: var(--espresso);
   color: white;
   border: none;
-  border-radius: 3px;
-  font-family: 'Montserrat', sans-serif;
+  border-radius: 0;
+  font-family: var(--font-sans);
   font-size: 0.85rem;
   letter-spacing: 2px;
   text-transform: uppercase;
@@ -1068,21 +1068,21 @@
 }
 
 .addToCartBtn:hover {
-  background: #B8860B;
+  background: var(--gold);
 }
 
 .addToCartBtnSuccess {
-  background: #2e7d32 !important;
+  background: var(--success) !important;
 }
 
 .outOfStockActionBtn {
   flex: 1;
   height: 48px;
-  background: #f1f3f5;
+  background: var(--ivory-deep);
   color: #868e96;
-  border: 1px solid #dee2e6;
-  border-radius: 3px;
-  font-family: 'Montserrat', sans-serif;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  font-family: var(--font-sans);
   font-size: 0.82rem;
   font-weight: 600;
   display: flex;
@@ -1096,8 +1096,8 @@
 .favBtn {
   width: 48px;
   height: 48px;
-  border: 1px solid #ddd;
-  border-radius: 3px;
+  border: 1px solid var(--line);
+  border-radius: 0;
   background: #fff;
   display: flex;
   align-items: center;
@@ -1107,7 +1107,7 @@
 }
 
 .favBtn:hover {
-  border-color: #e53935;
+  border-color: var(--danger);
   background: #fffafa;
 }
 
@@ -1126,9 +1126,9 @@
   width: 54px;
   height: 54px;
   border-radius: 50%;
-  background: #111111;
-  color: #d4af37;
-  border: 2px solid #d4af37;
+  background: var(--espresso);
+  color: var(--gold);
+  border: 2px solid var(--gold);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1138,9 +1138,9 @@
 }
 
 .bottomRightEditBtn:hover {
-  background: #B8860B;
+  background: var(--gold);
   color: #ffffff;
-  border-color: #B8860B;
+  border-color: var(--gold);
   transform: scale(1.1);
   box-shadow: 0 8px 25px rgba(184, 134, 11, 0.45);
 }
@@ -1150,14 +1150,14 @@
   bottom: calc(100% + 10px);
   right: 50%;
   transform: translateX(50%);
-  background: #111111;
+  background: var(--espresso);
   color: #ffffff;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.76rem;
   font-weight: 500;
   letter-spacing: 0.5px;
   padding: 0.35rem 0.75rem;
-  border-radius: 5px;
+  border-radius: 0;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -1175,7 +1175,7 @@
   transform: translateX(-50%);
   border-width: 5px;
   border-style: solid;
-  border-color: #111111 transparent transparent transparent;
+  border-color: var(--espresso) transparent transparent transparent;
 }
 
 .bottomRightEditBtn:hover .editTooltip {
@@ -1187,16 +1187,16 @@
 .relatedSection {
   margin-top: 6rem;
   padding-top: 3rem;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--line);
 }
 
 .relatedTitle {
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 1.3rem;
   font-weight: 700;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: #111;
+  color: var(--espresso);
   text-align: center;
   margin-bottom: 3rem;
 }
@@ -1235,7 +1235,7 @@
 
 .deleteModalCard {
   background: #ffffff;
-  border-radius: 8px;
+  border-radius: 0;
   max-width: 440px;
   width: 100%;
   padding: 2.2rem 2rem;
@@ -1248,28 +1248,28 @@
 }
 
 .deleteModalIcon {
-  color: #c62828;
+  color: var(--danger);
   margin-bottom: 1rem;
 }
 
 .deleteModalTitle {
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 1.25rem;
   font-weight: 700;
-  color: #111;
+  color: var(--espresso);
   margin: 0 0 0.75rem 0;
 }
 
 .deleteModalText {
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
-  color: #555;
+  color: var(--espresso-soft);
   line-height: 1.55;
   margin: 0 0 1.8rem 0;
 }
 
 .deleteModalText strong {
-  color: #111;
+  color: var(--espresso);
 }
 
 .deleteModalButtons {
@@ -1283,11 +1283,11 @@
 .cancelModalBtn {
   flex: 1;
   padding: 0.8rem 1.2rem;
-  border: 1px solid #ccc;
+  border: 1px solid var(--line);
   background: transparent;
-  color: #444;
-  border-radius: 4px;
-  font-family: 'Montserrat', sans-serif;
+  color: var(--espresso-soft);
+  border-radius: 0;
+  font-family: var(--font-sans);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -1295,9 +1295,9 @@
 }
 
 .cancelModalBtn:hover:not(:disabled) {
-  background: #f5f5f5;
-  border-color: #999;
-  color: #111;
+  background: var(--ivory);
+  border-color: var(--warm-gray);
+  color: var(--espresso);
 }
 
 .confirmDeleteBtn {
@@ -1308,10 +1308,10 @@
   gap: 0.5rem;
   padding: 0.8rem 1.2rem;
   border: none;
-  background: #c62828;
+  background: var(--danger);
   color: #ffffff;
-  border-radius: 4px;
-  font-family: 'Montserrat', sans-serif;
+  border-radius: 0;
+  font-family: var(--font-sans);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -1319,7 +1319,7 @@
 }
 
 .confirmDeleteBtn:hover:not(:disabled) {
-  background: #b71c1c;
+  background: var(--danger);
   box-shadow: 0 4px 12px rgba(198, 40, 40, 0.3);
 }
 
@@ -1447,3 +1447,556 @@
   }
 }
 
+
+/* ═══════════════════════════════════════════════════════════
+   Витрина товара — редизайн «тихая роскошь».
+   Эти правила стоят в конце файла и перекрывают старые стили просмотра.
+   Режим редактирования (админ) использует свои классы и не меняется.
+   ═══════════════════════════════════════════════════════════ */
+
+.page {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 1.75rem var(--gutter) var(--section-y);
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.75rem;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.backLink,
+.currentCategory {
+  display: inline;
+  font-size: inherit;
+  font-family: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--warm-gray);
+  text-decoration: none;
+  transition: color 200ms var(--ease-out);
+}
+
+.currentCategory {
+  color: var(--espresso);
+}
+
+.divider {
+  font-size: inherit;
+  color: var(--line-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .backLink:hover,
+  .currentCategory:hover {
+    color: var(--gold-deep);
+  }
+}
+
+.productLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(2.5rem, 6vw, 6.5rem);
+  align-items: start;
+}
+
+.imageCol {
+  gap: 0;
+}
+
+.infoCol {
+  position: sticky;
+  top: calc(var(--site-header-h, 84px) + 2.5rem);
+  padding-top: 1rem;
+  max-width: 520px;
+}
+
+.productName {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-serif);
+  font-size: clamp(2.3rem, 3.4vw, 3.3rem);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--espresso);
+  animation: pp-rise 900ms var(--ease-out) 100ms backwards;
+}
+
+.priceContainer {
+  gap: 1rem;
+  margin-bottom: 0;
+  animation: pp-rise 900ms var(--ease-out) 200ms backwards;
+}
+
+.price {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--espresso);
+  font-variant-numeric: tabular-nums;
+}
+
+.priceWithDiscount {
+  color: var(--danger);
+}
+
+.oldPrice {
+  font-size: 0.85rem;
+  color: var(--warm-gray);
+}
+
+.discountBadge {
+  padding: 0.2rem 0.5rem;
+  background: var(--espresso);
+  color: var(--ivory);
+  box-shadow: none;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.materialLine {
+  margin-top: 0.9rem;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-style: italic;
+  color: var(--espresso-soft);
+  animation: pp-rise 900ms var(--ease-out) 260ms backwards;
+}
+
+.description {
+  max-width: 46ch;
+  margin: 1.75rem 0 2.25rem;
+  font-size: 0.92rem;
+  line-height: 1.85;
+  color: var(--espresso-soft);
+  animation: pp-rise 900ms var(--ease-out) 320ms backwards;
+}
+
+.outOfStockNoticeCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin: -0.75rem 0 1.75rem;
+  padding: 1rem 1.1rem;
+  background: var(--ivory-deep);
+  border: 0;
+  border-left: 1px solid var(--gold);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--espresso-soft);
+}
+
+.outOfStockNoticeCard svg {
+  flex: none;
+  margin-top: 0.2rem;
+  color: var(--gold-deep);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0.6rem;
+  animation: pp-rise 900ms var(--ease-out) 380ms backwards;
+}
+
+.qtySelector {
+  width: auto;
+  height: 54px;
+  border: 1px solid var(--line-strong);
+}
+
+.qtyBtn {
+  width: 40px;
+  font-size: 1rem;
+  color: var(--espresso);
+  transition: opacity 200ms var(--ease-out);
+}
+
+.qtyBtn:hover {
+  background: none;
+  opacity: 0.55;
+}
+
+.qtyNum {
+  min-width: 26px;
+  font-weight: 400;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.addToCartBtn {
+  flex: 1;
+  min-width: 0;
+  height: 54px;
+  min-height: 54px;
+  padding: 0 1.25rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+  box-shadow: none;
+}
+
+.addToCartBtn:hover {
+  background: var(--espresso-soft);
+}
+
+.addToCartBtnSuccess,
+.addToCartBtnSuccess:hover {
+  background: var(--success) !important;
+  border-color: var(--success) !important;
+}
+
+.outOfStockActionBtn {
+  flex: 1;
+  height: 54px;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  color: var(--warm-gray);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.favBtn {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--espresso);
+  transition: border-color 240ms var(--ease-out), transform 160ms var(--ease-out);
+}
+
+.favBtn:active {
+  transform: scale(0.95);
+}
+
+.favBtn:hover {
+  border-color: var(--espresso);
+  background: transparent;
+}
+
+.assurance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin-top: 1.5rem;
+  list-style: none;
+  font-size: 0.72rem;
+  color: var(--warm-gray);
+}
+
+.assurance li {
+  position: relative;
+  padding-left: 0.9rem;
+}
+
+.assurance li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+/* ── Раскрывающиеся разделы ── */
+.accordion {
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.accItem {
+  border-bottom: 1px solid var(--line);
+}
+
+.accHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 1.25rem 0;
+  border: 0;
+  background: none;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--espresso);
+  cursor: pointer;
+  text-align: left;
+}
+
+.accIcon {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  flex: none;
+}
+
+.accIcon::before,
+.accIcon::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: currentColor;
+  transition: transform 300ms var(--ease-out);
+}
+
+.accIcon::after {
+  transform: rotate(90deg);
+}
+
+.accOpen .accIcon::after {
+  transform: rotate(0deg);
+}
+
+.accBody {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 400ms var(--ease-out);
+}
+
+.accOpen .accBody {
+  grid-template-rows: 1fr;
+}
+
+.accInner {
+  overflow: hidden;
+  font-size: 0.86rem;
+  line-height: 1.8;
+  color: var(--espresso-soft);
+}
+
+.accInner > *:first-child {
+  margin-top: 0;
+}
+
+.accInner p + p {
+  margin-top: 0.75rem;
+}
+
+.accInner > *:last-child {
+  margin-bottom: 1.5rem;
+}
+
+.inlineLink {
+  color: var(--espresso);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+.specList {
+  margin: 0;
+}
+
+.specRow {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5rem;
+  padding: 0.55rem 0;
+  font-size: 0.86rem;
+  color: var(--espresso-soft);
+}
+
+.specRow + .specRow {
+  border-top: 1px dashed var(--line);
+}
+
+.specRow dt {
+  color: var(--warm-gray);
+}
+
+.specRow dd {
+  margin: 0;
+  text-align: right;
+  color: var(--espresso);
+}
+
+/* ── Похожие товары ── */
+.relatedSection {
+  margin-top: var(--section-y);
+  padding-top: clamp(3rem, 6vw, 5rem);
+  border-top: 1px solid var(--line);
+}
+
+.relatedHead {
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.relatedTitle {
+  margin: 0.9rem 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(2.2rem, 4vw, 3.3rem);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  text-align: left;
+}
+
+.relatedGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3rem clamp(1rem, 2vw, 1.75rem);
+}
+
+/* ── Нижняя панель покупки (телефон) ── */
+.stickyBuy {
+  display: none;
+}
+
+.loading,
+.notFound {
+  min-height: 60vh;
+  padding: 6rem var(--gutter);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  color: var(--warm-gray);
+}
+
+.notFound h2 {
+  font-family: var(--font-serif);
+  font-size: 2.4rem;
+  font-weight: 300;
+  color: var(--espresso);
+}
+
+@keyframes pp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (max-width: 1100px) {
+  .relatedGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .page {
+    padding: 0 0 4rem;
+  }
+
+  .breadcrumb {
+    margin: 0;
+    padding: 0.9rem var(--gutter);
+  }
+
+  .productLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .infoCol {
+    position: static;
+    max-width: none;
+    padding: 1.75rem var(--gutter) 0;
+  }
+
+  .productName {
+    font-size: clamp(2.1rem, 9vw, 2.8rem);
+  }
+
+  .relatedSection {
+    margin-top: 4.5rem;
+    padding: 3rem var(--gutter) 0;
+  }
+
+  .stickyBuy {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 150;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem var(--gutter) calc(0.75rem + env(safe-area-inset-bottom));
+    background: rgba(247, 245, 240, 0.96);
+    border-top: 1px solid var(--line);
+    transform: translateY(105%);
+    transition: transform 420ms var(--ease-drawer);
+  }
+
+  .stickyBuyVisible {
+    transform: none;
+  }
+
+  .stickyBuy :global(.btn) {
+    min-height: 46px;
+    padding: 0 1.4rem;
+  }
+
+  .stickyInfo {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stickyName {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    line-height: 1.2;
+  }
+
+  .stickyPrice {
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    color: var(--espresso-soft);
+  }
+}
+
+@media (max-width: 560px) {
+  .relatedGrid {
+    gap: 2.25rem 0.75rem;
+  }
+
+  .addToCartBtn {
+    padding: 0 0.75rem;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .qtyBtn {
+    width: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .productName,
+  .priceContainer,
+  .materialLine,
+  .description,
+  .actions {
+    animation: none;
+  }
+
+  .stickyBuy,
+  .accBody {
+    transition: none;
+  }
+}

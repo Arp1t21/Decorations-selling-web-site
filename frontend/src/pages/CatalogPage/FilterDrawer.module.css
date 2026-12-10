@@ -38,7 +38,7 @@
   width: min(380px, 100%);
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--ivory);
   transform: translateX(-100%);
   transition: transform 240ms var(--ease-drawer);
   box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
@@ -55,14 +55,16 @@
   gap: 14px;
   padding: 14px 8px 14px 24px;
   padding-top: calc(14px + env(safe-area-inset-top, 0px));
-  border-bottom: 1px solid #ececec;
+  border-bottom: 1px solid var(--line);
 }
 
 .heading {
+  font-family: var(--font-serif);
+  letter-spacing: 0;
   margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: #111;
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: var(--espresso);
 }
 
 .reset {
@@ -71,7 +73,7 @@
   background: none;
   font: inherit;
   font-size: 13px;
-  color: #8a8a8a;
+  color: var(--warm-gray);
   cursor: pointer;
 }
 
@@ -88,7 +90,7 @@
   height: 44px;
   border: 0;
   background: none;
-  color: #111;
+  color: var(--espresso);
   cursor: pointer;
   transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -106,7 +108,7 @@
 
 .group {
   padding: 20px 0;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--line);
 }
 
 .group:last-child {
@@ -115,9 +117,11 @@
 
 .groupTitle {
   margin: 0 0 14px;
-  font-size: 12px;
+  font-size: 0.66rem;
   font-weight: 500;
-  color: #8a8a8a;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--warm-gray);
 }
 
 /* Двойной ползунок цены: два range-инпута поверх общей дорожки */
@@ -138,11 +142,11 @@
 .rail {
   left: 0;
   right: 0;
-  background: #e6e6e6;
+  background: var(--line);
 }
 
 .fill {
-  background: #111;
+  background: var(--espresso);
 }
 
 .thumb {
@@ -161,7 +165,7 @@
   -webkit-appearance: none;
   width: 20px;
   height: 20px;
-  border: 1.5px solid #111;
+  border: 1.5px solid var(--espresso);
   border-radius: 50%;
   background: #fff;
   cursor: grab;
@@ -171,7 +175,7 @@
 .thumb::-moz-range-thumb {
   width: 18px;
   height: 18px;
-  border: 1.5px solid #111;
+  border: 1.5px solid var(--espresso);
   border-radius: 50%;
   background: #fff;
   cursor: grab;
@@ -198,10 +202,10 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
-  border-bottom: 1px solid #dcdcdc;
+  border-bottom: 1px solid var(--line);
   padding-bottom: 6px;
   font-size: 13px;
-  color: #8a8a8a;
+  color: var(--warm-gray);
 }
 
 .priceField input {
@@ -212,13 +216,13 @@
   padding: 0;
   font: inherit;
   font-size: 16px;
-  color: #111;
+  color: var(--espresso);
   background: none;
   font-variant-numeric: tabular-nums;
 }
 
 .priceField:focus-within {
-  border-color: #111;
+  border-color: var(--espresso);
 }
 
 .checks {
@@ -236,7 +240,7 @@
   gap: 12px;
   min-height: 40px;
   font-size: 14px;
-  color: #111;
+  color: var(--espresso);
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -254,7 +258,7 @@
   position: relative;
   width: 18px;
   height: 18px;
-  border: 1px solid #bdbdbd;
+  border: 1px solid var(--line-strong);
   background: #fff;
   transition: background-color 120ms ease, border-color 120ms ease;
 }
@@ -266,7 +270,7 @@
   top: 1px;
   width: 5px;
   height: 10px;
-  border: solid #fff;
+  border: solid var(--ivory);
   border-width: 0 1.5px 1.5px 0;
   transform: rotate(45deg) scale(0.6);
   opacity: 0;
@@ -274,8 +278,8 @@
 }
 
 .check input:checked + .box {
-  background: #111;
-  border-color: #111;
+  background: var(--espresso);
+  border-color: var(--espresso);
 }
 
 .check input:checked + .box::after {
@@ -284,26 +288,27 @@
 }
 
 .check input:focus-visible + .box {
-  outline: 2px solid #111;
+  outline: 2px solid var(--espresso);
   outline-offset: 2px;
 }
 
 .footer {
   padding: 16px 24px;
   padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid #ececec;
+  border-top: 1px solid var(--line);
 }
 
 .apply {
   width: 100%;
   min-height: 52px;
   border: 0;
-  background: #111;
-  color: #fff;
+  background: var(--espresso);
+  color: var(--ivory);
   font: inherit;
-  font-size: 14px;
+  font-size: 0.7rem;
   font-weight: 500;
-  letter-spacing: 0.02em;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -316,11 +321,11 @@
 
 @media (hover: hover) and (pointer: fine) {
   .apply:hover {
-    background: #2b2b2b;
+    background: var(--espresso-soft);
   }
 
   .reset:not(:disabled):hover {
-    color: #111;
+    color: var(--espresso);
   }
 }
 

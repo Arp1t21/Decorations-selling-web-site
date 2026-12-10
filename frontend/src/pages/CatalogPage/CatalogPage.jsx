@@ -360,8 +360,10 @@ const CatalogPage = () => {
         </div>
       ) : filteredProducts.length > 0 ? (
         <div className={styles.grid}>
-          {filteredProducts.map((product) => (
-            <CatalogCard key={product.id} product={product} />
+          {filteredProducts.map((product, i) => (
+            <div key={product.id} data-reveal style={{ '--reveal-delay': `${(i % 4) * 70}ms` }}>
+              <CatalogCard product={product} />
+            </div>
           ))}
         </div>
       ) : (

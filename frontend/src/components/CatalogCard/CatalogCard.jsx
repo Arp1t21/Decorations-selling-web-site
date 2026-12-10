@@ -92,7 +92,7 @@ function CatalogCard({ product }) {
         aria-label={fav ? 'Убрать из избранного' : 'Добавить в избранное'}
         aria-pressed={fav}
       >
-        <Heart size={20} strokeWidth={1.6} fill={fav ? 'currentColor' : 'none'} />
+        <Heart size={19} strokeWidth={1.25} fill={fav ? 'currentColor' : 'none'} />
       </button>
 
       {isAdmin && (
@@ -102,7 +102,7 @@ function CatalogCard({ product }) {
           className={`${styles.iconBtn} ${styles.editBtn}`}
           aria-label="Изменить товар"
         >
-          <Pencil size={16} strokeWidth={1.6} />
+          <Pencil size={16} strokeWidth={1.25} />
         </button>
       )}
 

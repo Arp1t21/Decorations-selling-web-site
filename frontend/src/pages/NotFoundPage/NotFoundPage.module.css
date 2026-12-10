@@ -13,26 +13,26 @@
 
 .code {
   display: inline-block;
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: var(--font-serif);
   font-size: 4rem;
   font-weight: 500;
   line-height: 1;
-  color: #8c7051;
+  color: var(--gold);
   margin-bottom: 1rem;
   letter-spacing: 2px;
 }
 
 .title {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: var(--font-serif);
   font-size: 1.8rem;
   font-weight: 500;
-  color: #1c1917;
+  color: var(--espresso);
   margin-bottom: 0.75rem;
 }
 
 .desc {
   font-size: 0.92rem;
-  color: #78716c;
+  color: var(--warm-gray);
   margin-bottom: 2rem;
   line-height: 1.65;
 }
@@ -60,22 +60,48 @@
 }
 
 .primaryLink {
-  background: #1c1917;
+  background: var(--espresso);
   color: #ffffff;
-  border: 1px solid #1c1917;
+  border: 1px solid var(--espresso);
 }
 
 .primaryLink:hover {
-  background: #8c7051;
-  border-color: #8c7051;
+  background: var(--gold);
+  border-color: var(--gold);
 }
 
 .secondaryLink {
   background: transparent;
-  color: #1c1917;
-  border: 1px solid #d6d3d1;
+  color: var(--espresso);
+  border: 1px solid var(--line);
 }
 
 .secondaryLink:hover {
-  border-color: #1c1917;
+  border-color: var(--espresso);
+}
+
+/* ═══ Редизайн: тихая роскошь ═══ */
+.page {
+  background: var(--ivory);
+}
+
+.code {
+  font-size: clamp(5rem, 14vw, 9rem);
+  font-weight: 300;
+  color: var(--gold);
+}
+
+.title {
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  font-weight: 300;
+}
+
+.primaryLink,
+.secondaryLink {
+  border-radius: 0;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  box-shadow: none;
 }

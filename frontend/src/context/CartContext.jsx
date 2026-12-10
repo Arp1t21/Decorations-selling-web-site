@@ -38,6 +38,10 @@ function readStoredCart() {
 
 export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState(readStoredCart);
+  // Выдвижная панель корзины (открывается после добавления товара и по значку в шапке)
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const openCart = useCallback(() => setIsCartOpen(true), []);
+  const closeCart = useCallback(() => setIsCartOpen(false), []);
 
   useEffect(() => {
     try {
@@ -148,6 +152,9 @@ export function CartProvider({ children }) {
       clearCart,
       getCartTotal,
       getCartCount,
+      isCartOpen,
+      openCart,
+      closeCart,
     }),
     [
       cartItems,
@@ -158,6 +165,9 @@ export function CartProvider({ children }) {
       clearCart,
       getCartTotal,
       getCartCount,
+      isCartOpen,
+      openCart,
+      closeCart,
     ]
   );
 

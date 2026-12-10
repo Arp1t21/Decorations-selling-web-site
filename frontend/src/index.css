@@ -1,11 +1,47 @@
+/* ═══════════════════════════════════════════════════════════
+   Aru Stone — дизайн-система
+   Тихая роскошь: тёплая слоновая кость, эспрессо, приглушённое золото.
+   Заголовки — Cormorant Garamond, текст — Inter.
+   ═══════════════════════════════════════════════════════════ */
+
 :root {
-  --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-serif: 'Playfair Display', Georgia, serif;
-  --color-ink: #1c1917;
-  --color-muted: #78716c;
-  --color-border: #e7e5e4;
-  --color-surface: #fafaf9;
-  --color-accent: #8c7051;
+  /* Палитра */
+  --ivory: #f7f5f0;
+  --ivory-deep: #f1ede5;
+  --champagne: #e8dfd0;
+  --espresso: #211c18;
+  --espresso-soft: #4a423b;
+  --gold: #b49a70;
+  --gold-deep: #9a8158;
+  --white: #ffffff;
+  --warm-gray: #8a857e;
+  --line: rgba(33, 28, 24, 0.12);
+  --line-strong: rgba(33, 28, 24, 0.24);
+  --danger: #9b3b2f;
+  --success: #4f6b4a;
+
+  /* Типографика */
+  --font-serif: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --tracking-caps: 0.16em;
+
+  /* Сетка */
+  --page-max: 1440px;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --section-y: clamp(4.5rem, 10vw, 9rem);
+
+  /* Движение (Emil Kowalski: ease-out для появления, без ease-in) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-soft: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+  /* Совместимость со старыми модулями */
+  --color-ink: var(--espresso);
+  --color-muted: var(--warm-gray);
+  --color-border: var(--line);
+  --color-surface: var(--ivory);
+  --color-accent: var(--gold);
 }
 
 *,
@@ -17,19 +53,37 @@
 }
 
 html {
-  /* Мгновенный переход наверх при смене страницы, без долгой анимации прокрутки */
+  /* Мгновенный переход наверх при смене страницы */
   scroll-behavior: auto;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  background: var(--ivory);
 }
 
 body {
   font-family: var(--font-sans);
-  color: #333;
-  background: #fff;
-  line-height: 1.6;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--espresso);
+  background: var(--ivory);
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'kern' 1;
+  /* Ровные цифры: в Cormorant по умолчанию «старостильные», цены прыгают по высоте */
+  font-variant-numeric: lining-nums;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--espresso);
+  font-variant-numeric: lining-nums;
 }
 
 a {
@@ -50,8 +104,22 @@ img {
   display: block;
 }
 
-button {
+button,
+input,
+select,
+textarea {
   font-family: var(--font-sans);
+  color: inherit;
+}
+
+::selection {
+  background: var(--champagne);
+  color: var(--espresso);
+}
+
+:focus-visible {
+  outline: 1px solid var(--espresso);
+  outline-offset: 3px;
 }
 
 .app {
@@ -64,43 +132,191 @@ button {
   flex: 1;
 }
 
-/* Scrollbar styling */
+/* Полоса прокрутки: тонкая, тёплая */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: var(--ivory);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #ccc;
-  border-radius: 3px;
+  background: var(--champagne);
+  border-radius: 8px;
+  border: 2px solid var(--ivory);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #999;
+  background: var(--gold);
+}
+
+/* ── Общие элементы ─────────────────────────────── */
+
+/* Маленькая подпись капителью над заголовками */
+.eyebrow {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--warm-gray);
+}
+
+/* Кнопки: тёмная основная и тонкая контурная */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 52px;
+  padding: 0 2.25rem;
+  border: 1px solid var(--espresso);
+  border-radius: 0;
+  background: var(--espresso);
+  color: var(--ivory);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 240ms var(--ease-out),
+    color 240ms var(--ease-out),
+    border-color 240ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--espresso);
+}
+
+.btn-light {
+  background: var(--ivory);
+  border-color: var(--ivory);
+  color: var(--espresso);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) {
+    background: var(--espresso-soft);
+    border-color: var(--espresso-soft);
+  }
+
+  .btn-outline:hover:not(:disabled) {
+    background: var(--espresso);
+    border-color: var(--espresso);
+    color: var(--ivory);
+  }
+
+  .btn-light:hover:not(:disabled) {
+    background: transparent;
+    color: var(--ivory);
+  }
+}
+
+/* Текстовая ссылка с линией, которая прорисовывается при наведении */
+.link-line {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-bottom: 6px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--espresso);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.link-line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left center;
+  transition: transform 420ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link-line:hover::after {
+    transform-origin: right center;
+    transform: scaleX(0);
+  }
+}
+
+/* ── Появление при прокрутке ─────────────────────
+   Элемент с data-reveal мягко проявляется, когда попадает в экран
+   (хук useReveal). Только opacity и transform. */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 900ms var(--ease-out),
+    transform 900ms var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Фото, которое при появлении чуть «приближается» к зрителю */
+[data-reveal='image'] {
+  transform: scale(1.04);
+  transition-duration: 1400ms;
+}
+
+[data-reveal='image'].is-visible {
+  transform: none;
 }
 
 /* ── Переходы между страницами ───────────────────
-   Страница проявляется за 0,45 с (Emil: только opacity и transform, ease-out),
-   сверху пробегает тонкая золотая полоска. Скорость загрузки не меняется. */
+   Новая страница мягко проявляется и чуть поднимается; сверху бежит тонкая линия. */
 .page-enter {
-  animation: page-enter 450ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  animation: page-enter 600ms var(--ease-out) backwards;
 }
 
 .page-enter-fade {
   animation-name: page-fade;
+  animation-duration: 700ms;
 }
 
 @keyframes page-enter {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
   }
 }
 
@@ -110,11 +326,11 @@ button {
   left: 0;
   right: 0;
   z-index: 1000;
-  height: 2px;
-  background: #b8913a;
+  height: 1px;
+  background: var(--gold);
   transform-origin: left center;
   pointer-events: none;
-  animation: route-progress 650ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  animation: route-progress 800ms var(--ease-out) forwards;
 }
 
 @keyframes route-progress {
@@ -122,7 +338,7 @@ button {
     transform: scaleX(0);
     opacity: 1;
   }
-  60% {
+  65% {
     transform: scaleX(0.85);
     opacity: 1;
   }
@@ -141,10 +357,17 @@ button {
   .route-progress {
     display: none;
   }
-}
 
-@keyframes page-fade {
-  from {
-    opacity: 0;
+  [data-reveal],
+  [data-reveal='image'] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
   }
 }

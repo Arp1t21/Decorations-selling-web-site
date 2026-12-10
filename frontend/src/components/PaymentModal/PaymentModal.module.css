@@ -18,7 +18,7 @@
 
 .modal {
   background: #ffffff;
-  border-radius: 8px;
+  border-radius: 0;
   width: 100%;
   max-width: 480px;
   padding: 2.2rem;
@@ -38,7 +38,7 @@
   right: 1.2rem;
   background: none;
   border: none;
-  color: #888;
+  color: var(--warm-gray);
   cursor: pointer;
   padding: 4px;
   display: flex;
@@ -49,8 +49,8 @@
 }
 
 .closeBtn:hover {
-  background: #f0f0f0;
-  color: #111;
+  background: var(--line);
+  color: var(--espresso);
 }
 
 .modalHeader {
@@ -64,8 +64,8 @@
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background: #f4eee2;
-  color: #B8860B;
+  background: var(--ivory-deep);
+  color: var(--gold);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -73,35 +73,35 @@
 }
 
 .modalTitle {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-serif);
   font-size: 1.35rem;
-  color: #111;
+  color: var(--espresso);
   margin: 0 0 0.25rem 0;
 }
 
 .modalSubtitle {
   font-size: 0.8rem;
-  color: #777;
+  color: var(--warm-gray);
   margin: 0;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
 }
 
 .amountBox {
-  background: #f8f8f8;
-  border: 1px solid #eee;
+  background: var(--ivory);
+  border: 1px solid var(--line);
   padding: 0.9rem 1.2rem;
-  border-radius: 6px;
+  border-radius: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1.5rem;
   font-size: 0.95rem;
-  color: #444;
+  color: var(--espresso-soft);
 }
 
 .amountBox strong {
   font-size: 1.25rem;
-  color: #111;
+  color: var(--espresso);
 }
 
 .form {
@@ -121,9 +121,9 @@
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.8px;
-  color: #555;
+  color: var(--espresso-soft);
   font-weight: 600;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
 }
 
 .inputWrapper {
@@ -135,11 +135,11 @@
 .input {
   width: 100%;
   padding: 0.75rem 0.9rem;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+  border: 1px solid var(--line);
+  border-radius: 0;
   font-size: 0.95rem;
-  font-family: 'Montserrat', sans-serif;
-  color: #222;
+  font-family: var(--font-sans);
+  color: var(--espresso);
   background: #fff;
   outline: none;
   box-sizing: border-box;
@@ -151,13 +151,13 @@
 }
 
 .input:focus {
-  border-color: #B8860B;
+  border-color: var(--gold);
 }
 
 .fieldIcon {
   position: absolute;
   right: 12px;
-  color: #999;
+  color: var(--warm-gray);
   pointer-events: none;
 }
 
@@ -171,19 +171,19 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 0.75rem;
-  color: #777;
+  color: var(--warm-gray);
   margin-top: 0.2rem;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
 }
 
 .submitBtn {
   margin-top: 0.5rem;
   padding: 0.95rem 1.5rem;
-  background: #111;
+  background: var(--espresso);
   color: #fff;
   border: none;
-  border-radius: 4px;
-  font-family: 'Montserrat', sans-serif;
+  border-radius: 0;
+  font-family: var(--font-sans);
   font-size: 0.88rem;
   font-weight: 600;
   letter-spacing: 1.5px;
@@ -193,7 +193,7 @@
 }
 
 .submitBtn:hover:not(:disabled) {
-  background: #B8860B;
+  background: var(--gold);
 }
 
 .submitBtn:disabled {
@@ -207,30 +207,30 @@
 }
 
 .successIcon {
-  color: #2e7d32;
+  color: var(--success);
   margin-bottom: 1rem;
 }
 
 .successTitle {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-serif);
   font-size: 1.6rem;
-  color: #111;
+  color: var(--espresso);
   margin: 0 0 0.5rem 0;
 }
 
 .orderNumber {
   font-size: 1rem;
-  color: #555;
+  color: var(--espresso-soft);
   margin: 0 0 1rem 0;
 }
 
 .orderNumber strong {
-  color: #111;
+  color: var(--espresso);
   letter-spacing: 1px;
 }
 
 .successDesc {
-  color: #666;
+  color: var(--warm-gray);
   font-size: 0.92rem;
   line-height: 1.6;
   max-width: 360px;
@@ -239,11 +239,11 @@
 
 .actionBtn {
   padding: 0.8rem 2.5rem;
-  background: #111;
+  background: var(--espresso);
   color: #fff;
   border: none;
-  border-radius: 4px;
-  font-family: 'Montserrat', sans-serif;
+  border-radius: 0;
+  font-family: var(--font-sans);
   font-size: 0.85rem;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -252,7 +252,7 @@
 }
 
 .actionBtn:hover {
-  background: #B8860B;
+  background: var(--gold);
 }
 
 @media (max-width: 480px) {
@@ -281,3 +281,21 @@
   }
 }
 
+
+/* ═══ Редизайн: тихая роскошь ═══ */
+.modal {
+  background: var(--ivory);
+  border-radius: 0;
+}
+
+.modalTitle,
+.successTitle {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.9rem;
+}
+
+.input {
+  border-radius: 0;
+  background: var(--white);
+}

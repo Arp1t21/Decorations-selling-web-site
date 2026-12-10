@@ -2,39 +2,46 @@
    сетка фото во всю ширину (4 / 3 / 2 колонки). */
 
 .page {
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --line: #e5e5e5;
-  color: #111;
+  color: var(--espresso);
 }
 
 .head {
-  padding: 56px 20px 44px;
+  padding: clamp(3.5rem, 7vw, 6rem) var(--gutter) clamp(2.5rem, 5vw, 4rem);
   text-align: center;
 }
 
 .title {
-  position: relative;
-  display: inline-block;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   margin: 0;
-  font-size: 35px;
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-family: var(--font-serif);
+  font-size: clamp(2.8rem, 6vw, 5rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.02em;
   text-wrap: balance;
+  animation: catalog-rise 900ms var(--ease-out) backwards;
 }
 
-/* Счётчик товаров — мелко справа сверху от заголовка, как в референсе */
+/* Счётчик товаров — капителью под заголовком */
 .count {
-  position: absolute;
-  left: calc(100% + 10px);
-  top: 4px;
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-  color: #888;
+  order: -1;
+  margin-bottom: 1.4rem;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--warm-gray);
   white-space: nowrap;
+}
+
+@keyframes catalog-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
 }
 
 /* ── Липкая панель ─────────────────────────────── */
@@ -43,7 +50,7 @@
   position: sticky;
   top: var(--site-header-h, 0px);
   z-index: 40;
-  background: #fff;
+  background: var(--ivory);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
@@ -51,8 +58,10 @@
 .toolbar {
   display: flex;
   align-items: stretch;
+  max-width: var(--page-max);
+  margin: 0 auto;
   min-height: 56px;
-  padding: 0 8px;
+  padding: 0 calc(var(--gutter) - 16px);
 }
 
 .tool {
@@ -64,12 +73,15 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: 14px;
-  color: #111;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--espresso);
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
-  transition: transform 140ms var(--ease-out);
+  transition: transform 160ms var(--ease-out), opacity 200ms var(--ease-out);
 }
 
 .tool:active {
@@ -77,18 +89,17 @@
 }
 
 .tool:focus-visible {
-  outline: 2px solid #111;
+  outline: 1px solid var(--espresso);
   outline-offset: -8px;
 }
 
 .toolActive {
-  font-weight: 500;
+  color: var(--gold-deep);
 }
 
 .toolDivider {
   border-right: 1px solid var(--line);
-  margin-left: -8px;
-  padding-left: 24px;
+  padding-left: 16px;
   padding-right: 24px;
 }
 
@@ -99,9 +110,10 @@
   height: 18px;
   padding: 0 5px;
   border-radius: 9px;
-  background: #111;
-  color: #fff;
-  font-size: 11px;
+  background: var(--espresso);
+  color: var(--ivory);
+  font-size: 10px;
+  letter-spacing: 0;
   font-weight: 500;
   line-height: 1;
 }
@@ -141,14 +153,15 @@
   margin: 0;
   padding: 8px 0;
   list-style: none;
-  background: #fff;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.04);
+  background: var(--ivory);
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 40px -24px rgba(33, 28, 24, 0.35);
   opacity: 0;
   transform: scale(0.97) translateY(-4px);
   pointer-events: none;
   visibility: hidden;
   transition:
-    opacity 150ms ease,
+    opacity 150ms var(--ease-out),
     transform 150ms var(--ease-out),
     visibility 0s linear 150ms;
 }
@@ -169,8 +182,8 @@
   pointer-events: auto;
   visibility: visible;
   transition:
-    opacity 180ms ease,
-    transform 200ms var(--ease-out),
+    opacity 200ms var(--ease-out),
+    transform 220ms var(--ease-out),
     visibility 0s;
 }
 
@@ -181,21 +194,22 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: 14px;
-  color: #444;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--espresso-soft);
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .menuItemActive {
-  color: #111;
-  font-weight: 600;
+  color: var(--espresso);
+  font-style: italic;
 }
 
 .menuItem:focus-visible {
   outline: none;
-  background: #f4f4f4;
+  background: var(--ivory-deep);
 }
 
 /* ── Поиск ─────────────────────────────────────── */
@@ -204,13 +218,15 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 8px 0 24px;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 calc(var(--gutter) - 12px) 0 var(--gutter);
   border-top: 1px solid var(--line);
 }
 
 .searchIcon {
   flex: none;
-  color: #888;
+  color: var(--warm-gray);
 }
 
 .searchInput {
@@ -221,8 +237,13 @@
   outline: 0;
   background: none;
   font: inherit;
-  font-size: 16px;
-  color: #111;
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  color: var(--espresso);
+}
+
+.searchInput::placeholder {
+  color: var(--warm-gray);
 }
 
 .searchInput::-webkit-search-cancel-button {
@@ -236,7 +257,7 @@
   height: 44px;
   border: 0;
   background: none;
-  color: #111;
+  color: var(--espresso);
   cursor: pointer;
 }
 
@@ -245,9 +266,11 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: 2px;
-  row-gap: 44px;
-  padding: 2px 0 72px;
+  column-gap: clamp(1rem, 2vw, 1.75rem);
+  row-gap: clamp(2.75rem, 5vw, 4.5rem);
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: clamp(2rem, 4vw, 3.5rem) var(--gutter) var(--section-y);
 }
 
 .skeleton {
@@ -256,13 +279,13 @@
 
 .skeletonImg {
   aspect-ratio: 3 / 4;
-  background: #f3f2f0;
+  background: var(--ivory-deep);
 }
 
 .skeletonLine {
   height: 12px;
-  margin: 16px 14px 0;
-  background: #f3f2f0;
+  margin: 18px 0 0;
+  background: var(--ivory-deep);
 }
 
 .skeletonShort {
@@ -276,27 +299,31 @@
 }
 
 .emptyTitle {
-  margin: 0 0 8px;
-  font-size: 18px;
-  font-weight: 600;
+  margin: 0 0 0.75rem;
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 300;
 }
 
 .emptyText {
-  margin: 0 0 24px;
-  font-size: 14px;
-  color: #777;
+  margin: 0 0 2rem;
+  font-size: 0.88rem;
+  color: var(--warm-gray);
 }
 
 .emptyBtn {
-  min-height: 48px;
-  padding: 0 28px;
-  border: 1px solid #111;
-  background: #fff;
+  min-height: 52px;
+  padding: 0 2.25rem;
+  border: 1px solid var(--espresso);
+  background: transparent;
   font: inherit;
-  font-size: 14px;
-  color: #111;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--espresso);
   cursor: pointer;
-  transition: transform 140ms var(--ease-out), background-color 160ms ease, color 160ms ease;
+  transition: transform 160ms var(--ease-out), background-color 240ms var(--ease-out), color 240ms var(--ease-out);
 }
 
 .emptyBtn:active {
@@ -316,18 +343,19 @@
   gap: 2px;
   padding: 8px 10px;
   border: 0;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(247, 245, 240, 0.94);
+  border: 1px solid var(--line);
   font: inherit;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #111;
+  color: var(--espresso);
   cursor: pointer;
   opacity: 0;
   transform: translateY(8px);
   pointer-events: none;
-  transition: opacity 200ms ease, transform 200ms var(--ease-out);
+  transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out);
 }
 
 .toTopVisible {
@@ -342,13 +370,17 @@
 
 @media (hover: hover) and (pointer: fine) {
   .menuItem:hover {
-    color: #111;
-    background: #f7f7f7;
+    color: var(--espresso);
+    background: var(--ivory-deep);
   }
 
   .emptyBtn:hover {
-    background: #111;
-    color: #fff;
+    background: var(--espresso);
+    color: var(--ivory);
+  }
+
+  .tool:hover {
+    opacity: 0.6;
   }
 }
 
@@ -364,19 +396,11 @@
 
 @media (max-width: 767px) {
   .head {
-    padding: 32px 16px 28px;
-  }
-
-  .title {
-    display: block;
-    font-size: 26px;
+    padding: 2.75rem 16px 2rem;
   }
 
   .count {
-    position: static;
-    display: block;
-    margin-top: 10px;
-    font-size: 13px;
+    margin-bottom: 1rem;
   }
 
   .toolbar {
@@ -412,9 +436,9 @@
 
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 1px;
-    row-gap: 28px;
-    padding-bottom: 48px;
+    column-gap: 0.75rem;
+    row-gap: 2.25rem;
+    padding: 1.5rem var(--gutter) 4.5rem;
   }
 
   .toTop {
@@ -441,7 +465,9 @@
   .menu,
   .menuOpen,
   .toTop,
-  .chevron {
+  .chevron,
+  .title {
+    animation: none;
     transform: none !important;
     transition: opacity 150ms ease, visibility 0s !important;
   }

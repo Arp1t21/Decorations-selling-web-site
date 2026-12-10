@@ -1,145 +1,105 @@
 .footer {
-  background: #1a1a1a;
-  color: #ccc;
-  padding: 3.5rem 0 1.5rem;
-  margin-top: 4rem;
+  background: var(--espresso);
+  color: rgba(247, 245, 240, 0.72);
+  margin-top: auto;
 }
 
-.footerInner {
-  max-width: 1320px;
+.inner {
+  max-width: var(--page-max);
   margin: 0 auto;
-  padding: 0 2rem;
+  padding: clamp(4rem, 8vw, 6.5rem) var(--gutter) 2rem;
 }
 
-.footerGrid {
+.top {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
-  gap: 2.5rem;
+  grid-template-columns: 1.6fr repeat(3, 1fr);
+  gap: 3rem;
+  padding-bottom: clamp(3.5rem, 7vw, 5.5rem);
 }
 
-.brandName {
-  font-family: 'Playfair Display', serif;
-  color: white;
-  font-size: 1.5rem;
-  letter-spacing: 3px;
-  margin: 0 0 1rem 0;
+.wordmark {
+  font-family: var(--font-serif);
+  font-size: clamp(2.4rem, 4vw, 3.4rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--ivory);
 }
 
-.brandDesc {
-  color: #999;
-  line-height: 1.6;
-  font-size: 0.88rem;
-  margin: 0 0 1.5rem 0;
-}
-
-.socials {
-  display: flex;
-  gap: 1rem;
-}
-
-.socialLink {
-  color: #999;
-  transition: color 0.3s;
-}
-
-.socialLink:hover {
-  color: #B8860B;
-}
-
-.columnTitle {
-  color: white;
-  font-size: 0.82rem;
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-  margin: 0 0 1.2rem 0;
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 600;
-}
-
-.footerLink {
-  color: #999;
-  text-decoration: none;
-  display: block;
-  margin-bottom: 0.75rem;
+.lead {
+  max-width: 34ch;
+  margin-top: 1.5rem;
   font-size: 0.85rem;
-  transition: color 0.3s;
-  font-family: 'Montserrat', sans-serif;
+  line-height: 1.75;
 }
 
-.footerLink:hover {
-  color: #B8860B;
-}
-
-.contactItem {
+.col {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 0.8rem;
-  margin-bottom: 0.8rem;
-  color: #999;
   font-size: 0.85rem;
 }
 
-.paymentBadges {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-top: 1.2rem;
-  flex-wrap: wrap;
+.colTitle {
+  margin-bottom: 0.6rem;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--gold);
 }
 
-.payBadge {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  padding: 0.25rem 0.55rem;
-  border-radius: 4px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  color: #ddd;
-}
-
-.contactLink {
-  color: #999;
+.col a {
+  width: fit-content;
+  color: inherit;
   text-decoration: none;
-  transition: color 0.3s;
+  transition: color 200ms var(--ease-out);
 }
 
-.contactLink:hover {
-  color: #B8860B;
+@media (hover: hover) and (pointer: fine) {
+  .col a:hover {
+    color: var(--ivory);
+  }
 }
 
-.bottomBar {
-  border-top: 1px solid #2d2d2d;
-  margin-top: 2.5rem;
-  padding-top: 1.5rem;
+.bottom {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #666;
-  font-size: 0.78rem;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-top: 1.75rem;
+  border-top: 1px solid rgba(247, 245, 240, 0.14);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: rgba(247, 245, 240, 0.5);
 }
 
-@media (max-width: 992px) {
-  .footerGrid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 2rem;
-  }
+.pay {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
-@media (max-width: 576px) {
-  .footer {
-    padding: 2.5rem 0 1.5rem;
-    margin-top: 2.5rem;
+@media (max-width: 1023px) {
+  .top {
+    grid-template-columns: repeat(3, 1fr);
   }
-  .footerInner {
-    padding: 0 1.25rem;
-  }
-  .footerGrid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.8rem;
-  }
-  .brandDesc {
-    margin: 0 0 1rem 0;
+
+  .brand {
+    grid-column: 1 / -1;
   }
 }
 
+@media (max-width: 640px) {
+  .top {
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem 1.5rem;
+  }
+
+  .col:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .bottom {
+    flex-direction: column;
+  }
+}
