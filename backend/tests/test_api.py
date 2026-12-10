@@ -671,6 +671,22 @@ class AruStoneApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(replaced_prod["discount_percent"])
 
         # 4. sort=discount places discounted items first (NULLS LAST)
+        # (в стартовых товарах скидок нет, поэтому создаём товар со скидкой сами)
+        st_disc, _, raw_disc = await asgi_request(
+            self.app,
+            "POST",
+            "/api/products",
+            headers=admin_headers,
+            json_body={
+                "name": "Серьги со скидкой",
+                "price": 16000,
+                "old_price": 20000,
+                "category": "СЕРЬГИ",
+                "collection": "БАЗОВАЯ",
+                "image": "https://example.com/discount.jpg",
+            },
+        )
+        self.assertEqual(st_disc, 201, raw_disc.decode("utf-8", errors="ignore"))
         st_sort, _, raw_sort = await asgi_request(
             self.app,
             "GET",

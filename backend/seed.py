@@ -22,140 +22,6 @@ INITIAL_PRODUCTS = [
             "/products/garnet-necklace-2.jpg",
         ],
     },
-    {
-        "name": "Позолоченные серьги с малахитом",
-        "price": 28900,
-        "category": "СЕРЬГИ",
-        "collection": "БАЗОВАЯ",
-        "material": "Натуральный малахит, латунь с золочением 18К",
-        "length": "4.2 см",
-        "weight": "9 г",
-        "description": "Серьги-трансформеры с цепочками и сферами из натурального узорчатого малахита глубокого зеленого цвета. Позолота 18 карат.",
-        "image": "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=600&h=700&fit=crop",
-    },
-    {
-        "name": "Позолоченные серьги-пальмы АР-ДЕКО с малахитом",
-        "price": 36800,
-        "category": "СЕРЬГИ",
-        "collection": "АР-ДЕКО",
-        "material": "Малахит, ювелирная латунь, позолота 24К",
-        "length": "5.5 см",
-        "weight": "12 г",
-        "description": "Коллекционные геометрические длинные серьги с инкрустацией натуральным малахитом в стиле эпохи ар-деко. Ручная огранка камней.",
-        "image": "https://images.unsplash.com/photo-1630019852942-f89202989a59?w=600&h=700&fit=crop",
-    },
-    {
-        "name": "Браслет из лунного камня и серебра БАЗОВАЯ",
-        "price": 24500,
-        "category": "БРАСЛЕТЫ",
-        "collection": "БАЗОВАЯ",
-        "material": "Природный адуляр, серебро 925 пробы",
-        "size": "16–19 см",
-        "weight": "11 г",
-        "description": "Лаконичный браслет ручной работы из переливающегося природного лунного камня с серебряными шармиками.",
-        "image": "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600&h=700&fit=crop",
-    },
-    {
-        "name": "Кафф с жемчугом и фианитами БАРОККО",
-        "price": 19800,
-        "category": "КАФФЫ",
-        "collection": "БАРОККО",
-        "material": "Культивированный барочный жемчуг, фианиты, позолота 18К",
-        "size": "Диаметр 1.8 см",
-        "weight": "4 г",
-        "description": "Изящный ушной кафф без прокола с натуральным барочным культивированным жемчугом и микро-инкрустацией.",
-        "image": "https://images.unsplash.com/photo-1588444837495-c6cfeb53f32d?w=600&h=700&fit=crop",
-    },
-    {
-        "name": "Широкое кольцо с дымчатым кварцем ДИКАЯ ПРИРОДА",
-        "price": 26000,
-        "category": "КОЛЬЦА",
-        "collection": "ДИКАЯ ПРИРОДА",
-        "material": "Раухтопаз (дымчатый кварц), фактурная позолоченная латунь",
-        "size": "Регулируемый 16–18.5",
-        "weight": "14 г",
-        "description": "Фактурное кольцо из ювелирного сплава с крупным натуральным кристаллом раухтопаза необработанной природной формы.",
-        "image": "https://images.unsplash.com/photo-1603561591411-07134e71a2a9?w=600&h=700&fit=crop",
-    },
-    {
-        "name": "Браслет манжета с черным ониксом АР-ДЕКО",
-        "price": 31500,
-        "category": "БРАСЛЕТЫ",
-        "collection": "АР-ДЕКО",
-        "material": "Полированный черный оникс, позолота 18К",
-        "size": "Ширина 2.4 см",
-        "weight": "26 г",
-        "description": "Строгий графичный браслет с пластинами из полированного черного оникса и золотистыми контурами.",
-        "image": "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?w=600&h=700&fit=crop",
-    },
-    {
-        "name": "Кольцо с розовым мадагаскарским кварцем БАЗОВАЯ",
-        "price": 18500,
-        "category": "КОЛЬЦА",
-        "collection": "БАЗОВАЯ",
-        "material": "Мадагаскарский розовый кварц, позолота 18К",
-        "size": "16.5 / 17.5",
-        "weight": "7 г",
-        "description": "Нежный кабошон прозрачно-розового кварца в минималистичной позолоченной оправе ручной полировки.",
-        "image": "https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=600&h=700&fit=crop",
-    },
-    {
-        "name": "Кафф с цепочкой и зеленым турмалином АР-ДЕКО",
-        "price": 22400,
-        "category": "КАФФЫ",
-        "collection": "АР-ДЕКО",
-        "material": "Зеленый турмалин, латунь с позолотой 24К",
-        "length": "Подвеска 5 см",
-        "weight": "5 г",
-        "description": "Асимметричный кафф с ниспадающей тонкой цепочкой и каплей натурального турмалина.",
-        "image": "https://images.unsplash.com/photo-1596944924616-7b38e7cfac36?w=600&h=700&fit=crop",
-    },
-    {
-        "name": "Многорядный браслет из бирюзы ДИКАЯ ПРИРОДА",
-        "price": 29800,
-        "category": "БРАСЛЕТЫ",
-        "collection": "ДИКАЯ ПРИРОДА",
-        "material": "Аризонская бирюза, чеканные латунные бусины",
-        "size": "17–20 см",
-        "weight": "22 г",
-        "description": "Аутентичный браслет из натуральной аризонской бирюзы и чеканных латунных бусин ручной ковки.",
-        "image": "https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=600&h=700&fit=crop",
-    },
-    {
-        "name": "Кольцо-печатка с сердоликом АР-ДЕКО",
-        "price": 23500,
-        "category": "КОЛЬЦА",
-        "collection": "АР-ДЕКО",
-        "material": "Натуральный сердолик, позолота 18К",
-        "size": "17 / 18",
-        "weight": "10 г",
-        "description": "Винтажная печатка с теплым янтарно-оранжевым сердоликом ручной огранки и геометрической гравировкой.",
-        "image": "https://images.unsplash.com/photo-1608042314453-ae338d80c427?w=600&h=700&fit=crop",
-    },
-    {
-        "name": "Серьги-капли с аметистом СКИДКИ",
-        "price": 17200,
-        "old_price": 21500,
-        "discount_percent": 20,
-        "category": "СКИДКИ",
-        "collection": "БАРОККО",
-        "material": "Природный аметист, позолота 18К",
-        "length": "3.8 см",
-        "weight": "8 г",
-        "description": "Специальная цена на серьги из фиолетового природного аметиста в стиле барокко.",
-        "image": "https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=600&h=700&fit=crop",
-    },
-    {
-        "name": "Колье-галстук с тигровым глазом НОВИНКИ",
-        "price": 33000,
-        "category": "НОВИНКИ",
-        "collection": "ДИКАЯ ПРИРОДА",
-        "material": "Тигровый глаз, латунь с золочением 24К",
-        "length": "52 см",
-        "weight": "19 г",
-        "description": "Новинка сезона — трансформируемое колье-галстук с переливающимися камнями тигрового глаза.",
-        "image": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop",
-    },
 ]
 
 # Подарочные сертификаты: фирменные картинки лежат во frontend/public/certificates
@@ -319,6 +185,34 @@ async def _sync_necklace_photos(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку обновления фото колье: {exc}")
 
 
+# Демо-украшения удалены: на сайте остаются только настоящие товары
+# («Колье из граната») и подарочные сертификаты. Выполняется один раз.
+_DEMO_CLEANUP_MARKER = UPLOAD_ROOT / ".demo_cleanup_v1_done"
+
+
+async def _cleanup_demo_products(db: AsyncSession) -> None:
+    if _DEMO_CLEANUP_MARKER.exists():
+        return
+    result = await db.execute(
+        select(Product).where(
+            Product.category != "СЕРТИФИКАТЫ",
+            Product.name != _GARNET["name"],
+        )
+    )
+    removed = 0
+    for product in result.scalars().all():
+        await db.delete(product)
+        removed += 1
+    if removed:
+        await db.commit()
+        logger.info(f"Удалены демо-украшения: {removed} шт.")
+    try:
+        _DEMO_CLEANUP_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _DEMO_CLEANUP_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку удаления демо-товаров: {exc}")
+
+
 _URL_REPLACEMENTS = {
     "https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop",
     "https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop",
@@ -401,3 +295,4 @@ async def seed_data(db: AsyncSession):
     await _sync_certificates(db)
     await _sync_necklaces(db)
     await _sync_necklace_photos(db)
+    await _cleanup_demo_products(db)
