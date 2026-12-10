@@ -30,7 +30,6 @@ export const products = [
     images: [
       '/products/garnet-necklace-1.jpg',
       '/products/garnet-necklace-2.jpg',
-      '/products/garnet-necklace-3.jpg',
     ],
     in_stock: true,
   },

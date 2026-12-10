@@ -20,7 +20,6 @@ INITIAL_PRODUCTS = [
         "images": [
             "/products/garnet-necklace-1.jpg",
             "/products/garnet-necklace-2.jpg",
-            "/products/garnet-necklace-3.jpg",
         ],
     },
     {
@@ -296,6 +295,30 @@ async def _sync_necklaces(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку обновления колье: {exc}")
 
 
+# Фото колье из граната: вместо выреза на белом — два ракурса на манекене (v2).
+_NECKLACE_PHOTOS_MARKER = UPLOAD_ROOT / ".necklace_photos_v2_done"
+
+
+async def _sync_necklace_photos(db: AsyncSession) -> None:
+    if _NECKLACE_PHOTOS_MARKER.exists():
+        return
+    result = await db.execute(select(Product).where(Product.name == _GARNET["name"]))
+    changed = 0
+    for product in result.scalars().all():
+        if product.images != _GARNET["images"] or product.image != _GARNET["image"]:
+            product.image = _GARNET["image"]
+            product.images = _GARNET["images"]
+            changed += 1
+    if changed:
+        await db.commit()
+        logger.info(f"Фото колье из граната обновлены: {changed} шт.")
+    try:
+        _NECKLACE_PHOTOS_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _NECKLACE_PHOTOS_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку обновления фото колье: {exc}")
+
+
 _URL_REPLACEMENTS = {
     "https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop",
     "https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop",
@@ -377,3 +400,4 @@ async def seed_data(db: AsyncSession):
 
     await _sync_certificates(db)
     await _sync_necklaces(db)
+    await _sync_necklace_photos(db)
