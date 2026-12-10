@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
 import { FavoritesProvider } from './context/FavoritesContext';
@@ -9,27 +9,75 @@ import NotificationBanner from './components/NotificationBanner/NotificationBann
 import CartDrawer from './components/CartDrawer/CartDrawer';
 import { useRevealOnScroll } from './utils/reveal';
 
-const HomePage = lazy(() => import('./pages/HomePage/HomePage'));
-const CatalogPage = lazy(() => import('./pages/CatalogPage/CatalogPage'));
-const ProductPage = lazy(() => import('./pages/ProductPage/ProductPage'));
-const AboutPage = lazy(() => import('./pages/AboutPage/AboutPage'));
-const CartPage = lazy(() => import('./pages/CartPage/CartPage'));
-const FavoritesPage = lazy(() => import('./pages/FavoritesPage/FavoritesPage'));
-const AdminLoginPage = lazy(() => import('./pages/AdminPage/AdminLoginPage'));
-const AdminDashboard = lazy(() => import('./pages/AdminPage/AdminDashboard'));
-const AuthPage = lazy(() => import('./pages/AuthPage/AuthPage'));
-const TermsPage = lazy(() => import('./pages/LegalPage/TermsPage'));
-const PrivacyPage = lazy(() => import('./pages/LegalPage/PrivacyPage'));
-const DeliveryPage = lazy(() => import('./pages/LegalPage/DeliveryPage'));
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage/NotFoundPage'));
+// Загрузчики страниц: их же вызываем заранее, пока старая страница плавно гаснет,
+// чтобы новая появилась сразу целиком, без пустого экрана.
+// Уже загруженный модуль отдаём «синхронным» thenable — тогда React не показывает
+// заглушку даже на один кадр.
+const loaded = new Map();
+const cached = (imp) => () => {
+  if (loaded.has(imp)) {
+    const mod = loaded.get(imp);
+    return { then: (resolve) => resolve(mod) };
+  }
+  return imp().then((mod) => {
+    loaded.set(imp, mod);
+    return mod;
+  });
+};
 
-function ScrollToTop() {
-  const { pathname } = useLocation();
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
-  return null;
+const raw = {
+  home: () => import('./pages/HomePage/HomePage'),
+  catalog: () => import('./pages/CatalogPage/CatalogPage'),
+  product: () => import('./pages/ProductPage/ProductPage'),
+  about: () => import('./pages/AboutPage/AboutPage'),
+  cart: () => import('./pages/CartPage/CartPage'),
+  favorites: () => import('./pages/FavoritesPage/FavoritesPage'),
+  adminLogin: () => import('./pages/AdminPage/AdminLoginPage'),
+  admin: () => import('./pages/AdminPage/AdminDashboard'),
+  auth: () => import('./pages/AuthPage/AuthPage'),
+  terms: () => import('./pages/LegalPage/TermsPage'),
+  privacy: () => import('./pages/LegalPage/PrivacyPage'),
+  delivery: () => import('./pages/LegalPage/DeliveryPage'),
+  notFound: () => import('./pages/NotFoundPage/NotFoundPage'),
+};
+const load = Object.fromEntries(Object.entries(raw).map(([k, imp]) => [k, cached(imp)]));
+
+const HomePage = lazy(load.home);
+const CatalogPage = lazy(load.catalog);
+const ProductPage = lazy(load.product);
+const AboutPage = lazy(load.about);
+const CartPage = lazy(load.cart);
+const FavoritesPage = lazy(load.favorites);
+const AdminLoginPage = lazy(load.adminLogin);
+const AdminDashboard = lazy(load.admin);
+const AuthPage = lazy(load.auth);
+const TermsPage = lazy(load.terms);
+const PrivacyPage = lazy(load.privacy);
+const DeliveryPage = lazy(load.delivery);
+const NotFoundPage = lazy(load.notFound);
+
+function preloadPage(pathname) {
+  const p = pathname || '/';
+  const loader =
+    p === '/' ? load.home
+    : p.startsWith('/catalog') ? load.catalog
+    : p.startsWith('/product/') ? load.product
+    : p === '/about' ? load.about
+    : p === '/cart' ? load.cart
+    : p === '/favorites' ? load.favorites
+    : p === '/admin/login' ? load.adminLogin
+    : p.startsWith('/admin') ? load.admin
+    : ['/login', '/auth', '/profile'].includes(p) ? load.auth
+    : p === '/terms' ? load.terms
+    : p === '/privacy' ? load.privacy
+    : p === '/delivery' ? load.delivery
+    : load.notFound;
+  return Promise.resolve(loader()).catch(() => {});
 }
+
+// Длительность угасания старой страницы
+const EXIT_MS = 340;
+
 
 // Тонкая полоска загрузки сверху при переходе между страницами — как на обычных сайтах.
 // На самом первом открытии сайта не показывается.
@@ -54,20 +102,56 @@ function AppLayout() {
   const isAdminRoute = location.pathname.startsWith('/admin');
   useRevealOnScroll();
 
+  // Плавная смена страниц: старая гаснет, затем показывается новая.
+  // Смена только параметров (фильтры каталога, ?edit) страницу не перелистывает.
+  const [shown, setShown] = useState(location);
+  const [leaving, setLeaving] = useState(false);
+
+  useEffect(() => {
+    if (location.pathname === shown.pathname) {
+      if (location !== shown) setShown(location);
+      setLeaving(false);
+      return undefined;
+    }
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const swap = () => {
+      setShown(location);
+      setLeaving(false);
+      window.scrollTo(0, 0);
+    };
+    if (reduce) {
+      swap();
+      return undefined;
+    }
+    setLeaving(true);
+    let done = false;
+    const minDelay = new Promise((r) => setTimeout(r, EXIT_MS));
+    // Ждём, пока старая страница погаснет и код новой загрузится (не дольше 1,2 с)
+    const ready = Promise.race([preloadPage(location.pathname), new Promise((r) => setTimeout(r, 1200))]);
+    Promise.all([minDelay, ready]).then(() => {
+      if (!done) swap();
+    });
+    return () => {
+      done = true;
+    };
+  }, [location, shown]);
+
   return (
     <div className="app">
-      <ScrollToTop />
       <RouteProgress />
       <NotificationBanner />
       {!isAdminRoute && <Header />}
       <main className="main-content">
-        {/* Новая страница мягко проявляется и чуть поднимается снизу */}
+        {/* Старая страница плавно гаснет, новая мягко проявляется и чуть поднимается */}
         <div
-          key={location.pathname}
-          className={`page-enter ${location.pathname === '/' ? 'page-enter-fade' : ''}`}
+          key={shown.pathname}
+          className={`page-enter ${shown.pathname === '/' ? 'page-enter-fade' : ''} ${
+            leaving ? 'page-leave' : ''
+          }`}
+          aria-busy={leaving || undefined}
         >
         <Suspense fallback={<PageFallback />}>
-          <Routes>
+          <Routes location={shown}>
             <Route path="/" element={<HomePage />} />
             <Route path="/catalog" element={<CatalogPage />} />
             <Route path="/product/:id" element={<ProductPage />} />
