@@ -35,6 +35,19 @@ INITIAL_PRODUCTS = [
             "/products/emerald-necklace-2.jpg",
         ],
     },
+    {
+        "name": "Колье из чёрной шпинели",
+        "price": 60000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": "Натуральная чёрная шпинель, позолоченная бусина",
+        "description": "Колье из натуральной чёрной шпинели с мелкой огранкой и позолоченной бусиной в центре. Глубокий чёрный цвет с ярким блеском граней. Ручная сборка.",
+        "image": "/products/spinel-necklace-1.jpg",
+        "images": [
+            "/products/spinel-necklace-1.jpg",
+            "/products/spinel-necklace-2.jpg",
+        ],
+    },
 ]
 
 # Подарочные сертификаты: фирменные картинки лежат во frontend/public/certificates
@@ -120,8 +133,9 @@ async def _sync_certificates(db: AsyncSession) -> None:
 _NECKLACES_MARKER = UPLOAD_ROOT / ".necklaces_v1_done"
 _GARNET = INITIAL_PRODUCTS[0]
 _EMERALD = INITIAL_PRODUCTS[1]
+_SPINEL = INITIAL_PRODUCTS[2]
 # Настоящие украшения магазина: их не трогает удаление демо-товаров.
-_REAL_PRODUCT_NAMES = [_GARNET["name"], _EMERALD["name"]]
+_REAL_PRODUCT_NAMES = [p["name"] for p in INITIAL_PRODUCTS if p["category"] != "СЕРТИФИКАТЫ"]
 
 
 async def _sync_necklaces(db: AsyncSession) -> None:
@@ -202,7 +216,7 @@ async def _sync_necklace_photos(db: AsyncSession) -> None:
 
 
 # Демо-украшения удалены: на сайте остаются только настоящие товары
-# (колье из граната и изумруда) и подарочные сертификаты. Выполняется один раз.
+# (колье из натуральных камней) и подарочные сертификаты. Выполняется один раз.
 _DEMO_CLEANUP_MARKER = UPLOAD_ROOT / ".demo_cleanup_v1_done"
 
 
@@ -229,35 +243,39 @@ async def _cleanup_demo_products(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку удаления демо-товаров: {exc}")
 
 
-# «Колье из изумруда»: добавляется в уже работающую базу один раз.
+# Новые украшения добавляются в уже работающую базу один раз (у каждого своя отметка).
 # Если администратор потом удалит товар, при перезапуске он не вернётся.
-_EMERALD_MARKER = UPLOAD_ROOT / ".emerald_necklace_v1_done"
+_NEW_PRODUCTS = [
+    (_EMERALD, UPLOAD_ROOT / ".emerald_necklace_v1_done"),
+    (_SPINEL, UPLOAD_ROOT / ".spinel_necklace_v1_done"),
+]
 
 
-async def _add_emerald_necklace(db: AsyncSession) -> None:
-    if _EMERALD_MARKER.exists():
-        return
-    result = await db.execute(select(Product).where(Product.name == _EMERALD["name"]))
-    if result.scalars().first() is None:
-        product = Product(
-            name=_EMERALD["name"],
-            price=_EMERALD["price"],
-            category=_EMERALD["category"],
-            collection=_EMERALD["collection"],
-            material=_EMERALD["material"],
-            description=_EMERALD["description"],
-            image=_EMERALD["image"],
-            in_stock=True,
-        )
-        product.images = _EMERALD["images"]
-        db.add(product)
-        await db.commit()
-        logger.info("Добавлено «Колье из изумруда»")
-    try:
-        _EMERALD_MARKER.parent.mkdir(parents=True, exist_ok=True)
-        _EMERALD_MARKER.write_text("ok", encoding="utf-8")
-    except OSError as exc:
-        logger.warning(f"Не удалось сохранить отметку добавления колье из изумруда: {exc}")
+async def _add_new_products(db: AsyncSession) -> None:
+    for item, marker in _NEW_PRODUCTS:
+        if marker.exists():
+            continue
+        result = await db.execute(select(Product).where(Product.name == item["name"]))
+        if result.scalars().first() is None:
+            product = Product(
+                name=item["name"],
+                price=item["price"],
+                category=item["category"],
+                collection=item["collection"],
+                material=item["material"],
+                description=item["description"],
+                image=item["image"],
+                in_stock=True,
+            )
+            product.images = item["images"]
+            db.add(product)
+            await db.commit()
+            logger.info(f"Добавлен товар «{item['name']}»")
+        try:
+            marker.parent.mkdir(parents=True, exist_ok=True)
+            marker.write_text("ok", encoding="utf-8")
+        except OSError as exc:
+            logger.warning(f"Не удалось сохранить отметку добавления «{item['name']}»: {exc}")
 
 
 _URL_REPLACEMENTS = {
@@ -343,4 +361,4 @@ async def seed_data(db: AsyncSession):
     await _sync_necklaces(db)
     await _sync_necklace_photos(db)
     await _cleanup_demo_products(db)
-    await _add_emerald_necklace(db)
+    await _add_new_products(db)

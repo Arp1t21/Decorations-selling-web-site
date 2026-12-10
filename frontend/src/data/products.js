@@ -49,6 +49,21 @@ export const products = [
     in_stock: true,
   },
   {
+    id: 3,
+    name: 'Колье из чёрной шпинели',
+    price: 60000,
+    category: 'КОЛЬЕ',
+    collection: 'БАЗОВАЯ',
+    material: 'Натуральная чёрная шпинель, позолоченная бусина',
+    description: 'Колье из натуральной чёрной шпинели с мелкой огранкой и позолоченной бусиной в центре. Глубокий чёрный цвет с ярким блеском граней. Ручная сборка.',
+    image: '/products/spinel-necklace-1.jpg',
+    images: [
+      '/products/spinel-necklace-1.jpg',
+      '/products/spinel-necklace-2.jpg',
+    ],
+    in_stock: true,
+  },
+  {
     id: 13,
     name: 'Подарочный сертификат на 25 000 ₸',
     price: 25000,
