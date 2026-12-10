@@ -61,6 +61,19 @@ INITIAL_PRODUCTS = [
             "/products/turquoise-necklace-2.jpg",
         ],
     },
+    {
+        "name": "Колье из аметиста с подвеской",
+        "price": 70000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": "Натуральный аметист, позолоченная подвеска-спичка",
+        "description": "Колье из натурального аметиста с мелкой огранкой и позолоченной подвеской в виде спички с ярко-розовой головкой. Держатель подвески украшен камнями. Ручная сборка.",
+        "image": "/products/amethyst-necklace-1.jpg",
+        "images": [
+            "/products/amethyst-necklace-1.jpg",
+            "/products/amethyst-necklace-2.jpg",
+        ],
+    },
 ]
 
 # Подарочные сертификаты: фирменные картинки лежат во frontend/public/certificates
@@ -148,6 +161,7 @@ _GARNET = INITIAL_PRODUCTS[0]
 _EMERALD = INITIAL_PRODUCTS[1]
 _SPINEL = INITIAL_PRODUCTS[2]
 _TURQUOISE = INITIAL_PRODUCTS[3]
+_AMETHYST = INITIAL_PRODUCTS[4]
 # Настоящие украшения магазина: их не трогает удаление демо-товаров.
 _REAL_PRODUCT_NAMES = [p["name"] for p in INITIAL_PRODUCTS if p["category"] != "СЕРТИФИКАТЫ"]
 
@@ -263,6 +277,7 @@ _NEW_PRODUCTS = [
     (_EMERALD, UPLOAD_ROOT / ".emerald_necklace_v1_done"),
     (_SPINEL, UPLOAD_ROOT / ".spinel_necklace_v1_done"),
     (_TURQUOISE, UPLOAD_ROOT / ".turquoise_necklace_v1_done"),
+    (_AMETHYST, UPLOAD_ROOT / ".amethyst_necklace_v1_done"),
 ]
 
 

@@ -79,6 +79,21 @@ export const products = [
     in_stock: true,
   },
   {
+    id: 5,
+    name: 'Колье из аметиста с подвеской',
+    price: 70000,
+    category: 'КОЛЬЕ',
+    collection: 'БАЗОВАЯ',
+    material: 'Натуральный аметист, позолоченная подвеска-спичка',
+    description: 'Колье из натурального аметиста с мелкой огранкой и позолоченной подвеской в виде спички с ярко-розовой головкой. Держатель подвески украшен камнями. Ручная сборка.',
+    image: '/products/amethyst-necklace-1.jpg',
+    images: [
+      '/products/amethyst-necklace-1.jpg',
+      '/products/amethyst-necklace-2.jpg',
+    ],
+    in_stock: true,
+  },
+  {
     id: 13,
     name: 'Подарочный сертификат на 25 000 ₸',
     price: 25000,
