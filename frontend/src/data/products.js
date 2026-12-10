@@ -64,6 +64,21 @@ export const products = [
     in_stock: true,
   },
   {
+    id: 4,
+    name: 'Колье с бирюзой',
+    price: 70000,
+    category: 'КОЛЬЕ',
+    collection: 'БАЗОВАЯ',
+    material: 'Бирюза, серебристая цепочка с шариками',
+    description: 'Длинное колье на тонкой серебристой цепочке с бусинами бирюзы и блестящими шариками. Можно носить в два ряда, как на фото, или одной длинной нитью. Ручная сборка.',
+    image: '/products/turquoise-necklace-1.jpg',
+    images: [
+      '/products/turquoise-necklace-1.jpg',
+      '/products/turquoise-necklace-2.jpg',
+    ],
+    in_stock: true,
+  },
+  {
     id: 13,
     name: 'Подарочный сертификат на 25 000 ₸',
     price: 25000,

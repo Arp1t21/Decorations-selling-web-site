@@ -48,6 +48,19 @@ INITIAL_PRODUCTS = [
             "/products/spinel-necklace-2.jpg",
         ],
     },
+    {
+        "name": "Колье с бирюзой",
+        "price": 70000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": "Бирюза, серебристая цепочка с шариками",
+        "description": "Длинное колье на тонкой серебристой цепочке с бусинами бирюзы и блестящими шариками. Можно носить в два ряда, как на фото, или одной длинной нитью. Ручная сборка.",
+        "image": "/products/turquoise-necklace-1.jpg",
+        "images": [
+            "/products/turquoise-necklace-1.jpg",
+            "/products/turquoise-necklace-2.jpg",
+        ],
+    },
 ]
 
 # Подарочные сертификаты: фирменные картинки лежат во frontend/public/certificates
@@ -134,6 +147,7 @@ _NECKLACES_MARKER = UPLOAD_ROOT / ".necklaces_v1_done"
 _GARNET = INITIAL_PRODUCTS[0]
 _EMERALD = INITIAL_PRODUCTS[1]
 _SPINEL = INITIAL_PRODUCTS[2]
+_TURQUOISE = INITIAL_PRODUCTS[3]
 # Настоящие украшения магазина: их не трогает удаление демо-товаров.
 _REAL_PRODUCT_NAMES = [p["name"] for p in INITIAL_PRODUCTS if p["category"] != "СЕРТИФИКАТЫ"]
 
@@ -248,6 +262,7 @@ async def _cleanup_demo_products(db: AsyncSession) -> None:
 _NEW_PRODUCTS = [
     (_EMERALD, UPLOAD_ROOT / ".emerald_necklace_v1_done"),
     (_SPINEL, UPLOAD_ROOT / ".spinel_necklace_v1_done"),
+    (_TURQUOISE, UPLOAD_ROOT / ".turquoise_necklace_v1_done"),
 ]
 
 
