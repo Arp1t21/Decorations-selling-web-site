@@ -3,6 +3,7 @@
   top: 0;
   z-index: 100;
   background: #ffffff;
+  transition: background-color 220ms ease;
 }
 
 .headerContainer {
@@ -498,4 +499,48 @@
     font-size: 0.62rem;
     padding: 0 3px;
   }
+}
+
+/* ── Прозрачная шапка поверх первого экрана главной ──
+   Белые надписи и логотип; после прокрутки шапка снова белая. */
+.headerOverlay {
+  background: transparent;
+}
+
+.headerOverlay .navLink,
+.headerOverlay .actionBtnText,
+.headerOverlay .mobileMenuToggle {
+  color: #fff;
+}
+
+.headerOverlay .actionBtnText:hover,
+.headerOverlay .navLink:hover,
+.headerOverlay .mobileMenuToggle:hover {
+  color: rgba(255, 255, 255, 0.75);
+  background-color: transparent;
+}
+
+.headerOverlay .logoImg {
+  filter: brightness(0) invert(1);
+}
+
+.headerOverlay .headerDivider {
+  background-color: rgba(255, 255, 255, 0.28);
+}
+
+.headerOverlay .badge {
+  background-color: #fff;
+  color: #111;
+}
+
+.headerOverlay .tinyHeaderAvatar {
+  border-color: #fff;
+}
+
+.navLink,
+.actionBtnText,
+.mobileMenuToggle,
+.logoImg,
+.headerDivider {
+  transition: color 220ms ease, background-color 220ms ease, filter 220ms ease;
 }

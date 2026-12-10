@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ShoppingBag,
@@ -27,6 +27,41 @@ function Header() {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [avatarBroken, setAvatarBroken] = useState(false);
+  const headerRef = useRef(null);
+  const isHome = location.pathname === '/';
+  // На главной шапка прозрачная, пока под ней первый экран с фото
+  const [overHero, setOverHero] = useState(isHome);
+
+  // Высота шапки в CSS-переменной: под неё прилипает панель каталога,
+  // а первый экран главной заходит под прозрачную шапку
+  useLayoutEffect(() => {
+    const el = headerRef.current;
+    if (!el) return undefined;
+    const set = () =>
+      document.documentElement.style.setProperty('--site-header-h', `${el.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!isHome) {
+      setOverHero(false);
+      return undefined;
+    }
+    const onScroll = () => {
+      const headerH = headerRef.current?.offsetHeight || 0;
+      setOverHero(window.scrollY < window.innerHeight - headerH - 8);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [isHome]);
 
   useEffect(() => {
     setAvatarBroken(false);
@@ -53,7 +88,10 @@ function Header() {
 
   return (
     <>
-      <header className={styles.header}>
+      <header
+        ref={headerRef}
+        className={`${styles.header} ${overHero && !mobileMenuOpen ? styles.headerOverlay : ''}`}
+      >
         <div className={styles.headerContainer}>
           <div className={styles.singleRow}>
             <button

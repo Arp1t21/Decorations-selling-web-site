@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, List, ChevronDown, Search, X, ArrowUp } from 'lucide-react';
 import { fetchProducts } from '../../services/api';
@@ -26,20 +26,6 @@ const pluralGoods = (n) => {
   return `${n} товаров`;
 };
 
-// Высота липкой шапки сайта: панель каталога прилипает сразу под ней
-function useSiteHeaderHeight() {
-  useLayoutEffect(() => {
-    const header = document.querySelector('header');
-    if (!header) return undefined;
-    const set = () =>
-      document.documentElement.style.setProperty('--site-header-h', `${header.offsetHeight}px`);
-    set();
-    const ro = new ResizeObserver(set);
-    ro.observe(header);
-    return () => ro.disconnect();
-  }, []);
-}
-
 // Закрытие всплывающего меню по клику снаружи и по Escape
 function useDismiss(open, ref, onClose) {
   useEffect(() => {
@@ -60,7 +46,6 @@ function useDismiss(open, ref, onClose) {
 }
 
 const CatalogPage = () => {
-  useSiteHeaderHeight();
   const [searchParams, setSearchParams] = useSearchParams();
   const categoryQuery = searchParams.get('category') || 'Все';
   const searchQuery = searchParams.get('q') || '';

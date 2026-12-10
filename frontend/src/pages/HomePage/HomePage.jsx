@@ -1,10 +1,29 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchProducts } from '../../services/api';
-import ProductCard from '../../components/ProductCard/ProductCard';
-import { Sparkles, Gem, Award, ArrowRight } from 'lucide-react';
+import CatalogCard from '../../components/CatalogCard/CatalogCard';
 import { handleImageError } from '../../utils/imageFallback';
+import aruStoneLogo from '../../assets/AruStone.png';
+import { heroBanner, featureBanner, categoryTiles, closingBanner } from '../../data/homeBanners';
 import styles from './HomePage.module.css';
+
+// Фото баннера: вертикальный кадр на телефоне, широкий — на компьютере
+function BannerImage({ banner, eager = false }) {
+  return (
+    <picture>
+      {banner.imageMobile && <source media="(max-width: 767px)" srcSet={banner.imageMobile} />}
+      <img
+        src={banner.image}
+        alt={banner.alt}
+        className={styles.bannerImg}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchPriority={eager ? 'high' : 'auto'}
+        decoding="async"
+        onError={handleImageError()}
+      />
+    </picture>
+  );
+}
 
 const HomePage = () => {
   const [productsList, setProductsList] = useState([]);
@@ -13,9 +32,7 @@ const HomePage = () => {
     let active = true;
     fetchProducts({}, { fallbackOnError: true, storefront: true })
       .then((data) => {
-        if (active && Array.isArray(data)) {
-          setProductsList(data);
-        }
+        if (active && Array.isArray(data)) setProductsList(data);
       })
       .catch(() => {});
     return () => {
@@ -23,126 +40,63 @@ const HomePage = () => {
     };
   }, []);
 
-  // На главной показываем только украшения: сертификаты живут в своём разделе каталога
-  const featuredProducts = productsList
-    .filter((p) => p.category !== 'СЕРТИФИКАТЫ')
-    .slice(0, 6);
+  // Новые поступления: только украшения, сертификаты живут в своём разделе
+  const newArrivals = productsList.filter((p) => p.category !== 'СЕРТИФИКАТЫ').slice(0, 4);
 
   return (
-    <div>
-      {/* Hero Section */}
+    <div className={styles.page}>
+      {/* Первый экран: фото на всю высоту, белый логотип, шапка прозрачная поверх */}
       <section className={styles.hero}>
+        <BannerImage banner={heroBanner} eager />
+        <div className={styles.heroShade} aria-hidden="true" />
         <div className={styles.heroContent}>
-          <p className={styles.heroPretitle}>ЮВЕЛИРНАЯ МАСТЕРСКАЯ РУЧНОЙ РАБОТЫ</p>
-          <h1 className={styles.heroTitle}>Aru Stone</h1>
-          <p className={styles.heroSubtitle}>
-            Энергия и природная красота натуральных камней в изысканных дизайнерских украшениях для женщин
-          </p>
-          <div className={styles.heroButtons}>
-            <Link to="/catalog" className={styles.heroBtn}>
-              Перейти в каталог <ArrowRight size={16} />
+          <h1 className={styles.heroTitle}>
+            <img src={aruStoneLogo} alt="Aru Stone" className={styles.heroLogo} />
+          </h1>
+          <p className={styles.heroLine}>Украшения ручной работы из натуральных камней</p>
+        </div>
+        <Link to={heroBanner.to} className={styles.heroCta}>
+          {heroBanner.cta}
+        </Link>
+      </section>
+
+      <Link to={featureBanner.to} className={`${styles.banner} ${styles.bannerWide}`}>
+        <BannerImage banner={featureBanner} />
+        <span className={styles.labelShade} aria-hidden="true" />
+        <span className={styles.label}>{featureBanner.title}</span>
+      </Link>
+
+      <nav className={styles.tiles} aria-label="Разделы каталога">
+        {categoryTiles.map((tile) => (
+          <Link key={tile.to} to={tile.to} className={`${styles.banner} ${styles.tile}`}>
+            <BannerImage banner={tile} />
+            <span className={styles.labelShade} aria-hidden="true" />
+            <span className={styles.label}>{tile.title}</span>
+          </Link>
+        ))}
+      </nav>
+
+      {newArrivals.length > 0 && (
+        <section className={styles.arrivals}>
+          <div className={styles.arrivalsHead}>
+            <h2 className={styles.arrivalsTitle}>Новые поступления</h2>
+            <Link to="/catalog" className={styles.arrivalsLink}>
+              Смотреть все
             </Link>
           </div>
-        </div>
-      </section>
-
-      {/* Featured Products */}
-      <section className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <span className={styles.sectionBadge}>ИЗБРАННОЕ</span>
-          <h2 className={styles.sectionTitle}>Популярные украшения</h2>
-          <p className={styles.sectionSubtitle}>Изделия, завоевавшие сердца наших покупательниц</p>
-        </div>
-        <div className={styles.productsGrid}>
-          {featuredProducts.map(product => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-        <div className={styles.moreWrap}>
-          <Link to="/catalog" className={styles.viewAllBtn}>
-            Смотреть всю коллекцию
-          </Link>
-        </div>
-      </section>
-
-      {/* Categories Grid */}
-      <section className={styles.sectionLight}>
-        <div className={styles.sectionHeader}>
-          <span className={styles.sectionBadge}>КАТЕГОРИИ</span>
-          <h2 className={styles.sectionTitle}>Каталог по разделам</h2>
-        </div>
-        <div className={styles.categoriesGrid}>
-          <Link to="/catalog?category=СЕРЬГИ" className={styles.categoryCard}>
-            <img
-              loading="lazy"
-              decoding="async" 
-              src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=600&h=400&fit=crop" 
-              alt="Серьги" 
-              className={styles.categoryImage} 
-              onError={handleImageError()}
-            />
-            <div className={styles.categoryOverlay}>
-              <span className={styles.categoryName}>Серьги</span>
-              <span className={styles.categorySub}>Малахит, аметист, жемчуг</span>
-            </div>
-          </Link>
-          <Link to="/catalog?category=БРАСЛЕТЫ" className={styles.categoryCard}>
-            <img
-              loading="lazy"
-              decoding="async" 
-              src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600&h=400&fit=crop" 
-              alt="Браслеты" 
-              className={styles.categoryImage} 
-              onError={handleImageError()}
-            />
-            <div className={styles.categoryOverlay}>
-              <span className={styles.categoryName}>Браслеты</span>
-              <span className={styles.categorySub}>Лунный камень, бирюза, оникс</span>
-            </div>
-          </Link>
-          <Link to="/catalog?category=КОЛЬЦА" className={styles.categoryCard}>
-            <img
-              loading="lazy"
-              decoding="async" 
-              src="https://images.unsplash.com/photo-1603561591411-07134e71a2a9?w=600&h=400&fit=crop" 
-              alt="Кольца" 
-              className={styles.categoryImage} 
-              onError={handleImageError()}
-            />
-            <div className={styles.categoryOverlay}>
-              <span className={styles.categoryName}>Кольца</span>
-              <span className={styles.categorySub}>Кварц, сердолик, турмалин</span>
-            </div>
-          </Link>
-        </div>
-      </section>
-
-      {/* Values Banner */}
-      <section className={styles.valuesSection}>
-        <div className={styles.valuesGrid}>
-          <div className={styles.valueItem}>
-            <Gem size={32} className={styles.valueIcon} />
-            <h3 className={styles.valueTitle}>Натуральные камни</h3>
-            <p className={styles.valueText}>
-              Малахит, лунный камень, раухтопаз, сердолик и жемчуг высшего сорта.
-            </p>
+          <div className={styles.arrivalsGrid}>
+            {newArrivals.map((product) => (
+              <CatalogCard key={product.id} product={product} />
+            ))}
           </div>
-          <div className={styles.valueItem}>
-            <Sparkles size={32} className={styles.valueIcon} />
-            <h3 className={styles.valueTitle}>Ручная работа</h3>
-            <p className={styles.valueText}>
-              Каждое изделие уникально и собирается вручную опытными ювелирными мастерами.
-            </p>
-          </div>
-          <div className={styles.valueItem}>
-            <Award size={32} className={styles.valueIcon} />
-            <h3 className={styles.valueTitle}>Гарантия качества</h3>
-            <p className={styles.valueText}>
-              Используем стойкое гальваническое золочение и проверенную гипоаллергенную фурнитуру.
-            </p>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
+
+      <Link to={closingBanner.to} className={`${styles.banner} ${styles.bannerWide}`}>
+        <BannerImage banner={closingBanner} />
+        <span className={`${styles.labelShade} ${styles.labelShadeTop}`} aria-hidden="true" />
+        <span className={`${styles.label} ${styles.labelTop}`}>{closingBanner.title}</span>
+      </Link>
     </div>
   );
 };

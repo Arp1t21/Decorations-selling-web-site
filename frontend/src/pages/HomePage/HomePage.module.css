@@ -1,329 +1,290 @@
+/* Главная по референсу: экраны-фото во всю ширину и высоту, подписи крупно снизу слева.
+   Наведение только на устройствах с мышью; фото приближается внутри своей рамки. */
+
+.page {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  color: #111;
+}
+
+/* ── Первый экран ─────────────────────────────── */
+
 .hero {
-  background: linear-gradient(180deg, #fbf9f6 0%, #f4eee6 100%);
-  padding: 6.5rem 2rem;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.heroContent {
-  max-width: 720px;
-  margin: 0 auto;
-}
-
-.heroPretitle {
-  font-family: 'Montserrat', sans-serif;
-  font-size: 0.78rem;
-  letter-spacing: 3px;
-  color: #B8860B;
-  font-weight: 600;
-  margin-bottom: 1.2rem;
-}
-
-.heroTitle {
-  font-family: 'Montserrat', 'Playfair Display', sans-serif;
-  font-size: 3.5rem;
-  letter-spacing: 4px;
-  color: #111;
-  margin-bottom: 1.2rem;
-  font-weight: 700;
-}
-
-.heroSubtitle {
-  font-family: 'Montserrat', sans-serif;
-  font-size: 1.05rem;
-  color: #666;
-  line-height: 1.8;
-  margin-bottom: 2.5rem;
-}
-
-.heroButtons {
-  display: flex;
-  justify-content: center;
-}
-
-.heroBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 1rem 2.8rem;
-  background: #111;
-  color: white;
-  text-decoration: none;
-  font-family: 'Montserrat', sans-serif;
-  font-size: 0.82rem;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  font-weight: 600;
-  border-radius: 2px;
-  transition: all 0.25s;
-}
-
-.heroBtn:hover {
-  background: #B8860B;
-}
-
-.section {
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 5rem 2rem;
-}
-
-.sectionLight {
-  background: #fbfaf8;
-  padding: 5rem 2rem;
-}
-
-.sectionHeader {
-  text-align: center;
-  margin-bottom: 3.5rem;
-}
-
-.sectionBadge {
-  font-family: 'Montserrat', sans-serif;
-  font-size: 0.72rem;
-  letter-spacing: 2px;
-  color: #B8860B;
-  font-weight: 600;
-  text-transform: uppercase;
-  display: inline-block;
-  margin-bottom: 0.5rem;
-}
-
-.sectionTitle {
-  font-family: 'Montserrat', sans-serif;
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: #111;
-  margin: 0 0 0.5rem 0;
-}
-
-.sectionSubtitle {
-  font-size: 0.95rem;
-  color: #777;
-  font-family: 'Montserrat', sans-serif;
-}
-
-.productsGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: 2.2rem;
-  row-gap: 3.5rem;
-}
-
-.moreWrap {
-  text-align: center;
-  margin-top: 4rem;
-}
-
-.viewAllBtn {
-  display: inline-block;
-  padding: 0.9rem 2.5rem;
-  border: 1px solid #111;
-  color: #111;
-  text-decoration: none;
-  font-family: 'Montserrat', sans-serif;
-  font-size: 0.8rem;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  font-weight: 600;
-  transition: all 0.25s;
-}
-
-.viewAllBtn:hover {
-  background: #111;
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  /* заходит под прозрачную шапку */
+  margin-top: calc(-1 * var(--site-header-h, 0px));
+  overflow: hidden;
+  background: #1a1a1a;
   color: #fff;
 }
 
-.categoriesGrid {
-  max-width: 1320px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2rem;
+.hero picture,
+.banner picture {
+  position: absolute;
+  inset: 0;
 }
 
-.categoryCard {
-  position: relative;
-  height: 320px;
-  overflow: hidden;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-}
-
-.categoryImage {
+.bannerImg {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  position: absolute;
-  transition: transform 0.6s ease;
 }
 
-.categoryCard:hover .categoryImage {
-  transform: scale(1.08);
-}
-
-.categoryOverlay {
+.heroShade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.55) 100%);
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0) 26%),
+    linear-gradient(to top, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 38%);
+  pointer-events: none;
+}
+
+.heroContent {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  padding-bottom: 2rem;
-  transition: background 0.3s;
-}
-
-.categoryCard:hover .categoryOverlay {
-  background: linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.7) 100%);
-}
-
-.categoryName {
-  color: white;
-  font-family: 'Montserrat', sans-serif;
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  margin-bottom: 0.3rem;
-}
-
-.categorySub {
-  color: #e0e0e0;
-  font-size: 0.78rem;
-  letter-spacing: 0.8px;
-}
-
-.valuesSection {
-  border-top: 1px solid #eee;
-  padding: 5rem 2rem;
-  background: #fff;
-}
-
-.valuesGrid {
-  max-width: 1200px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 3.5rem;
-}
-
-.valueItem {
+  justify-content: center;
+  padding: 0 24px;
   text-align: center;
-  padding: 1rem;
 }
 
-.valueIcon {
-  color: #B8860B;
-  margin-bottom: 1.2rem;
+.heroTitle {
+  margin: 0;
+  line-height: 0;
 }
 
-.valueTitle {
-  font-family: 'Montserrat', sans-serif;
-  font-size: 1.1rem;
+.heroLogo {
+  width: min(420px, 72vw);
+  height: auto;
+  filter: brightness(0) invert(1);
+}
+
+.heroLine {
+  margin: 20px 0 0;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.88);
+  text-wrap: balance;
+}
+
+.heroCta {
+  position: absolute;
+  left: 50%;
+  bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  padding: 12px 4px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #fff;
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+  transition: border-color 200ms ease, opacity 200ms ease;
+}
+
+.heroCta:active {
+  opacity: 0.7;
+}
+
+/* ── Баннеры и плитки ─────────────────────────── */
+
+.banner {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: #e9e6e1;
+  color: #fff;
+  text-decoration: none;
+  -webkit-touch-callout: none;
+}
+
+.bannerWide {
+  height: 100svh;
+  min-height: 520px;
+  max-height: 1100px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tile {
+  height: 100svh;
+  min-height: 560px;
+  max-height: 1100px;
+}
+
+.labelShade {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 40%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0));
+  pointer-events: none;
+}
+
+.labelShadeTop {
+  inset: 0 0 auto 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0));
+}
+
+.label {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  bottom: 32px;
+  font-size: 28px;
   font-weight: 700;
+  line-height: 1.15;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/* Подпись вверху слева, разреженная — как финальный баннер референса */
+.labelTop {
+  top: calc(var(--site-header-h, 80px) + 32px);
+  bottom: auto;
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+}
+
+.banner:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: -4px;
+}
+
+/* ── Новые поступления ────────────────────────── */
+
+.arrivals {
+  padding: 88px 0 96px;
+}
+
+.arrivalsHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 32px 32px;
+}
+
+.arrivalsTitle {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.arrivalsLink {
+  font-size: 14px;
   color: #111;
-  margin-bottom: 0.7rem;
+  text-decoration: none;
+  border-bottom: 1px solid #111;
+  padding-bottom: 2px;
+  white-space: nowrap;
 }
 
-.valueText {
-  color: #666;
-  font-size: 0.9rem;
-  line-height: 1.7;
+.arrivalsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 2px;
+  row-gap: 36px;
 }
 
-@media (max-width: 992px) {
-  .heroTitle {
-    font-size: 2.6rem;
-    letter-spacing: 6px;
+@media (hover: hover) and (pointer: fine) {
+  .banner .bannerImg {
+    transition: transform 900ms var(--ease-out);
   }
-  .productsGrid {
+
+  .banner:hover .bannerImg {
+    transform: scale(1.03);
+  }
+
+  .heroCta:hover {
+    border-color: #fff;
+  }
+
+  .arrivalsLink:hover {
+    opacity: 0.6;
+  }
+}
+
+/* ── Планшет ──────────────────────────────────── */
+
+@media (max-width: 1023px) {
+  .arrivalsGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .categoriesGrid {
-    grid-template-columns: minmax(0, 1fr);
-    height: auto;
-  }
-  .categoryCard {
-    height: 240px;
-  }
-  .valuesGrid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
+
+  .tile {
+    height: 80svh;
+    min-height: 480px;
   }
 }
 
-@media (max-width: 768px) {
+/* ── Телефон ──────────────────────────────────── */
+
+@media (max-width: 767px) {
   .hero {
-    padding: 3.5rem 1.25rem;
+    min-height: 520px;
   }
-  .heroPretitle {
-    font-size: 0.72rem;
-    letter-spacing: 2px;
-    margin-bottom: 0.8rem;
+
+  .heroLine {
+    font-size: 14px;
   }
-  .heroTitle {
-    font-size: 2rem;
-    letter-spacing: 4px;
-    margin-bottom: 0.8rem;
+
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .heroSubtitle {
-    font-size: 0.92rem;
-    line-height: 1.6;
-    margin-bottom: 1.8rem;
+
+  .tile,
+  .bannerWide {
+    height: 88svh;
+    min-height: 460px;
   }
-  .heroBtn {
-    padding: 0.85rem 1.8rem;
-    font-size: 0.76rem;
-    letter-spacing: 1.5px;
+
+  .label {
+    left: 20px;
+    right: 20px;
+    bottom: 24px;
+    font-size: 22px;
   }
-  .section, .sectionLight, .valuesSection {
-    padding: 3rem 1rem;
+
+  .labelTop {
+    top: calc(var(--site-header-h, 64px) + 20px);
+    font-size: 20px;
+    letter-spacing: 0.16em;
   }
-  .sectionHeader {
-    margin-bottom: 2rem;
+
+  .arrivals {
+    padding: 56px 0 64px;
   }
-  .sectionTitle {
-    font-size: 1.35rem;
+
+  .arrivalsHead {
+    padding: 0 16px 24px;
   }
-  .productsGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 0.8rem;
-    row-gap: 1.6rem;
+
+  .arrivalsTitle {
+    font-size: 20px;
   }
-  .moreWrap {
-    margin-top: 2rem;
-  }
-  .categoryCard {
-    height: 180px;
-  }
-  .categoryName {
-    font-size: 1.15rem;
-  }
-  .valuesGrid {
-    gap: 1.8rem;
+
+  .arrivalsGrid {
+    column-gap: 1px;
+    row-gap: 28px;
   }
 }
 
-@media (max-width: 480px) {
-  .hero {
-    padding: 2.8rem 1rem;
-  }
-  .heroTitle {
-    font-size: 1.65rem;
-    letter-spacing: 2px;
-  }
-  .heroSubtitle {
-    font-size: 0.85rem;
-  }
-  .categoryCard {
-    height: 150px;
+@media (prefers-reduced-motion: reduce) {
+  .banner .bannerImg {
+    transition: none !important;
+    transform: none !important;
   }
 }
-
