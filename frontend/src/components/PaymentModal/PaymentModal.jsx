@@ -1,13 +1,34 @@
 import { useState, useEffect } from 'react';
-import { CheckCircle2, X } from 'lucide-react';
-import { createOrder } from '../../services/api';
+import { CheckCircle2, CreditCard, Smartphone, X } from 'lucide-react';
+import { createOrder, getPaymentConfig, initCardPayment } from '../../services/api';
 import { formatPrice } from '../../utils/format';
 import { KASPI_PAY_LINK } from '../../config/payment';
 import styles from './PaymentModal.module.css';
 
-// Оформление заказа с оплатой через Kaspi.
-// Данные карты на сайте не вводятся: покупатель платит в приложении Kaspi
-// по ссылке магазина или по счёту, который менеджер выставит на его номер.
+// Оформление заказа. Два способа оплаты:
+//  • «Картой онлайн» — Halyk ePay: любые карты Visa / Mastercard, в том числе Kaspi Gold.
+//    Данные карты вводятся только на платёжной странице банка, сайт их не видит.
+//    Способ показывается, только если на сервере подключены ключи ePay.
+//  • «Kaspi» — оплата в приложении Kaspi по ссылке магазина или по счёту на номер.
+
+// Скрипт платёжной страницы Халыка подгружаем только при оплате картой
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    if (window.halyk && typeof window.halyk.pay === 'function') {
+      resolve();
+      return;
+    }
+    const existing = document.querySelector(`script[data-epay="1"]`);
+    if (existing) existing.remove();
+    const el = document.createElement('script');
+    el.src = src;
+    el.async = true;
+    el.dataset.epay = '1';
+    el.onload = () => resolve();
+    el.onerror = () => reject(new Error('Не удалось загрузить платёжную страницу банка'));
+    document.head.appendChild(el);
+  });
+}
 export default function PaymentModal({
   isOpen,
   onClose,
@@ -25,6 +46,31 @@ export default function PaymentModal({
   const [orderNumber, setOrderNumber] = useState('');
   const [confirmedTotal, setConfirmedTotal] = useState(0);
   const [errorMsg, setErrorMsg] = useState('');
+  const [cardConfig, setCardConfig] = useState(null);
+  const [method, setMethod] = useState('kaspi');
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    let alive = true;
+    getPaymentConfig()
+      .then((cfg) => {
+        if (!alive) return;
+        const card = cfg?.card?.enabled ? cfg.card : null;
+        setCardConfig(card);
+        setMethod(card ? 'card' : 'kaspi');
+      })
+      .catch(() => {
+        if (alive) {
+          setCardConfig(null);
+          setMethod('kaspi');
+        }
+      });
+    return () => {
+      alive = false;
+    };
+  }, [isOpen]);
+
+  const isCard = method === 'card' && Boolean(cardConfig);
 
   useEffect(() => {
     setName(user?.username || '');
@@ -73,7 +119,7 @@ export default function PaymentModal({
       return;
     }
     if (phoneDigits.length < 10) {
-      setErrorMsg('Укажите номер телефона, привязанный к Kaspi');
+      setErrorMsg(isCard ? 'Укажите номер телефона' : 'Укажите номер телефона, привязанный к Kaspi');
       return;
     }
     if (!cartItems.length) {
@@ -95,19 +141,37 @@ export default function PaymentModal({
           price: product.price,
           quantity,
         })),
-        payment_method: 'kaspi',
+        payment_method: isCard ? 'card' : 'kaspi',
       };
 
       const result = await createOrder(orderPayload);
+
+      if (isCard) {
+        // Переходим на платёжную страницу банка. Корзину очистим на странице «Спасибо»,
+        // когда банк подтвердит оплату — если покупатель передумает, товары останутся.
+        const init = await initCardPayment(result.order_number);
+        await loadScript(init.js_url);
+        if (!window.halyk || typeof window.halyk.pay !== 'function') {
+          throw new Error('Не удалось открыть платёжную страницу банка');
+        }
+        try {
+          sessionStorage.setItem('aru-pending-order', result.order_number);
+        } catch {
+          /* приватный режим браузера */
+        }
+        window.halyk.pay(init.payment);
+        return; // processing остаётся true — идёт переход на страницу банка
+      }
+
       const confirmedNumber = result?.order_number || 'ARU-' + Date.now().toString().slice(-6);
 
       setConfirmedTotal(result?.total_amount ?? totalAmount);
       setOrderNumber(confirmedNumber);
       setIsSuccess(true);
       if (onSuccess) onSuccess(confirmedNumber);
+      setProcessing(false);
     } catch (err) {
       setErrorMsg(err.message || 'Не удалось оформить заказ. Попробуйте ещё раз или позвоните нам.');
-    } finally {
       setProcessing(false);
     }
   };
@@ -169,7 +233,9 @@ export default function PaymentModal({
             <div className={styles.modalHeader}>
               <div>
                 <h3 className={styles.modalTitle}>Оформление заказа</h3>
-                <p className={styles.modalSubtitle}>Оплата через Kaspi.kz</p>
+                <p className={styles.modalSubtitle}>
+                  {cardConfig ? 'Оплата картой онлайн или через Kaspi' : 'Оплата через Kaspi.kz'}
+                </p>
               </div>
             </div>
 
@@ -179,6 +245,43 @@ export default function PaymentModal({
             </div>
 
             <form className={styles.form} onSubmit={handleSubmit} noValidate>
+              {cardConfig && (
+                <fieldset className={styles.methods}>
+                  <legend className={styles.label}>Способ оплаты</legend>
+                  <label className={`${styles.method} ${method === 'card' ? styles.methodActive : ''}`}>
+                    <input
+                      type="radio"
+                      name="pm-method"
+                      value="card"
+                      checked={method === 'card'}
+                      onChange={() => setMethod('card')}
+                    />
+                    <CreditCard size={20} strokeWidth={1.25} aria-hidden="true" />
+                    <span>
+                      <strong>Картой онлайн</strong>
+                      <small>Visa, Mastercard, в том числе Kaspi Gold</small>
+                    </span>
+                  </label>
+                  <label className={`${styles.method} ${method === 'kaspi' ? styles.methodActive : ''}`}>
+                    <input
+                      type="radio"
+                      name="pm-method"
+                      value="kaspi"
+                      checked={method === 'kaspi'}
+                      onChange={() => setMethod('kaspi')}
+                    />
+                    <Smartphone size={20} strokeWidth={1.25} aria-hidden="true" />
+                    <span>
+                      <strong>Kaspi</strong>
+                      <small>Счёт в приложении Kaspi.kz</small>
+                    </span>
+                  </label>
+                  {cardConfig.test_mode && (
+                    <p className={styles.testNote}>Тестовый режим: реальные деньги не списываются.</p>
+                  )}
+                </fieldset>
+              )}
+
               <div className={styles.field}>
                 <label className={styles.label} htmlFor="pm-name">Имя</label>
                 <input
@@ -192,7 +295,9 @@ export default function PaymentModal({
               </div>
 
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="pm-phone">Телефон, привязанный к Kaspi</label>
+                <label className={styles.label} htmlFor="pm-phone">
+                  {isCard ? 'Телефон' : 'Телефон, привязанный к Kaspi'}
+                </label>
                 <input
                   id="pm-phone"
                   className={styles.input}
@@ -231,11 +336,19 @@ export default function PaymentModal({
               {errorMsg && <p className={styles.errorMsg}>{errorMsg}</p>}
 
               <button type="submit" className={styles.submitBtn} disabled={processing}>
-                {processing ? 'Оформляем…' : `Оформить заказ · ${formatPrice(totalAmount)}`}
+                {processing
+                  ? isCard
+                    ? 'Переходим к оплате…'
+                    : 'Оформляем…'
+                  : isCard
+                    ? `Перейти к оплате · ${formatPrice(totalAmount)}`
+                    : `Оформить заказ · ${formatPrice(totalAmount)}`}
               </button>
 
               <p className={styles.securityNote}>
-                Данные карты на сайте не вводятся — оплата проходит в приложении Kaspi.kz.
+                {isCard
+                  ? 'Данные карты вводятся на защищённой странице Halyk Bank (epay.homebank.kz) — сайт их не видит и не хранит.'
+                  : 'Данные карты на сайте не вводятся — оплата проходит в приложении Kaspi.kz.'}
               </p>
             </form>
           </div>

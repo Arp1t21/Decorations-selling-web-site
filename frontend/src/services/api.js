@@ -238,6 +238,27 @@ export async function createOrder(orderData) {
   );
 }
 
+// ── Оплата ──────────────────────────────────────────
+export async function getPaymentConfig() {
+  return apiRequest('/payments/config', {}, 'Не удалось получить способы оплаты');
+}
+
+export async function initCardPayment(orderNumber) {
+  return apiRequest(
+    '/payments/epay/init',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ order_number: orderNumber }),
+    },
+    'Не удалось открыть оплату картой'
+  );
+}
+
+export async function getPaymentStatus(orderNumber) {
+  return apiRequest(`/payments/status/${encodeURIComponent(orderNumber)}`, {}, 'Не удалось проверить оплату');
+}
+
 export async function fetchMyOrders() {
   return apiRequest(
     '/orders/my',

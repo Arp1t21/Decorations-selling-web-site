@@ -38,6 +38,7 @@ const raw = {
   terms: () => import('./pages/LegalPage/TermsPage'),
   privacy: () => import('./pages/LegalPage/PrivacyPage'),
   delivery: () => import('./pages/LegalPage/DeliveryPage'),
+  payment: () => import('./pages/PaymentResultPage/PaymentResultPage'),
   notFound: () => import('./pages/NotFoundPage/NotFoundPage'),
 };
 const load = Object.fromEntries(Object.entries(raw).map(([k, imp]) => [k, cached(imp)]));
@@ -54,6 +55,7 @@ const AuthPage = lazy(load.auth);
 const TermsPage = lazy(load.terms);
 const PrivacyPage = lazy(load.privacy);
 const DeliveryPage = lazy(load.delivery);
+const PaymentResultPage = lazy(load.payment);
 const NotFoundPage = lazy(load.notFound);
 
 function preloadPage(pathname) {
@@ -71,6 +73,7 @@ function preloadPage(pathname) {
     : p === '/terms' ? load.terms
     : p === '/privacy' ? load.privacy
     : p === '/delivery' ? load.delivery
+    : p.startsWith('/payment/') ? load.payment
     : load.notFound;
   return Promise.resolve(loader()).catch(() => {});
 }
@@ -163,6 +166,8 @@ function AppLayout() {
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/delivery" element={<DeliveryPage />} />
+            <Route path="/payment/success" element={<PaymentResultPage />} />
+            <Route path="/payment/fail" element={<PaymentResultPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>

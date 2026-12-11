@@ -150,7 +150,7 @@ const CartPage = () => {
 
               <div className={styles.guarantee}>
                 <ShieldCheck size={16} />
-                <span>Оплата через Kaspi.kz</span>
+                <span>Оплата картой онлайн или через Kaspi</span>
               </div>
             </div>
           </div>

@@ -1,0 +1,46 @@
+.page {
+  min-height: 68vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6rem 1.5rem;
+}
+
+.inner {
+  max-width: 34rem;
+  text-align: center;
+}
+
+.title {
+  margin: 1rem 0 1.25rem;
+  font-family: var(--font-serif);
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  font-weight: 300;
+  line-height: 1.1;
+  color: var(--espresso);
+}
+
+.order {
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  color: var(--espresso-soft);
+}
+
+.order strong {
+  font-weight: 500;
+}
+
+.text {
+  margin: 0 auto 2.5rem;
+  max-width: 28rem;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--warm-gray);
+}
+
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}

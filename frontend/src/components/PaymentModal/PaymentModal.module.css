@@ -319,3 +319,62 @@
   font-size: 0.8rem;
   color: var(--warm-gray);
 }
+
+/* Выбор способа оплаты */
+.methods {
+  border: 0;
+  padding: 0;
+  margin: 0 0 0.25rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.method {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.95rem 1.1rem;
+  border: 1px solid var(--line);
+  background: var(--ivory);
+  color: var(--espresso);
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
+}
+
+.method input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.method span {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.method strong {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.method small {
+  font-size: 0.76rem;
+  color: var(--warm-gray);
+}
+
+.method:has(input:focus-visible) {
+  outline: 1px solid var(--espresso);
+  outline-offset: 2px;
+}
+
+.methodActive {
+  border-color: var(--espresso);
+  background: #fff;
+}
+
+.testNote {
+  margin: 0;
+  font-size: 0.76rem;
+  color: #8a5a2b;
+}

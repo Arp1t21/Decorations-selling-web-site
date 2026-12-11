@@ -761,5 +761,90 @@ class AruStoneApiTests(unittest.IsolatedAsyncioTestCase):
                 os.environ.pop("PAYMENT_SECRET_KEY", None)
 
 
+    async def test_epay_card_payment_flow(self):
+        from unittest import mock
+        from backend import epay
+
+        for key in ("EPAY_MODE", "EPAY_CLIENT_ID", "EPAY_CLIENT_SECRET", "EPAY_TERMINAL_ID"):
+            os.environ.pop(key, None)
+        try:
+            # Без ключей оплата картой скрыта, init отклоняется
+            st, _, raw = await asgi_request(self.app, "GET", "/api/payments/config")
+            self.assertEqual(st, 200)
+            self.assertFalse(json.loads(raw)["card"]["enabled"])
+
+            _, _, raw_list = await asgi_request(self.app, "GET", "/api/products")
+            product = json.loads(raw_list)[0]
+            st, _, raw = await asgi_request(
+                self.app, "POST", "/api/orders",
+                json_body={
+                    "customer_name": "Покупатель",
+                    "customer_phone": "+7 701 111 22 33",
+                    "items": [{"product_id": product["id"], "price": product["price"], "quantity": 1}],
+                    "payment_method": "card",
+                },
+            )
+            self.assertEqual(st, 201, raw)
+            order = json.loads(raw)
+            number = order["order_number"]
+            st, _, _ = await asgi_request(self.app, "POST", "/api/payments/epay/init", json_body={"order_number": number})
+            self.assertEqual(st, 503)
+
+            # Тестовый режим включается только явно
+            os.environ["EPAY_MODE"] = "test"
+            st, _, raw = await asgi_request(self.app, "GET", "/api/payments/config")
+            cfg = json.loads(raw)["card"]
+            self.assertTrue(cfg["enabled"])
+            self.assertTrue(cfg["test_mode"])
+            self.assertIn("test-epay", cfg["js_url"])
+
+            fake_token = {"access_token": "tok", "expires_in": 7200, "token_type": "Bearer"}
+            with mock.patch.object(epay, "get_payment_token", return_value=fake_token) as gt:
+                st, _, raw = await asgi_request(self.app, "POST", "/api/payments/epay/init", json_body={"order_number": number})
+            self.assertEqual(st, 200, raw)
+            pay = json.loads(raw)["payment"]
+            invoice = pay["invoiceId"]
+            self.assertTrue(invoice.isdigit())
+            self.assertEqual(pay["amount"], order["total_amount"])
+            self.assertEqual(pay["auth"], fake_token)
+            self.assertEqual(pay["phone"], "77011112233")
+            self.assertIn(f"/payment/success?order={number}", pay["backLink"])
+            gt.assert_called_once_with(invoice, order["total_amount"])
+
+            # Поддельная подпись отклоняется
+            bad = {"code": "ok", "reasonCode": 0, "invoiceId": invoice, "amount": order["total_amount"], "secret_hash": "x"}
+            st, _, _ = await asgi_request(self.app, "POST", "/api/payments/epay/callback", json_body=bad)
+            self.assertEqual(st, 401)
+
+            good = dict(bad, secret_hash=epay.secret_hash(invoice), reference="123456", cardMask="440043...0128")
+
+            # Банк не подтвердил статус — заказ остаётся неоплаченным
+            with mock.patch.object(epay, "check_status", return_value={"statusName": "REJECT", "amount": order["total_amount"]}):
+                st, _, _ = await asgi_request(self.app, "POST", "/api/payments/epay/callback", json_body=good)
+            self.assertEqual(st, 200)
+            st, _, raw = await asgi_request(self.app, "GET", f"/api/payments/status/{number}")
+            self.assertEqual(json.loads(raw)["status"], "pending")
+
+            # Сумма не совпадает — не оплачен
+            with mock.patch.object(epay, "check_status", return_value={"statusName": "CHARGE", "amount": 1}):
+                await asgi_request(self.app, "POST", "/api/payments/epay/callback", json_body=good)
+            st, _, raw = await asgi_request(self.app, "GET", f"/api/payments/status/{number}")
+            self.assertEqual(json.loads(raw)["status"], "pending")
+
+            # Подтверждено банком — оплачен
+            with mock.patch.object(epay, "check_status", return_value={"statusName": "CHARGE", "amount": order["total_amount"]}):
+                st, _, _ = await asgi_request(self.app, "POST", "/api/payments/epay/callback", json_body=good)
+            self.assertEqual(st, 200)
+            st, _, raw = await asgi_request(self.app, "GET", f"/api/payments/status/{number}")
+            res = json.loads(raw)
+            self.assertEqual(res["status"], "paid")
+            self.assertNotIn("customer_phone", res)
+
+            # Повторная оплата оплаченного заказа невозможна
+            st, _, _ = await asgi_request(self.app, "POST", "/api/payments/epay/init", json_body={"order_number": number})
+            self.assertEqual(st, 409)
+        finally:
+            os.environ.pop("EPAY_MODE", None)
+
 if __name__ == "__main__":
     unittest.main()

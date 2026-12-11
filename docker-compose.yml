@@ -58,6 +58,11 @@ services:
       OCR_API_KEY: ${OCR_API_KEY:-}
       PAYMENT_MERCHANT_ID: ${PAYMENT_MERCHANT_ID:-}
       PAYMENT_SECRET_KEY: ${PAYMENT_SECRET_KEY:-}
+      EPAY_MODE: ${EPAY_MODE:-prod}
+      EPAY_CLIENT_ID: ${EPAY_CLIENT_ID:-}
+      EPAY_CLIENT_SECRET: ${EPAY_CLIENT_SECRET:-}
+      EPAY_TERMINAL_ID: ${EPAY_TERMINAL_ID:-}
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-https://aru-stone.kz}
     volumes:
       - ./backend/uploads:/app/backend/uploads
       - ./backend/logs:/app/backend/logs
