@@ -163,6 +163,19 @@ INITIAL_PRODUCTS = [
             "/products/pearl-turquoise-necklace-2.jpg",
         ],
     },
+    {
+        "name": "Серьги-пусеты с изумрудом",
+        "price": 200000,
+        "category": "СЕРЬГИ",
+        "collection": "БАЗОВАЯ",
+        "material": "Изумруд, белое золото 585",
+        "description": "Пусеты с круглым гранёным изумрудом в гладкой оправе из белого золота 585 пробы. С обратной стороны — ажурный узор в виде цветка, серьги держатся на гвоздике с заглушкой. Изображения — 3D-визуализация изделия.",
+        "image": "/products/earrings-emerald-stud-1.jpg",
+        "images": [
+            "/products/earrings-emerald-stud-1.jpg",
+            "/products/earrings-emerald-stud-2.jpg",
+        ],
+    },
 ]
 
 # Подарочные сертификаты: фирменные картинки лежат во frontend/public/certificates
@@ -258,6 +271,7 @@ _GARNET_DROP = INITIAL_PRODUCTS[8]
 _GARNET_TRIPLE = INITIAL_PRODUCTS[9]
 _TURQUOISE_SET = INITIAL_PRODUCTS[10]
 _PEARL_TURQUOISE = INITIAL_PRODUCTS[11]
+_EARRINGS_EMERALD = INITIAL_PRODUCTS[12]
 # Настоящие украшения магазина: их не трогает удаление демо-товаров.
 _REAL_PRODUCT_NAMES = [p["name"] for p in INITIAL_PRODUCTS if p["category"] != "СЕРТИФИКАТЫ"]
 
@@ -381,6 +395,7 @@ _NEW_PRODUCTS = [
     (_GARNET_TRIPLE, UPLOAD_ROOT / ".garnet_triple_necklace_v1_done"),
     (_TURQUOISE_SET, UPLOAD_ROOT / ".turquoise_set_v1_done"),
     (_PEARL_TURQUOISE, UPLOAD_ROOT / ".pearl_turquoise_necklace_v1_done"),
+    (_EARRINGS_EMERALD, UPLOAD_ROOT / ".earrings_emerald_stud_v1_done"),
 ]
 
 

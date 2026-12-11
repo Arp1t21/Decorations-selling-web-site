@@ -197,6 +197,21 @@ export const products = [
     in_stock: true,
   },
   {
+    id: 14,
+    name: 'Серьги-пусеты с изумрудом',
+    price: 200000,
+    category: 'СЕРЬГИ',
+    collection: 'БАЗОВАЯ',
+    material: 'Изумруд, белое золото 585',
+    description: 'Пусеты с круглым гранёным изумрудом в гладкой оправе из белого золота 585 пробы. С обратной стороны — ажурный узор в виде цветка, серьги держатся на гвоздике с заглушкой. Изображения — 3D-визуализация изделия.',
+    image: '/products/earrings-emerald-stud-1.jpg',
+    images: [
+      '/products/earrings-emerald-stud-1.jpg',
+      '/products/earrings-emerald-stud-2.jpg',
+    ],
+    in_stock: true,
+  },
+  {
     id: 13,
     name: 'Подарочный сертификат на 25 000 ₸',
     price: 25000,
