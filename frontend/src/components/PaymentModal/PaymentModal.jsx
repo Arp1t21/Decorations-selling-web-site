@@ -1,37 +1,13 @@
 import { useState, useEffect } from 'react';
-import { CreditCard, Lock, CheckCircle2, X } from 'lucide-react';
+import { CheckCircle2, X } from 'lucide-react';
 import { createOrder } from '../../services/api';
 import { formatPrice } from '../../utils/format';
+import { KASPI_PAY_LINK } from '../../config/payment';
 import styles from './PaymentModal.module.css';
 
-function formatCardNumber(value) {
-  const digits = String(value || '').replace(/\D/g, '').slice(0, 16);
-  return digits.replace(/(\d{4})(?=\d)/g, '$1 ');
-}
-
-function formatExpiry(value) {
-  const digits = String(value || '').replace(/\D/g, '').slice(0, 4);
-  if (digits.length <= 2) {
-    return digits;
-  }
-  return `${digits.slice(0, 2)}/${digits.slice(2)}`;
-}
-
-function isValidExpiry(expiry) {
-  const match = /^(\d{2})\/(\d{2})$/.exec(expiry);
-  if (!match) return false;
-  const month = Number(match[1]);
-  const year = 2000 + Number(match[2]);
-  if (month < 1 || month > 12) return false;
-
-  const now = new Date();
-  const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth() + 1;
-  if (year < currentYear) return false;
-  if (year === currentYear && month < currentMonth) return false;
-  return true;
-}
-
+// Оформление заказа с оплатой через Kaspi.
+// Данные карты на сайте не вводятся: покупатель платит в приложении Kaspi
+// по ссылке магазина или по счёту, который менеджер выставит на его номер.
 export default function PaymentModal({
   isOpen,
   onClose,
@@ -40,12 +16,10 @@ export default function PaymentModal({
   user = null,
   onSuccess,
 }) {
-  const [cardNumber, setCardNumber] = useState('');
-  const [cardHolder, setCardHolder] = useState(user?.username ? user.username.toUpperCase() : '');
+  const [name, setName] = useState(user?.username || '');
   const [phone, setPhone] = useState(user?.phone || '');
   const [address, setAddress] = useState(user?.address || user?.city || '');
-  const [expiry, setExpiry] = useState('');
-  const [cvv, setCvv] = useState('');
+  const [comment, setComment] = useState('');
   const [processing, setProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [orderNumber, setOrderNumber] = useState('');
@@ -53,7 +27,7 @@ export default function PaymentModal({
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
-    setCardHolder(user?.username ? user.username.toUpperCase() : '');
+    setName(user?.username || '');
     setPhone(user?.phone || '');
     setAddress(user?.address || user?.city || '');
   }, [user?.id, user?.username, user?.phone, user?.address, user?.city]);
@@ -62,12 +36,8 @@ export default function PaymentModal({
     if (!isOpen) return undefined;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-
     const handleKeyDown = (e) => {
       if (e.key === 'Escape' && !processing) {
-        setCardNumber('');
-        setExpiry('');
-        setCvv('');
         setIsSuccess(false);
         setErrorMsg('');
         onClose();
@@ -82,15 +52,8 @@ export default function PaymentModal({
 
   if (!isOpen) return null;
 
-  const resetSensitiveFields = () => {
-    setCardNumber('');
-    setExpiry('');
-    setCvv('');
-  };
-
   const handleClose = () => {
     if (processing) return;
-    resetSensitiveFields();
     setIsSuccess(false);
     setProcessing(false);
     setErrorMsg('');
@@ -101,28 +64,16 @@ export default function PaymentModal({
     e.preventDefault();
     setErrorMsg('');
 
+    const cleanName = name.trim();
     const cleanPhone = phone.trim();
-    const cleanHolder = cardHolder.trim();
-    const rawCardDigits = cardNumber.replace(/\D/g, '');
+    const phoneDigits = cleanPhone.replace(/\D/g, '');
 
-    if (cleanPhone.length < 7) {
-      setErrorMsg('Укажите корректный контактный телефон (минимум 7 символов)');
+    if (cleanName.length < 2) {
+      setErrorMsg('Укажите ваше имя');
       return;
     }
-    if (rawCardDigits.length !== 16) {
-      setErrorMsg('Введите полный 16-значный номер банковской карты');
-      return;
-    }
-    if (cleanHolder.length < 2) {
-      setErrorMsg('Укажите имя и фамилию владельца карты (минимум 2 символа)');
-      return;
-    }
-    if (!isValidExpiry(expiry)) {
-      setErrorMsg('Укажите корректный и действующий срок карты в формате ММ/ГГ');
-      return;
-    }
-    if (cvv.length !== 3) {
-      setErrorMsg('Укажите 3-значный код CVV / CVC');
+    if (phoneDigits.length < 10) {
+      setErrorMsg('Укажите номер телефона, привязанный к Kaspi');
       return;
     }
     if (!cartItems.length) {
@@ -131,36 +82,31 @@ export default function PaymentModal({
     }
 
     setProcessing(true);
-
     try {
+      const addressLine = address.trim() || 'Самовывоз из шоурума / уточнить по телефону';
       const orderPayload = {
-        customer_name: cleanHolder || user?.username || 'Покупатель Aru Stone',
+        customer_name: cleanName,
         customer_phone: cleanPhone,
         customer_email: user?.email || undefined,
-        delivery_address: address.trim() || 'Самовывоз / Уточнить при подтверждении',
+        delivery_address: comment.trim() ? `${addressLine}. Комментарий: ${comment.trim()}` : addressLine,
         items: cartItems.map(({ product, quantity }) => ({
           product_id: product.id,
           name: product.name,
           price: product.price,
-          quantity: quantity,
+          quantity,
         })),
-        payment_method: 'card',
+        payment_method: 'kaspi',
       };
 
       const result = await createOrder(orderPayload);
-      const confirmedNumber =
-        result?.order_number || 'ARU-' + Date.now().toString().slice(-6);
+      const confirmedNumber = result?.order_number || 'ARU-' + Date.now().toString().slice(-6);
 
-      resetSensitiveFields();
       setConfirmedTotal(result?.total_amount ?? totalAmount);
       setOrderNumber(confirmedNumber);
       setIsSuccess(true);
-
-      if (onSuccess) {
-        onSuccess(confirmedNumber);
-      }
+      if (onSuccess) onSuccess(confirmedNumber);
     } catch (err) {
-      setErrorMsg(err.message || 'Ошибка оформления заказа');
+      setErrorMsg(err.message || 'Не удалось оформить заказ. Попробуйте ещё раз или позвоните нам.');
     } finally {
       setProcessing(false);
     }
@@ -176,158 +122,121 @@ export default function PaymentModal({
           disabled={processing}
           aria-label="Закрыть"
         >
-          <X size={20} />
+          <X size={20} strokeWidth={1.25} />
         </button>
 
         {isSuccess ? (
           <div className={styles.successState}>
-            <CheckCircle2 size={56} className={styles.successIcon} />
-            <h3 className={styles.successTitle}>Заказ успешно оформлен!</h3>
+            <CheckCircle2 size={48} strokeWidth={1} className={styles.successIcon} />
+            <h3 className={styles.successTitle}>Заказ оформлен</h3>
             <p className={styles.orderNumber}>
-              Заказ № <strong>{orderNumber}</strong> на сумму{' '}
-              <strong>{formatPrice(confirmedTotal)}</strong>
+              Заказ № <strong>{orderNumber}</strong> на сумму <strong>{formatPrice(confirmedTotal)}</strong>
             </p>
-            <p className={styles.successDesc}>
-              Спасибо за ваш заказ в <strong>Aru Stone</strong>. Наш менеджер свяжется с вами для
-              подтверждения оплаты и доставки ваших украшений ручной работы.
-            </p>
+
+            {KASPI_PAY_LINK ? (
+              <>
+                <p className={styles.successDesc}>
+                  Оплатите заказ в приложении Kaspi: нажмите кнопку ниже и введите сумму{' '}
+                  <strong>{formatPrice(confirmedTotal)}</strong>. В комментарии к платежу укажите номер
+                  заказа <strong>{orderNumber}</strong>.
+                </p>
+                <a
+                  href={KASPI_PAY_LINK}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`btn ${styles.kaspiBtn}`}
+                >
+                  Оплатить в Kaspi
+                </a>
+                <p className={styles.successNote}>
+                  После оплаты мы подтвердим заказ и свяжемся с вами по номеру {phone.trim()}.
+                </p>
+              </>
+            ) : (
+              <p className={styles.successDesc}>
+                В ближайшее время мы выставим счёт в Kaspi на номер <strong>{phone.trim()}</strong>. Он
+                появится в приложении Kaspi.kz — останется подтвердить оплату. После оплаты мы свяжемся с
+                вами, чтобы согласовать доставку.
+              </p>
+            )}
+
             <button type="button" className={styles.actionBtn} onClick={handleClose}>
-              Отлично
+              Готово
             </button>
           </div>
         ) : (
           <div>
             <div className={styles.modalHeader}>
-              <div className={styles.iconCircle}>
-                <CreditCard size={24} />
-              </div>
               <div>
-                <h3 className={styles.modalTitle}>Оплата банковской картой</h3>
-                <p className={styles.modalSubtitle}>
-                  Безопасный эквайринг (Kaspi, Halyk, Visa, Mastercard)
-                </p>
+                <h3 className={styles.modalTitle}>Оформление заказа</h3>
+                <p className={styles.modalSubtitle}>Оплата через Kaspi.kz</p>
               </div>
             </div>
 
             <div className={styles.amountBox}>
-              <span>Сумма к списанию:</span>
+              <span>Сумма заказа</span>
               <strong>{formatPrice(totalAmount)}</strong>
             </div>
 
-            {errorMsg && (
-              <div
-                style={{
-                  color: '#c0392b',
-                  background: '#fdf2f2',
-                  padding: '0.6rem 0.8rem',
-                  borderRadius: '6px',
-                  fontSize: '0.85rem',
-                  marginBottom: '1rem',
-                  border: '1px solid #f5c6cb',
-                }}
-                role="alert"
-              >
-                {errorMsg}
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className={styles.form}>
+            <form className={styles.form} onSubmit={handleSubmit} noValidate>
               <div className={styles.field}>
-                <label className={styles.label}>Телефон для связи *</label>
+                <label className={styles.label} htmlFor="pm-name">Имя</label>
                 <input
+                  id="pm-name"
+                  className={styles.input}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoComplete="name"
+                  required
+                />
+              </div>
+
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="pm-phone">Телефон, привязанный к Kaspi</label>
+                <input
+                  id="pm-phone"
+                  className={styles.input}
                   type="tel"
-                  placeholder="+7 (7XX) XXX-XX-XX"
+                  inputMode="tel"
+                  placeholder="+7 (7__) ___-__-__"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className={styles.input}
+                  autoComplete="tel"
                   required
                 />
               </div>
 
               <div className={styles.field}>
-                <label className={styles.label}>Адрес доставки (город, улица, дом)</label>
+                <label className={styles.label} htmlFor="pm-address">Адрес доставки</label>
                 <input
-                  type="text"
-                  placeholder="г. Астана, пр. Мангилик Ел 55, кв. 14"
+                  id="pm-address"
+                  className={styles.input}
+                  placeholder="Город, улица, дом — или самовывоз из шоурума"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className={styles.input}
+                  autoComplete="street-address"
                 />
               </div>
 
               <div className={styles.field}>
-                <label className={styles.label}>Номер карты *</label>
-                <div className={styles.inputWrapper}>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="off"
-                    maxLength={19}
-                    placeholder="0000 0000 0000 0000"
-                    value={cardNumber}
-                    onChange={(e) => setCardNumber(formatCardNumber(e.target.value))}
-                    className={styles.input}
-                    required
-                  />
-                  <CreditCard size={18} className={styles.fieldIcon} />
-                </div>
-              </div>
-
-              <div className={styles.field}>
-                <label className={styles.label}>Имя владельца (как на карте)</label>
+                <label className={styles.label} htmlFor="pm-comment">Комментарий (необязательно)</label>
                 <input
-                  type="text"
-                  autoComplete="off"
-                  placeholder="АЙЖАН НУРСЕИТОВА"
-                  value={cardHolder}
-                  onChange={(e) => setCardHolder(e.target.value.toUpperCase())}
+                  id="pm-comment"
                   className={styles.input}
-                  required
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
                 />
               </div>
 
-              <div className={styles.row}>
-                <div className={styles.field}>
-                  <label className={styles.label}>Срок (ММ/ГГ)</label>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="off"
-                    maxLength={5}
-                    placeholder="12/28"
-                    value={expiry}
-                    onChange={(e) => setExpiry(formatExpiry(e.target.value))}
-                    className={styles.input}
-                    required
-                  />
-                </div>
-
-                <div className={styles.field}>
-                  <label className={styles.label}>CVV / CVC</label>
-                  <div className={styles.inputWrapper}>
-                    <input
-                      type="password"
-                      inputMode="numeric"
-                      autoComplete="off"
-                      maxLength={3}
-                      placeholder="•••"
-                      value={cvv}
-                      onChange={(e) => setCvv(e.target.value.replace(/\D/g, '').slice(0, 3))}
-                      className={styles.input}
-                      required
-                    />
-                    <Lock size={16} className={styles.fieldIcon} />
-                  </div>
-                </div>
-              </div>
-
-              <div className={styles.securityNote}>
-                <Lock size={14} /> Защищённая передача данных по протоколу TLS
-              </div>
+              {errorMsg && <p className={styles.errorMsg}>{errorMsg}</p>}
 
               <button type="submit" className={styles.submitBtn} disabled={processing}>
-                {processing ? 'Обработка заказа...' : `Оплатить ${formatPrice(totalAmount)}`}
+                {processing ? 'Оформляем…' : `Оформить заказ · ${formatPrice(totalAmount)}`}
               </button>
+
+              <p className={styles.securityNote}>
+                Данные карты на сайте не вводятся — оплата проходит в приложении Kaspi.kz.
+              </p>
             </form>
           </div>
         )}

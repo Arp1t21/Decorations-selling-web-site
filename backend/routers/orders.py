@@ -57,6 +57,7 @@ async def _notify_new_order(
     customer_phone: str,
     total_amount: int,
     items: List[dict],
+    payment_method: str = "",
 ) -> None:
     if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
         return
@@ -65,6 +66,10 @@ async def _notify_new_order(
         f"Клиент: {html.escape(str(customer_name))}",
         f"Телефон: {html.escape(str(customer_phone))}",
         f"Сумма: {total_amount:,} ₸".replace(",", " "),
+    ]
+    if payment_method == "kaspi":
+        lines.append("Оплата: Kaspi — проверьте поступление в Kaspi Pay или выставьте счёт на этот номер")
+    lines += [
         "",
         "Состав заказа:",
     ]
@@ -176,6 +181,7 @@ async def create_order_and_payment_session(
                 customer_phone=order_data.customer_phone,
                 total_amount=total_amount,
                 items=verified_items,
+                payment_method=order_data.payment_method,
             )
         )
 

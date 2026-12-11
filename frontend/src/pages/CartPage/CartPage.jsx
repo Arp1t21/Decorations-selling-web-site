@@ -145,12 +145,12 @@ const CartPage = () => {
                 onClick={handleCheckout}
                 disabled={hasUnavailableItems}
               >
-                {hasUnavailableItems ? 'Есть недоступные товары' : 'Оплатить картой'}
+                {hasUnavailableItems ? 'Есть недоступные товары' : 'Оформить заказ'}
               </button>
 
               <div className={styles.guarantee}>
                 <ShieldCheck size={16} />
-                <span>Безопасная оплата картой онлайн</span>
+                <span>Оплата через Kaspi.kz</span>
               </div>
             </div>
           </div>

@@ -798,7 +798,7 @@ export default function AdminDashboard() {
                           {formatDateTime(order.created_at)}
                         </div>
                         <div className={styles.orderPaymentMeta}>
-                          Способ: {order.payment_method === 'kaspi_qr' ? 'Kaspi QR' : 'Карта'}
+                          Способ: {order.payment_method === 'kaspi' ? 'Kaspi (счёт / ссылка)' : order.payment_method === 'kaspi_qr' ? 'Kaspi QR' : 'Карта'}
                         </div>
                       </div>
 
