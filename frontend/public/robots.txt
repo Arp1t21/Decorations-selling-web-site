@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /admin
-Disallow: /api/
+Disallow: /api/orders
+Disallow: /api/auth
+Disallow: /api/payments
+
+Sitemap: https://aru-stone.kz/api/sitemap.xml

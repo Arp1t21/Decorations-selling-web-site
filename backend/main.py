@@ -91,6 +91,33 @@ async def health_check():
         "version": "1.0.0"
     }
 
+@app.get("/api/sitemap.xml", include_in_schema=False)
+async def sitemap():
+    """Карта сайта для поисковиков: главные страницы и все украшения из базы."""
+    from fastapi import Response
+    from sqlalchemy.future import select
+    from urllib.parse import quote
+    from xml.sax.saxutils import escape
+    from .models import Product
+
+    base = (os.getenv("PUBLIC_SITE_URL") or "https://aru-stone.kz").rstrip("/")
+    urls = [("/", "1.0"), ("/catalog", "0.9"), ("/catalog?category=КОЛЬЕ", "0.8"),
+            ("/catalog?category=СЕРЬГИ", "0.8"), ("/catalog?category=СЕРТИФИКАТЫ", "0.6"),
+            ("/about", "0.6"), ("/delivery", "0.4")]
+    async with database.AsyncSessionLocal() as db:
+        result = await db.execute(select(Product.id, Product.category))
+        for pid, category in result.all():
+            if category in ("КАФФЫ",):
+                continue
+            urls.append((f"/product/{pid}", "0.7"))
+    body = ['<?xml version="1.0" encoding="UTF-8"?>',
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for path, prio in urls:
+        body.append(f"  <url><loc>{escape(base + quote(path, safe='/?=&'))}</loc><priority>{prio}</priority></url>")
+    body.append("</urlset>")
+    return Response("\n".join(body), media_type="application/xml")
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("backend.main:app", host="127.0.0.1", port=8000, reload=True)

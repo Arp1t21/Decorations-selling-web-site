@@ -158,6 +158,19 @@ const ProductPage = () => {
     }
   }, [product]);
 
+  // Заголовок вкладки и описание для поисковиков — у каждого изделия своё
+  useEffect(() => {
+    if (!product) return undefined;
+    const meta = document.querySelector('meta[name="description"]');
+    const prevDesc = meta?.getAttribute('content');
+    document.title = `${product.name} — купить в Астане | Aru Stone`;
+    if (meta && product.description) meta.setAttribute('content', product.description.slice(0, 160));
+    return () => {
+      document.title = 'Aru Stone — Украшения ручной работы';
+      if (meta && prevDesc) meta.setAttribute('content', prevDesc);
+    };
+  }, [product]);
+
   // Синхронизация флага edit из URL строго при наличии прав администратора
   useEffect(() => {
     setIsEditing(Boolean(isEditFromUrl && isAdmin));
