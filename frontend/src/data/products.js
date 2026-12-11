@@ -197,21 +197,6 @@ export const products = [
     in_stock: true,
   },
   {
-    id: 14,
-    name: 'Серьги с аметистом',
-    price: 500000,
-    category: 'СЕРЬГИ',
-    collection: 'БАЗОВАЯ',
-    material: 'Аметист',
-    description: 'Серьги с тремя камнями аметиста: две капли и прямоугольный камень в центре, каждый закреплён в крапанах. Английский замок надёжно держит серьгу. Изображения — 3D-визуализация изделия.',
-    image: '/products/earrings-amethyst-1.jpg',
-    images: [
-      '/products/earrings-amethyst-1.jpg',
-      '/products/earrings-amethyst-2.jpg',
-    ],
-    in_stock: true,
-  },
-  {
     id: 13,
     name: 'Подарочный сертификат на 25 000 ₸',
     price: 25000,
