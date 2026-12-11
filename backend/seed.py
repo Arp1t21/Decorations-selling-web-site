@@ -163,6 +163,19 @@ INITIAL_PRODUCTS = [
             "/products/pearl-turquoise-necklace-2.jpg",
         ],
     },
+    {
+        "name": "Серьги с аметистом",
+        "price": 500000,
+        "category": "СЕРЬГИ",
+        "collection": "БАЗОВАЯ",
+        "material": "Аметист",
+        "description": "Серьги с тремя камнями аметиста: две капли и прямоугольный камень в центре, каждый закреплён в крапанах. Английский замок надёжно держит серьгу. Изображения — 3D-визуализация изделия.",
+        "image": "/products/earrings-amethyst-1.jpg",
+        "images": [
+            "/products/earrings-amethyst-1.jpg",
+            "/products/earrings-amethyst-2.jpg",
+        ],
+    },
 ]
 
 # Подарочные сертификаты: фирменные картинки лежат во frontend/public/certificates
@@ -258,6 +271,7 @@ _GARNET_DROP = INITIAL_PRODUCTS[8]
 _GARNET_TRIPLE = INITIAL_PRODUCTS[9]
 _TURQUOISE_SET = INITIAL_PRODUCTS[10]
 _PEARL_TURQUOISE = INITIAL_PRODUCTS[11]
+_EARRINGS_AMETHYST = INITIAL_PRODUCTS[12]
 # Настоящие украшения магазина: их не трогает удаление демо-товаров.
 _REAL_PRODUCT_NAMES = [p["name"] for p in INITIAL_PRODUCTS if p["category"] != "СЕРТИФИКАТЫ"]
 
@@ -381,6 +395,7 @@ _NEW_PRODUCTS = [
     (_GARNET_TRIPLE, UPLOAD_ROOT / ".garnet_triple_necklace_v1_done"),
     (_TURQUOISE_SET, UPLOAD_ROOT / ".turquoise_set_v1_done"),
     (_PEARL_TURQUOISE, UPLOAD_ROOT / ".pearl_turquoise_necklace_v1_done"),
+    (_EARRINGS_AMETHYST, UPLOAD_ROOT / ".earrings_amethyst_v1_done"),
 ]
 
 
