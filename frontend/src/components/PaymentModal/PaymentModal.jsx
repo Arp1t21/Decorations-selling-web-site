@@ -47,6 +47,7 @@ export default function PaymentModal({
   const [confirmedTotal, setConfirmedTotal] = useState(0);
   const [errorMsg, setErrorMsg] = useState('');
   const [cardConfig, setCardConfig] = useState(null);
+  const [kaspiLink, setKaspiLink] = useState(KASPI_PAY_LINK || '');
   const [method, setMethod] = useState('kaspi');
 
   useEffect(() => {
@@ -57,13 +58,10 @@ export default function PaymentModal({
         if (!alive) return;
         const card = cfg?.card?.enabled ? cfg.card : null;
         setCardConfig(card);
-        setMethod(card ? 'card' : 'kaspi');
+        if (cfg?.kaspi?.link) setKaspiLink(cfg.kaspi.link);
       })
       .catch(() => {
-        if (alive) {
-          setCardConfig(null);
-          setMethod('kaspi');
-        }
+        if (alive) setCardConfig(null);
       });
     return () => {
       alive = false;
@@ -71,6 +69,8 @@ export default function PaymentModal({
   }, [isOpen]);
 
   const isCard = method === 'card' && Boolean(cardConfig);
+  const busyCard = processing && isCard;
+  const busyKaspi = processing && !isCard;
 
   useEffect(() => {
     setName(user?.username || '');
@@ -106,9 +106,17 @@ export default function PaymentModal({
     onClose();
   };
 
-  const handleSubmit = async (e) => {
+  // Две кнопки: «Оплатить картой» и «Оплатить с Kaspi»
+  const handleSubmit = (e) => {
     e.preventDefault();
+    const chosen = e.nativeEvent?.submitter?.value || (cardConfig ? 'card' : 'kaspi');
+    pay(chosen === 'card' && cardConfig ? 'card' : 'kaspi');
+  };
+
+  const pay = async (chosen) => {
+    setMethod(chosen);
     setErrorMsg('');
+    const isCard = chosen === 'card';
 
     const cleanName = name.trim();
     const cleanPhone = phone.trim();
@@ -119,12 +127,19 @@ export default function PaymentModal({
       return;
     }
     if (phoneDigits.length < 10) {
-      setErrorMsg(isCard ? 'Укажите номер телефона' : 'Укажите номер телефона, привязанный к Kaspi');
+      setErrorMsg('Укажите номер телефона');
       return;
     }
     if (!cartItems.length) {
       setErrorMsg('Корзина пуста');
       return;
+    }
+
+    // Окно Kaspi открываем сразу по нажатию (иначе браузер заблокирует всплывающее окно),
+    // а адрес подставляем, когда заказ создан.
+    let kaspiWindow = null;
+    if (!isCard && kaspiLink) {
+      kaspiWindow = window.open('', '_blank');
     }
 
     setProcessing(true);
@@ -164,6 +179,14 @@ export default function PaymentModal({
       }
 
       const confirmedNumber = result?.order_number || 'ARU-' + Date.now().toString().slice(-6);
+      if (kaspiWindow) {
+        try {
+          kaspiWindow.opener = null;
+          kaspiWindow.location.href = kaspiLink;
+        } catch {
+          /* окно закрыто — останется кнопка на экране заказа */
+        }
+      }
 
       setConfirmedTotal(result?.total_amount ?? totalAmount);
       setOrderNumber(confirmedNumber);
@@ -171,6 +194,7 @@ export default function PaymentModal({
       if (onSuccess) onSuccess(confirmedNumber);
       setProcessing(false);
     } catch (err) {
+      if (kaspiWindow) kaspiWindow.close();
       setErrorMsg(err.message || 'Не удалось оформить заказ. Попробуйте ещё раз или позвоните нам.');
       setProcessing(false);
     }
@@ -197,15 +221,15 @@ export default function PaymentModal({
               Заказ № <strong>{orderNumber}</strong> на сумму <strong>{formatPrice(confirmedTotal)}</strong>
             </p>
 
-            {KASPI_PAY_LINK ? (
+            {kaspiLink ? (
               <>
                 <p className={styles.successDesc}>
-                  Оплатите заказ в приложении Kaspi: нажмите кнопку ниже и введите сумму{' '}
-                  <strong>{formatPrice(confirmedTotal)}</strong>. В комментарии к платежу укажите номер
-                  заказа <strong>{orderNumber}</strong>.
+                  В приложении Kaspi введите сумму <strong>{formatPrice(confirmedTotal)}</strong> и в
+                  комментарии укажите номер заказа <strong>{orderNumber}</strong>. Если Kaspi не открылся,
+                  нажмите кнопку ниже.
                 </p>
                 <a
-                  href={KASPI_PAY_LINK}
+                  href={kaspiLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`btn ${styles.kaspiBtn}`}
@@ -234,7 +258,7 @@ export default function PaymentModal({
               <div>
                 <h3 className={styles.modalTitle}>Оформление заказа</h3>
                 <p className={styles.modalSubtitle}>
-                  {cardConfig ? 'Оплата картой онлайн или через Kaspi' : 'Оплата через Kaspi.kz'}
+                  {cardConfig ? 'Оплата картой или с Kaspi' : 'Оплата с Kaspi'}
                 </p>
               </div>
             </div>
@@ -245,42 +269,6 @@ export default function PaymentModal({
             </div>
 
             <form className={styles.form} onSubmit={handleSubmit} noValidate>
-              {cardConfig && (
-                <fieldset className={styles.methods}>
-                  <legend className={styles.label}>Способ оплаты</legend>
-                  <label className={`${styles.method} ${method === 'card' ? styles.methodActive : ''}`}>
-                    <input
-                      type="radio"
-                      name="pm-method"
-                      value="card"
-                      checked={method === 'card'}
-                      onChange={() => setMethod('card')}
-                    />
-                    <CreditCard size={20} strokeWidth={1.25} aria-hidden="true" />
-                    <span>
-                      <strong>Картой онлайн</strong>
-                      <small>Visa, Mastercard, в том числе Kaspi Gold</small>
-                    </span>
-                  </label>
-                  <label className={`${styles.method} ${method === 'kaspi' ? styles.methodActive : ''}`}>
-                    <input
-                      type="radio"
-                      name="pm-method"
-                      value="kaspi"
-                      checked={method === 'kaspi'}
-                      onChange={() => setMethod('kaspi')}
-                    />
-                    <Smartphone size={20} strokeWidth={1.25} aria-hidden="true" />
-                    <span>
-                      <strong>Kaspi</strong>
-                      <small>Счёт в приложении Kaspi.kz</small>
-                    </span>
-                  </label>
-                  {cardConfig.test_mode && (
-                    <p className={styles.testNote}>Тестовый режим: реальные деньги не списываются.</p>
-                  )}
-                </fieldset>
-              )}
 
               <div className={styles.field}>
                 <label className={styles.label} htmlFor="pm-name">Имя</label>
@@ -296,7 +284,7 @@ export default function PaymentModal({
 
               <div className={styles.field}>
                 <label className={styles.label} htmlFor="pm-phone">
-                  {isCard ? 'Телефон' : 'Телефон, привязанный к Kaspi'}
+                  Телефон
                 </label>
                 <input
                   id="pm-phone"
@@ -335,20 +323,37 @@ export default function PaymentModal({
 
               {errorMsg && <p className={styles.errorMsg}>{errorMsg}</p>}
 
-              <button type="submit" className={styles.submitBtn} disabled={processing}>
-                {processing
-                  ? isCard
-                    ? 'Переходим к оплате…'
-                    : 'Оформляем…'
-                  : isCard
-                    ? `Перейти к оплате · ${formatPrice(totalAmount)}`
-                    : `Оформить заказ · ${formatPrice(totalAmount)}`}
-              </button>
+              <div className={styles.payButtons}>
+                {cardConfig && (
+                  <button
+                    type="submit"
+                    value="card"
+                    className={styles.submitBtn}
+                    disabled={processing}
+                  >
+                    <CreditCard size={18} strokeWidth={1.5} aria-hidden="true" />
+                    {busyCard ? 'Переходим к оплате…' : 'Оплатить картой'}
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  value="kaspi"
+                  className={`${styles.submitBtn} ${styles.kaspiPayBtn}`}
+                  disabled={processing}
+                >
+                  <Smartphone size={18} strokeWidth={1.5} aria-hidden="true" />
+                  {busyKaspi ? 'Оформляем…' : 'Оплатить с Kaspi'}
+                </button>
+              </div>
+
+              {cardConfig?.test_mode && (
+                <p className={styles.testNote}>Тестовый режим оплаты картой: деньги не списываются.</p>
+              )}
 
               <p className={styles.securityNote}>
-                {isCard
-                  ? 'Данные карты вводятся на защищённой странице Halyk Bank (epay.homebank.kz) — сайт их не видит и не хранит.'
-                  : 'Данные карты на сайте не вводятся — оплата проходит в приложении Kaspi.kz.'}
+                {cardConfig
+                  ? 'Картой — Visa и Mastercard любого банка, в том числе Kaspi Gold: данные карты вводятся на защищённой странице Halyk Bank, сайт их не видит. С Kaspi — оплата в приложении Kaspi.kz.'
+                  : 'Оплата проходит в приложении Kaspi.kz — данные карты на сайте не вводятся.'}
               </p>
             </form>
           </div>

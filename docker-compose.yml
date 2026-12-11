@@ -63,6 +63,7 @@ services:
       EPAY_CLIENT_SECRET: ${EPAY_CLIENT_SECRET:-}
       EPAY_TERMINAL_ID: ${EPAY_TERMINAL_ID:-}
       PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-https://aru-stone.kz}
+      KASPI_PAY_LINK: ${KASPI_PAY_LINK:-}
     volumes:
       - ./backend/uploads:/app/backend/uploads
       - ./backend/logs:/app/backend/logs

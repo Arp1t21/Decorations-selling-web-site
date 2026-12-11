@@ -111,7 +111,11 @@ class EpayInitRequest(BaseModel):
 @router.get("/config")
 async def payment_config():
     """Какие способы оплаты доступны на сайте (без секретов)."""
+    kaspi_link = (os.getenv("KASPI_PAY_LINK") or "").strip()
+    if not kaspi_link.startswith("https://pay.kaspi.kz/"):
+        kaspi_link = ""
     return {
+        "kaspi": {"link": kaspi_link or None},
         "card": {
             "enabled": epay.enabled(),
             "test_mode": epay.mode() == "test",

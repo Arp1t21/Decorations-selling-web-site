@@ -378,3 +378,29 @@
   font-size: 0.76rem;
   color: #8a5a2b;
 }
+
+/* Две кнопки оплаты */
+.payButtons {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+
+.payButtons .submitBtn {
+  margin-top: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
+.kaspiPayBtn {
+  background: transparent;
+  color: var(--espresso);
+  border: 1px solid var(--espresso);
+}
+
+.kaspiPayBtn:hover:not(:disabled) {
+  background: var(--espresso);
+  color: #fff;
+}
