@@ -79,7 +79,7 @@ export default function AuthPage() {
       ? `Личный кабинет — ${user?.username || 'Aru Stone'}`
       : 'Вход и регистрация — Aru Stone';
     return () => {
-      document.title = 'Aru Stone — Украшения ручной работы';
+      document.title = 'Украшения ручной работы в Астане — Aru Stone';
     };
   }, [isAuthenticated, user?.username]);
 

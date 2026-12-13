@@ -102,9 +102,12 @@ const CatalogPage = () => {
   }, []);
 
   useEffect(() => {
-    document.title = `${categoryQuery === 'Все' ? 'Каталог украшений' : categoryLabel(categoryQuery)} — Aru Stone`;
+    document.title =
+      categoryQuery === 'СЕРТИФИКАТЫ'
+        ? 'Подарочные сертификаты на украшения в Астане | Aru Stone'
+        : `${categoryQuery === 'Все' ? 'Каталог украшений ручной работы' : categoryLabel(categoryQuery) + ' ручной работы'} — купить в Астане | Aru Stone`;
     return () => {
-      document.title = 'Aru Stone — Украшения ручной работы';
+      document.title = 'Украшения ручной работы в Астане — Aru Stone';
     };
   }, [categoryQuery]);
 

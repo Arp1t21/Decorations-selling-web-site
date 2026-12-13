@@ -166,7 +166,7 @@ const ProductPage = () => {
     document.title = `${product.name} — купить в Астане | Aru Stone`;
     if (meta && product.description) meta.setAttribute('content', product.description.slice(0, 160));
     return () => {
-      document.title = 'Aru Stone — Украшения ручной работы';
+      document.title = 'Украшения ручной работы в Астане — Aru Stone';
       if (meta && prevDesc) meta.setAttribute('content', prevDesc);
     };
   }, [product]);

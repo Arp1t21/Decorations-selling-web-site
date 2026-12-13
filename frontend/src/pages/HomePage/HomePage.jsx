@@ -22,7 +22,7 @@ const HomePage = () => {
       <section className={styles.hero}>
         <div className={styles.heroInner}>
           <h1 className={styles.heroLogo}>
-            <img src={aruStoneLogo} alt="Aru Stone" width="1235" height="209" fetchPriority="high" />
+            <img src={aruStoneLogo} alt="Aru Stone — украшения ручной работы в Астане" width="1235" height="209" fetchPriority="high" />
           </h1>
           <span className={styles.heroRule} aria-hidden="true" />
           <p className={styles.heroLead}>Украшения ручной работы из натуральных камней</p>

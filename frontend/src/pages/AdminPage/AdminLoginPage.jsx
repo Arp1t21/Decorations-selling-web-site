@@ -17,7 +17,7 @@ export default function AdminLoginPage() {
   useEffect(() => {
     document.title = 'Вход в студию управления — Aru Stone';
     return () => {
-      document.title = 'Aru Stone — Украшения ручной работы';
+      document.title = 'Украшения ручной работы в Астане — Aru Stone';
     };
   }, []);
 
