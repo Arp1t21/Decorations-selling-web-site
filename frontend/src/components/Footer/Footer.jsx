@@ -38,7 +38,9 @@ function Footer() {
               Instagram · @aru_stone
             </a>
             <a href="mailto:info@arustone.kz">info@arustone.kz</a>
-            <span>Астана, Казахстан</span>
+            <a href="https://www.google.com/maps/search/?api=1&query=%D0%90%D1%81%D1%82%D0%B0%D0%BD%D0%B0%2C+%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82+%D0%A1%D0%B0%D1%80%D1%8B%D0%B0%D1%80%D0%BA%D0%B0+4" target="_blank" rel="noopener noreferrer">
+              Шоурум: Астана, проспект Сарыарка, 4
+            </a>
           </div>
         </div>
 
