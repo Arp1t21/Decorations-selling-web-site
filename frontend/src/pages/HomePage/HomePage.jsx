@@ -167,6 +167,27 @@ const HomePage = () => {
         </div>
       </section>
 
+      {/* ── О магазине: текст для покупателей и поисковиков ── */}
+      <section className={styles.local} aria-labelledby="local-title">
+        <div className={styles.localInner} data-reveal>
+          <span className="eyebrow">Aru Stone · Астана</span>
+          <h2 id="local-title" className={styles.localTitle}>
+            Украшения ручной работы в Астане
+          </h2>
+          <p>
+            Aru Stone — мастерская украшений из натуральных камней. Каждое{' '}
+            <Link to="/catalog?category=КОЛЬЕ">колье</Link> мы собираем вручную: гранат, изумруд, бирюза,
+            аметист, коралл, чёрная шпинель и жемчуг. В коллекции есть и{' '}
+            <Link to="/catalog?category=СЕРЬГИ">серьги</Link> с натуральными камнями.
+          </p>
+          <p>
+            Украшения можно посмотреть и примерить в нашем шоуруме в Астане. По Астане доставляем курьером —
+            бесплатно при заказе от 50 000 ₸, по Казахстану — СДЭК и Рика. Ищете подарок — выберите{' '}
+            <Link to="/catalog?category=СЕРТИФИКАТЫ">подарочный сертификат</Link>.
+          </p>
+        </div>
+      </section>
+
       {/* ── Сервис ── */}
       <section className={styles.service} aria-label="Доставка и сервис">
         <div className={styles.serviceItem} data-reveal>

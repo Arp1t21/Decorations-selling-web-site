@@ -413,3 +413,45 @@
     animation: none;
   }
 }
+
+/* О магазине — спокойный текстовый блок */
+.local {
+  padding: clamp(4.5rem, 9vw, 7.5rem) 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.localInner {
+  max-width: 40rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.localTitle {
+  margin: 1rem 0 1.75rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  font-weight: 300;
+  line-height: 1.15;
+  color: var(--espresso);
+}
+
+.localInner p {
+  margin: 0 0 1.1rem;
+  font-size: 0.98rem;
+  line-height: 1.8;
+  color: var(--espresso-soft);
+}
+
+.localInner a {
+  color: var(--espresso);
+  text-decoration: underline;
+  text-decoration-color: var(--champagne-deep);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .localInner a:hover {
+    text-decoration-color: var(--espresso);
+  }
+}
