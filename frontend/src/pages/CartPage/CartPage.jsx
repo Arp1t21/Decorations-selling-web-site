@@ -1,10 +1,9 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
-import { useAuth } from '../../context/AuthContext';
 import { fetchProducts } from '../../services/api';
 import { Trash2, Plus, Minus, ShoppingBag, ShieldCheck } from 'lucide-react';
-import PaymentModal from '../../components/PaymentModal/PaymentModal';
+import CheckoutSteps from '../CheckoutPage/CheckoutSteps';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
 import { formatPrice } from '../../utils/format';
 import styles from './CartPage.module.css';
@@ -16,10 +15,8 @@ const CartPage = () => {
     updateQuantity,
     syncCartWithProducts,
     getCartTotal,
-    clearCart,
   } = useCart();
-  const { user } = useAuth();
-  const [isPaymentOpen, setIsPaymentOpen] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchProducts()
@@ -28,11 +25,7 @@ const CartPage = () => {
   }, [syncCartWithProducts]);
 
   const handleCheckout = () => {
-    setIsPaymentOpen(true);
-  };
-
-  const handlePaymentSuccess = () => {
-    clearCart();
+    navigate('/checkout');
   };
 
   const cartSubtotal = getCartTotal();
@@ -55,6 +48,7 @@ const CartPage = () => {
         </div>
       ) : (
         <>
+          <CheckoutSteps current="cart" />
           <h1 className={styles.title}>Ваша корзина</h1>
           <div className={styles.cartLayout}>
             <div className={styles.itemsList}>
@@ -129,7 +123,7 @@ const CartPage = () => {
                 <span>{formatPrice(cartSubtotal)}</span>
               </div>
               <div className={styles.summaryRow}>
-                <span>Доставка по Казахстану</span>
+                <span>Доставка по Астане</span>
                 <span className={isFreeDelivery ? styles.freeDelivery : undefined}>
                   {isFreeDelivery ? 'Бесплатно' : 'По тарифу (бесплатно от 50 000 ₸)'}
                 </span>
@@ -145,26 +139,17 @@ const CartPage = () => {
                 onClick={handleCheckout}
                 disabled={hasUnavailableItems}
               >
-                {hasUnavailableItems ? 'Есть недоступные товары' : 'Оформить заказ'}
+                {hasUnavailableItems ? 'Есть недоступные товары' : 'Продолжить'}
               </button>
 
               <div className={styles.guarantee}>
                 <ShieldCheck size={16} />
-                <span>Оплата картой онлайн или через Kaspi</span>
+                <span>Оплата через Kaspi.kz</span>
               </div>
             </div>
           </div>
         </>
       )}
-
-      <PaymentModal
-        isOpen={isPaymentOpen}
-        onClose={() => setIsPaymentOpen(false)}
-        totalAmount={getCartTotal()}
-        cartItems={cartItems}
-        user={user}
-        onSuccess={handlePaymentSuccess}
-      />
     </div>
   );
 };

@@ -46,7 +46,7 @@ function Footer() {
 
         <div className={styles.bottom}>
           <span>© 2024–{year} Aru Stone. ИП. Все права защищены.</span>
-          <span className={styles.pay}>Visa · Mastercard · Kaspi QR</span>
+          <span className={styles.pay}>Оплата через Kaspi.kz</span>
         </div>
       </div>
     </footer>
