@@ -182,6 +182,11 @@ export default function CheckoutPage() {
           quantity,
         })),
         payment_method: 'kaspi',
+        delivery_method: form.delivery,
+        delivery_city: form.delivery === 'kazakhstan' ? form.city.trim() : 'Астана',
+        delivery_street: form.delivery === 'pickup' ? undefined : form.street.trim(),
+        delivery_apartment: form.delivery === 'pickup' ? undefined : form.apartment.trim() || undefined,
+        comment: form.comment.trim() || undefined,
       });
       const placed = {
         number: result?.order_number,

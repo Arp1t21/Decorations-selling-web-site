@@ -232,6 +232,12 @@ class OrderCreate(BaseModel):
     delivery_address: Optional[str] = Field(default=None, max_length=500)
     items: List[OrderItem] = Field(..., min_length=1)
     payment_method: str = Field(default="card", max_length=50)
+    # Подробности доставки — для письма и уведомления владельцу
+    delivery_method: Optional[str] = Field(default=None, max_length=30)
+    delivery_city: Optional[str] = Field(default=None, max_length=100)
+    delivery_street: Optional[str] = Field(default=None, max_length=200)
+    delivery_apartment: Optional[str] = Field(default=None, max_length=50)
+    comment: Optional[str] = Field(default=None, max_length=500)
 
     @field_validator("customer_email")
     @classmethod

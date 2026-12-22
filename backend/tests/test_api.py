@@ -1,3 +1,4 @@
+import asyncio
 from io import BytesIO
 import json
 import os
@@ -845,6 +846,60 @@ class AruStoneApiTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(st, 409)
         finally:
             os.environ.pop("EPAY_MODE", None)
+
+    async def test_order_email_sent_with_full_details(self):
+        from unittest import mock
+        from backend import order_email
+
+        os.environ["SMTP_USER"] = "shop@example.com"
+        os.environ["SMTP_PASSWORD"] = "abcd efgh ijkl mnop"
+        sent = []
+
+        class FakeSMTP:
+            def __init__(self, *a, **k): pass
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def starttls(self, **k): pass
+            def login(self, user, pwd): sent.append(("login", user, pwd))
+            def send_message(self, msg): sent.append(("msg", msg))
+
+        try:
+            _, _, raw_list = await asgi_request(self.app, "GET", "/api/products")
+            product = json.loads(raw_list)[0]
+            with mock.patch.object(order_email.smtplib, "SMTP", FakeSMTP):
+                st, _, raw = await asgi_request(
+                    self.app, "POST", "/api/orders",
+                    json_body={
+                        "customer_name": "Айгерим Садыкова",
+                        "customer_phone": "+7 701 234 56 78",
+                        "customer_email": "aigerim@example.com",
+                        "items": [{"product_id": product["id"], "price": product["price"], "quantity": 2}],
+                        "payment_method": "kaspi",
+                        "delivery_address": "Курьер по Астане: Астана, Кабанбай батыра, 11",
+                        "delivery_method": "courier",
+                        "delivery_city": "Астана",
+                        "delivery_street": "Кабанбай батыра, 11",
+                        "delivery_apartment": "45",
+                        "comment": "Подарочная упаковка",
+                    },
+                )
+                self.assertEqual(st, 201, raw)
+                for _ in range(50):
+                    if any(k == "msg" for k, *_ in sent):
+                        break
+                    await asyncio.sleep(0.05)
+            msg = [e[1] for e in sent if e[0] == "msg"][0]
+            self.assertIn(("login", "shop@example.com", "abcdefghijklmnop"), sent)
+            self.assertEqual(msg["To"], "chroma4ez@gmail.com")
+            self.assertEqual(msg["Reply-To"], "aigerim@example.com")
+            self.assertIn("Айгерим Садыкова", msg["Subject"])
+            body = msg.get_body(preferencelist=("html",)).get_content()
+            for needle in ("Кабанбай батыра, 11, кв./офис 45", "Астана", "Подарочная упаковка",
+                           product["name"], "2 шт.", "+7 701 234 56 78", "Курьер по Астане"):
+                self.assertIn(needle, body)
+        finally:
+            os.environ.pop("SMTP_USER", None)
+            os.environ.pop("SMTP_PASSWORD", None)
 
 if __name__ == "__main__":
     unittest.main()

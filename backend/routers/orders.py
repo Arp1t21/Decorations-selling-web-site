@@ -18,6 +18,7 @@ from ..config import TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
 from ..database import get_db
 from ..logger import logger
 from ..models import Order, Product, User
+from .. import order_email
 from ..schemas import (
     OrderCreate,
     OrderPublicStatusResponse,
@@ -58,6 +59,7 @@ async def _notify_new_order(
     total_amount: int,
     items: List[dict],
     payment_method: str = "",
+    delivery_address: str = "",
 ) -> None:
     if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
         return
@@ -67,6 +69,8 @@ async def _notify_new_order(
         f"Телефон: {html.escape(str(customer_phone))}",
         f"Сумма: {total_amount:,} ₸".replace(",", " "),
     ]
+    if delivery_address:
+        lines.append(f"Доставка: {html.escape(str(delivery_address))}")
     if payment_method == "kaspi":
         lines.append("Оплата: Kaspi — проверьте поступление в Kaspi Pay или выставьте счёт на этот номер")
     lines += [
@@ -136,6 +140,7 @@ async def create_order_and_payment_session(
         )
 
     items_serialized = json.dumps(verified_items, ensure_ascii=False)
+    item_images = {pid: products_db[pid].image for pid in merged_quantities}
     user_id = current_user.id if current_user else None
 
     new_order: Optional[Order] = None
@@ -182,8 +187,28 @@ async def create_order_and_payment_session(
                 total_amount=total_amount,
                 items=verified_items,
                 payment_method=order_data.payment_method,
+                delivery_address=order_data.delivery_address or "",
             )
         )
+
+    if order_email.enabled():
+        email_data = {
+            "order_number": new_order.order_number,
+            "created_at": new_order.created_at,
+            "total_amount": total_amount,
+            "customer_name": order_data.customer_name,
+            "customer_phone": order_data.customer_phone,
+            "customer_email": order_data.customer_email,
+            "delivery_address": order_data.delivery_address,
+            "delivery_method": order_data.delivery_method,
+            "delivery_city": order_data.delivery_city,
+            "delivery_street": order_data.delivery_street,
+            "delivery_apartment": order_data.delivery_apartment,
+            "comment": order_data.comment,
+            "payment_method": order_data.payment_method,
+            "items": [dict(it, image=item_images.get(it["product_id"])) for it in verified_items],
+        }
+        asyncio.create_task(asyncio.to_thread(order_email.send_order_email, email_data))
 
     payment_url = f"/payment/checkout/{new_order.order_number}"
     return PaymentSessionResponse(

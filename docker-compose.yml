@@ -64,6 +64,11 @@ services:
       EPAY_TERMINAL_ID: ${EPAY_TERMINAL_ID:-}
       PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-https://aru-stone.kz}
       KASPI_PAY_LINK: ${KASPI_PAY_LINK:-}
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      ORDER_EMAIL_TO: ${ORDER_EMAIL_TO:-chroma4ez@gmail.com}
     volumes:
       - ./backend/uploads:/app/backend/uploads
       - ./backend/logs:/app/backend/logs
