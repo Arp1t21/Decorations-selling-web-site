@@ -400,8 +400,8 @@ export default function AuthPage() {
             </form>
 
             <div className={styles.authFooterNote}>
-              <span>Продолжая, вы соглашаетесь с</span>{' '}
-              <Link to="/privacy">политикой конфиденциальности</Link>.
+              <span>Продолжая, вы даёте согласие на сбор и обработку персональных данных согласно</span>{' '}
+              <Link to="/privacy">политике конфиденциальности</Link>.
             </div>
           </div>
         </div>

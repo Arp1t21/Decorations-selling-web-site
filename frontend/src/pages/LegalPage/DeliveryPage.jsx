@@ -1,55 +1,67 @@
+import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { SELLER } from '../../config/legal';
 import styles from './LegalPage.module.css';
 
 export default function DeliveryPage() {
+  useEffect(() => {
+    document.title = 'Доставка, оплата и возврат — Aru Stone';
+  }, []);
+
   return (
-    <div className={styles.page}>
+    <article className={styles.page}>
+      <span className="eyebrow">Покупателям</span>
       <h1 className={styles.title}>Доставка, оплата и возврат</h1>
-      <p className={styles.subtitle}>Условия доставки заказов по Казахстану и правила возврата</p>
+      <p className={styles.subtitle}>Коротко о том, как получить заказ, оплатить его и что делать, если изделие не подошло.</p>
 
-      <div className={styles.section}>
-        <h2 className={styles.sectionTitle}>1. Способы и сроки доставки</h2>
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>Доставка</h2>
         <ul className={styles.list}>
           <li className={styles.listItem}>
-            <strong>Курьерская доставка по Астане:</strong> 1–2 рабочих дня. При заказе на сумму от 50 000 ₸ доставка бесплатная. При заказе до 50 000 ₸ — 1 500 ₸.
+            <strong>Самовывоз из шоурума</strong> — {SELLER.showroom}. Бесплатно, время согласуем по телефону.
           </li>
           <li className={styles.listItem}>
-            <strong>Доставка по регионам Казахстана:</strong> курьерскими службами СДЭК и Рика до двери или в пункт выдачи. Срок доставки: 2–5 рабочих дней.
+            <strong>Курьером по Астане</strong> — 1–2 рабочих дня. Бесплатно при заказе от 50 000 ₸, при меньшей
+            сумме — по тарифу, который сообщим до отправки.
+          </li>
+          <li className={styles.listItem}>
+            <strong>По Казахстану</strong> — СДЭК или Рика до двери или пункта выдачи, 2–5 рабочих дней, по тарифу
+            перевозчика.
           </li>
         </ul>
-      </div>
+      </section>
 
-      <div className={styles.section}>
-        <h2 className={styles.sectionTitle}>2. Способы оплаты</h2>
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>Оплата</h2>
         <p className={styles.text}>
-          Оплата производится онлайн на сайте в момент оформления заказа:
+          Оплата проходит через приложение Kaspi.kz. На последнем шаге оформления мы покажем номер заказа и сумму: нажмите
+          «Оплатить в Kaspi», введите эту сумму в приложении и подтвердите оплату. Данные карты на нашем сайте не
+          вводятся.
         </p>
-        <ul className={styles.list}>
-          <li className={styles.listItem}>Банковскими картами Visa, Mastercard любого банка;</li>
-          <li className={styles.listItem}>Kaspi Pay / Kaspi QR;</li>
-          <li className={styles.listItem}>Apple Pay и Google Pay.</li>
-        </ul>
-        <p className={styles.text}>
-          Безопасность платежей обеспечивается протоколом 3D-Secure. Все транзакции защищены банком-эквайером.
-        </p>
-      </div>
+        <p className={styles.text}>После оплаты мы свяжемся с вами, чтобы подтвердить заказ и согласовать доставку.</p>
+      </section>
 
-      <div className={styles.section}>
-        <h2 className={styles.sectionTitle}>3. Условия возврата и обмена</h2>
-        <p className={styles.text}>
-          В соответствии с Законом Республики Казахстан «О защите прав потребителей»:
-        </p>
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>Возврат и обмен</h2>
         <ul className={styles.list}>
           <li className={styles.listItem}>
-            Покупатель имеет право на возврат товара надлежащего качества в течение 14 дней с момента получения, если сохранены его товарный вид, потребительские свойства, фабричные пломбы, ярлыки и фирменная упаковка.
+            Изделие надлежащего качества можно вернуть или обменять в течение 14 календарных дней, если оно не было в
+            употреблении и сохранило товарный вид, ярлыки и документ о покупке.
           </li>
           <li className={styles.listItem}>
-            В случае обнаружения производственного брака Продавец осуществляет бесплатный ремонт, замену изделия на аналогичное либо полный возврат денежных средств.
+            Ювелирные изделия из драгоценных металлов и драгоценных камней надлежащего качества по законодательству
+            Республики Казахстан обмену и возврату не подлежат.
           </li>
           <li className={styles.listItem}>
-            Для оформления возврата свяжитесь с нами по телефону <strong>+7 (775) 999-91-52</strong> или напишите на <strong>info@arustone.kz</strong>.
+            Если в изделии обнаружится недостаток, мы заменим его, устраним недостаток или вернём деньги — в
+            соответствии с Законом «О защите прав потребителей». Доставку такого изделия оплачиваем мы.
           </li>
         </ul>
-      </div>
-    </div>
+        <p className={styles.text}>
+          Чтобы оформить возврат, позвоните нам: <a href={`tel:${SELLER.phoneHref}`}>{SELLER.phone}</a>. Подробные
+          условия — в <Link to="/terms">публичной оферте</Link>.
+        </p>
+      </section>
+    </article>
   );
 }

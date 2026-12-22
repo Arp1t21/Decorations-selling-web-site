@@ -499,8 +499,8 @@ export default function CheckoutPage() {
           <label className={styles.agree}>
             <input id="co-agree" type="checkbox" checked={form.agree} onChange={set('agree')} {...invalid('agree')} />
             <span>
-              Согласен(на) с <Link to="/terms">условиями оферты</Link> и{' '}
-              <Link to="/privacy">обработкой персональных данных</Link>
+              Принимаю условия <Link to="/terms">публичной оферты</Link> и даю согласие на сбор и обработку
+              персональных данных согласно <Link to="/privacy">политике конфиденциальности</Link>
             </span>
           </label>
           {errors.agree && (
