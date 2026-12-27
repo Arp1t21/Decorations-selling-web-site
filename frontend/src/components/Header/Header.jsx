@@ -126,12 +126,6 @@ function Header() {
   const previewList = Object.values(menu.byKey).filter((e) => e.image);
 
   const tab = megaOpen ? 0 : -1;
-  const countLabel = (n) => {
-    const m10 = n % 10;
-    const m100 = n % 100;
-    const word = m10 === 1 && m100 !== 11 ? 'изделие' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'изделия' : 'изделий';
-    return `${n} ${word}`;
-  };
 
   const openMega = () => {
     clearTimeout(closeTimer.current);
@@ -269,7 +263,6 @@ function Header() {
                     <li key={e.key}>
                       <Link to={e.href} tabIndex={tab} onMouseEnter={() => setPreviewKey(e.key)} onFocus={() => setPreviewKey(e.key)}>
                         <span>{e.title}</span>
-                        <sup className={styles.megaCount}>{e.count}</sup>
                       </Link>
                     </li>
                   ))}
@@ -321,7 +314,7 @@ function Header() {
                 <span className={styles.megaPreviewCaption}>
                   <span className={styles.megaPreviewTitle}>{preview.title}</span>
                   <span className={styles.megaPreviewMeta}>
-                    {countLabel(preview.count)}
+                    Смотреть
                     <ArrowRight size={13} strokeWidth={1.25} />
                   </span>
                 </span>
@@ -365,7 +358,7 @@ function Header() {
               <li key={e.key} style={{ '--i': i + 2 }}>
                 <Link to={e.href} className={styles.drawerRow}>
                   <span>{e.title}</span>
-                  <span className={styles.drawerCount}>{e.count}</span>
+                  <ArrowRight size={16} strokeWidth={1.25} className={styles.drawerArrow} />
                 </Link>
               </li>
             ))}

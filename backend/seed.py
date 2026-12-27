@@ -1392,6 +1392,79 @@ _TANZANITE_PHOTOS_V2_MARKER = UPLOAD_ROOT / ".tanzanite_photos_v2_done"
 _PHOTOS_V5_MARKER = UPLOAD_ROOT / ".more_photos_v5_done"
 
 
+# Данные владельца от 27.12 (вечер): пусеты сняты, бирюза и малахит — два отдельных комплекта
+# с общим сотуаром, новые цены, часть колье переехала в «Сотуары».
+_OWNER_V10_MARKER = UPLOAD_ROOT / ".owner_details_v10_done"
+_STUDS_REMOVED_V10 = [
+    "Серьги-пусеты с изумрудом",
+    "Серьги-пусеты с агатом и сердцами из горного хрусталя",
+    "Серьги-пусеты с лабораторным рубином",
+]
+_SAUTOIR_TM = "/products/turquoise-malachite-set-5.jpg"
+_OWNER_V10 = {
+    "Комплект с бирюзой и малахитом: колье и сотуар": {
+        "name": "Комплект с бирюзой: колье и сотуар",
+        "price": 170000,
+        "material": "Бирюза, малахит",
+        "description": "Колье из мелкой гранёной бирюзы и длинный сотуар на тонкой цепочке с крупными гранёными бусинами бирюзы, вставками малахита и ажурными медальонами. Сотуар можно носить одной длинной нитью или вместе с колье.",
+        "options": [
+            {"label": "Комплект", "price": 170000, "image": "/products/turquoise-malachite-set-1.jpg"},
+            {"label": "Колье", "price": 75000, "image": "/products/turquoise-malachite-set-3.jpg", "category": "КОЛЬЕ", "title": "Колье из гранёной бирюзы"},
+            {"label": "Сотуар", "price": 95000, "image": _SAUTOIR_TM},
+        ],
+    },
+    "Колье из гранёного малахита": {
+        "name": "Комплект с малахитом: колье и сотуар",
+        "category": "КОМПЛЕКТЫ",
+        "price": 165000,
+        "material": "Малахит, бирюза",
+        "description": "Колье из гранёных кубиков малахита с природным узором — от светлого травяного до глубокого изумрудного оттенка — и длинный сотуар на тонкой цепочке с гранёными бусинами бирюзы, вставками малахита и ажурными медальонами. Носите вместе, создавая многослойный образ, или по отдельности.",
+        "images": [
+            "/products/malachite-cube-necklace-1.jpg",
+            "/products/malachite-cube-necklace-2.jpg",
+            _SAUTOIR_TM,
+            "/products/turquoise-malachite-set-6.jpg",
+            "/products/turquoise-malachite-set-8.jpg",
+        ],
+        "options": [
+            {"label": "Комплект", "price": 165000, "image": "/products/malachite-cube-necklace-1.jpg"},
+            {"label": "Колье", "price": 70000, "image": "/products/malachite-cube-necklace-2.jpg", "category": "КОЛЬЕ", "title": "Колье из гранёного малахита"},
+            {"label": "Сотуар", "price": 95000, "image": _SAUTOIR_TM},
+        ],
+    },
+    "Колье из цитрина с гранатовой каплей": {"price": 120000},
+    "Колье из жемчуга": {"price": 250000},
+    "Двойная цепочка с гранатом": {"category": "СОТУАРЫ"},
+    "Колье из граната с горным хрусталём": {"category": "СОТУАРЫ"},
+}
+
+
+async def _apply_owner_v10(db: AsyncSession) -> None:
+    if _OWNER_V10_MARKER.exists():
+        return
+    for name in _STUDS_REMOVED_V10:
+        for product in (await db.execute(select(Product).where(Product.name == name))).scalars().all():
+            await db.delete(product)
+    for name, data in _OWNER_V10.items():
+        for product in (await db.execute(select(Product).where(Product.name == name))).scalars().all():
+            for key in ("name", "price", "category", "material", "description"):
+                if key in data:
+                    setattr(product, key, data[key])
+            if "images" in data:
+                product.images = data["images"]
+                product.image = data["images"][0]
+            if "options" in data:
+                product.options = data["options"]
+            product.old_price = None
+            product.discount_percent = None
+    await db.commit()
+    try:
+        _OWNER_V10_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _OWNER_V10_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 async def _add_more_photos_v5(db: AsyncSession) -> None:
     """Фото 2560 в агатовый комплект и кадр 2951 обратно в танзанит (по данным владельца)."""
     if _PHOTOS_V5_MARKER.exists():
@@ -1820,3 +1893,4 @@ async def seed_data(db: AsyncSession):
     await _add_more_photos_v4(db)
     await _update_tanzanite_photos(db)
     await _add_more_photos_v5(db)
+    await _apply_owner_v10(db)
