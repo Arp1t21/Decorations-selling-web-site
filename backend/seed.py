@@ -33,6 +33,9 @@ INITIAL_PRODUCTS = [
         "images": [
             "/products/emerald-necklace-1.jpg",
             "/products/emerald-necklace-2.jpg",
+            "/products/emerald-necklace-3.jpg",
+            "/products/emerald-necklace-4.jpg",
+            "/products/emerald-necklace-5.jpg",
         ],
     },
     {
@@ -479,6 +482,119 @@ INITIAL_PRODUCTS = [
             "/products/bordeaux-tassel-set-necklace-v3.jpg",
         ],
     },
+    {
+        "name": "Браслет на руку с кистью",
+        "price": 150000,
+        "category": "БРАСЛЕТЫ",
+        "collection": "БАЗОВАЯ",
+        "material": None,
+        "description": "Браслет-цепочка на руку, соединённый с кольцом на палец. Нити из мелких гранёных тёмно-синих бусин с мягким мерцанием и бусин бирюзового цвета, в центре — подвеска-кисть под ажурным колпачком с мелкими камнями. Тёмная фурнитура.",
+        "image": "/products/hand-chain-tassel-1.jpg",
+        "images": [
+            "/products/hand-chain-tassel-1.jpg",
+        ],
+    },
+    {
+        "name": "Многослойный сет в зелёных тонах",
+        "price": 150000,
+        "category": "КОМПЛЕКТЫ",
+        "collection": "БАЗОВАЯ",
+        "material": None,
+        "description": "Несколько нитей в зелёной гамме: длинные нити из мелких гранёных бусин, колье из бусин-кубиков, колье с крупными гранёными зелёными камнями, тонкие цепочки с акцентами из зелёных кубиков и ажурная подвеска-капля. Украшения можно носить вместе, создавая многослойный образ, или по отдельности.",
+        "image": "/products/green-layered-set-1.jpg",
+        "images": [
+            "/products/green-layered-set-1.jpg",
+            "/products/green-layered-set-2.jpg",
+        ],
+    },
+    {
+        "name": "Браслет из изумруда",
+        "price": 150000,
+        "category": "БРАСЛЕТЫ",
+        "collection": "БАЗОВАЯ",
+        "material": "Натуральный изумруд",
+        "description": "Браслет из гранёных бусин-кубиков изумруда — от светлого до глубокого зелёного оттенка — с рифлёными бусинами-разделителями. Красиво сочетается с колье из изумруда.",
+        "image": "/products/emerald-bracelet-1.jpg",
+        "images": [
+            "/products/emerald-bracelet-1.jpg",
+        ],
+    },
+    {
+        "name": "Двойная цепочка с изумрудом",
+        "price": 150000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": "Натуральный изумруд",
+        "description": "Две тонкие цепочки с бусинами-шариками и вставками из гранёных кубиков изумруда. Лёгкое украшение на каждый день; особенно красиво смотрится вместе с колье из изумруда.",
+        "image": "/products/emerald-chains-1.jpg",
+        "images": [
+            "/products/emerald-chains-1.jpg",
+            "/products/emerald-chains-2.jpg",
+        ],
+    },
+    {
+        "name": "Серьги-кисти с изумрудом",
+        "price": 150000,
+        "category": "СЕРЬГИ",
+        "collection": "БАЗОВАЯ",
+        "material": "Натуральный изумруд",
+        "description": "Длинные серьги на английском замке: ажурный цилиндрический колпачок и кисть из гранёных бусин-кубиков изумруда. Хорошо сочетаются с колье и цепочками из изумруда.",
+        "image": "/products/emerald-tassel-earrings-1.jpg",
+        "images": [
+            "/products/emerald-tassel-earrings-1.jpg",
+        ],
+    },
+    {
+        "name": "Колье с зелёными гранёными камнями",
+        "price": 150000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": None,
+        "description": "Колье-«игрек» на тонкой цепочке с бусинами-шариками и крупными гранёными камнями глубокого зелёного оттенка. В центре — подвеска из трёх таких же камней на держателе с мелкими камнями.",
+        "image": "/products/green-oval-necklace-1.jpg",
+        "images": [
+            "/products/green-oval-necklace-1.jpg",
+            "/products/green-oval-necklace-2.jpg",
+            "/products/green-oval-necklace-3.jpg",
+            "/products/green-oval-necklace-4.jpg",
+        ],
+    },
+    {
+        "name": "Серьги с зелёными гранёными камнями",
+        "price": 150000,
+        "category": "СЕРЬГИ",
+        "collection": "БАЗОВАЯ",
+        "material": None,
+        "description": "Серьги-кольца на английском замке с подвеской из двух крупных гранёных камней глубокого зелёного оттенка — в пару к колье с такими же камнями.",
+        "image": "/products/green-oval-earrings-1.jpg",
+        "images": [
+            "/products/green-oval-earrings-1.jpg",
+        ],
+    },
+    {
+        "name": "Комплект из сиреневых камней",
+        "price": 150000,
+        "category": "КОМПЛЕКТЫ",
+        "collection": "БАЗОВАЯ",
+        "material": None,
+        "description": "Колье, браслет, кольцо и серьги-кольца из мелких гранёных бусин нежного сиреневого оттенка с рифлёными бусинами-разделителями. Лёгкий комплект, который легко носить каждый день.",
+        "image": "/products/lavender-set-1.jpg",
+        "images": [
+            "/products/lavender-set-1.jpg",
+        ],
+    },
+    {
+        "name": "Колье из сиреневых камней с подвеской-солнцем",
+        "price": 150000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": None,
+        "description": "Тонкое колье из гранёных бусин нежного сиреневого оттенка с подвеской-солнцем: лучи, россыпь мелких камней и тёмно-синий камень в центре.",
+        "image": "/products/lavender-sun-necklace-1.jpg",
+        "images": [
+            "/products/lavender-sun-necklace-1.jpg",
+        ],
+    },
 ]
 
 # Подарочные сертификаты: фирменные картинки лежат во frontend/public/certificates
@@ -583,6 +699,7 @@ _PREHNITE_SET = INITIAL_PRODUCTS[17]
 _ROSE_QUARTZ_SET = INITIAL_PRODUCTS[18]
 _EMERALD_AMETHYST_SET = INITIAL_PRODUCTS[19]
 _PLACEHOLDER_PRODUCTS = INITIAL_PRODUCTS[20:28]  # цены и описания уточняются у владельца
+_BATCH_DEC27B = [p for p in INITIAL_PRODUCTS if p["name"] in ['Браслет на руку с кистью', 'Многослойный сет в зелёных тонах', 'Браслет из изумруда', 'Двойная цепочка с изумрудом', 'Серьги-кисти с изумрудом', 'Колье с зелёными гранёными камнями', 'Серьги с зелёными гранёными камнями', 'Комплект из сиреневых камней', 'Колье из сиреневых камней с подвеской-солнцем']]
 # Настоящие украшения магазина: их не трогает удаление демо-товаров.
 _REAL_PRODUCT_NAMES = [p["name"] for p in INITIAL_PRODUCTS if p["category"] != "СЕРТИФИКАТЫ"]
 
@@ -717,6 +834,9 @@ _NEW_PRODUCTS = [
 ] + [
     (item, UPLOAD_ROOT / f".new_product_{i}_v1_done")
     for i, item in enumerate(_PLACEHOLDER_PRODUCTS, start=20)
+] + [
+    (item, UPLOAD_ROOT / f".new_product_b2_{i}_v1_done")
+    for i, item in enumerate(_BATCH_DEC27B)
 ]
 
 
@@ -1021,6 +1141,25 @@ async def _fix_shanyraq_spelling(db: AsyncSession) -> None:
     try:
         _SHANYRAQ_V2_MARKER.parent.mkdir(parents=True, exist_ok=True)
         _SHANYRAQ_V2_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
+# Новые фото колье из изумруда (декабрь 2026)
+_EMERALD_PHOTOS_MARKER = UPLOAD_ROOT / ".emerald_necklace_photos_v2_done"
+
+
+async def _add_emerald_photos(db: AsyncSession) -> None:
+    if _EMERALD_PHOTOS_MARKER.exists():
+        return
+    extra = ["/products/emerald-necklace-3.jpg", "/products/emerald-necklace-4.jpg", "/products/emerald-necklace-5.jpg"]
+    for product in (await db.execute(select(Product).where(Product.name == "Колье из изумруда"))).scalars().all():
+        images = list(product.images)
+        product.images = (images + [u for u in extra if u not in images])[:10]
+    await db.commit()
+    try:
+        _EMERALD_PHOTOS_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _EMERALD_PHOTOS_MARKER.write_text("ok", encoding="utf-8")
     except OSError as exc:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
@@ -1346,3 +1485,4 @@ async def seed_data(db: AsyncSession):
     await _hide_set_sautoirs(db)
     await _rename_shanyraq(db)
     await _fix_shanyraq_spelling(db)
+    await _add_emerald_photos(db)
