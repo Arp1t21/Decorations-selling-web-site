@@ -1,10 +1,5 @@
 import { Link } from 'react-router-dom';
-import ProductFigure from '../../components/ProductFigure/ProductFigure';
 import styles from './AboutPage.module.css';
-
-const IMG_HERO = '/products/spinel-necklace-1.jpg';
-const IMG_A = '/products/turquoise-necklace-2.jpg';
-const IMG_B = '/products/coral-long-necklace-1.jpg';
 
 const AboutPage = () => {
   return (
@@ -17,9 +12,6 @@ const AboutPage = () => {
             <br />
             <em>вдохновлено природой</em>
           </h1>
-        </div>
-        <div className={styles.heroMedia}>
-          <ProductFigure image={IMG_HERO} ratio="4 / 5" sizes="(max-width: 900px) 100vw, 44vw" eager />
         </div>
       </section>
 
@@ -38,11 +30,6 @@ const AboutPage = () => {
             нам важно, чтобы колье подчёркивало природную красоту той, кто его носит.
           </p>
         </div>
-      </section>
-
-      <section className={styles.duo}>
-        <ProductFigure image={IMG_A} className={styles.duoTall} sizes="(max-width: 900px) 55vw, 50vw" />
-        <ProductFigure image={IMG_B} className={styles.duoSmall} sizes="(max-width: 900px) 45vw, 32vw" />
       </section>
 
       <section className={styles.values}>
