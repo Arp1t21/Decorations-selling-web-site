@@ -28,6 +28,7 @@ DELIVERY_LABELS = {
 }
 
 PAYMENT_LABELS = {
+    "kaspi_link": "Ссылка Kaspi — отправьте клиенту в WhatsApp после подтверждения заказа",
     "kaspi": "Kaspi — покупатель платит по ссылке, сверьте поступление в Kaspi Pay",
     "card": "Банковская карта",
 }
@@ -52,6 +53,22 @@ def recipients() -> list[str]:
 
 def enabled() -> bool:
     return bool((os.getenv("SMTP_USER") or "").strip() and (os.getenv("SMTP_PASSWORD") or "").strip())
+
+
+def whatsapp_link(phone: str, name: str = "", order_number: str = "") -> str:
+    """Ссылка wa.me с готовым приветствием клиенту (номер приводится к виду 7XXXXXXXXXX)."""
+    from urllib.parse import quote
+
+    digits = "".join(ch for ch in str(phone) if ch.isdigit())
+    if len(digits) == 11 and digits.startswith("8"):
+        digits = "7" + digits[1:]
+    if len(digits) == 10:
+        digits = "7" + digits
+    if len(digits) < 11:
+        return ""
+    first = (str(name).split() or [""])[0]
+    text = f"Здравствуйте{', ' + first if first else ''}! Это Aru Stone. Получили ваш заказ № {order_number} — подскажите, всё ли верно?"
+    return f"https://wa.me/{digits}?text={quote(text)}"
 
 
 def _money(value: int) -> str:
@@ -112,6 +129,7 @@ def build_email(order: dict) -> tuple[str, str, str]:
     if len(wa_digits) == 11 and wa_digits.startswith("8"):
         wa_digits = "7" + wa_digits[1:]
 
+    wa_url = whatsapp_link(phone, str(order["customer_name"]), number)
     subject = f"Новый заказ {number} · {_money(total)} · {order['customer_name']}"
 
     # ── Текстовая версия ──
@@ -137,7 +155,7 @@ def build_email(order: dict) -> tuple[str, str, str]:
         text_lines.append(
             f"• {it['name']} — {it['quantity']} шт. × {_money(it['price'])} = {_money(it['price'] * it['quantity'])}"
         )
-    text_lines += ["", f"Итого: {_money(total)}", f"Оплата: {payment}", "", f"Админка: {_site_url()}/admin"]
+    text_lines += ["", f"Итого: {_money(total)}", f"Оплата: {payment}", "", f"WhatsApp клиента: {wa_url or '—'}", f"Админка: {_site_url()}/admin"]
     text = "\n".join(text_lines)
 
     # ── HTML ──
@@ -169,8 +187,8 @@ def build_email(order: dict) -> tuple[str, str, str]:
             "Телефон",
             f'<a href="tel:{e(phone_digits)}" style="color:{ESPRESSO};text-decoration:none;">{e(phone)}</a>'
             + (
-                f' &nbsp;·&nbsp; <a href="https://wa.me/{e(wa_digits)}" style="color:{SOFT};">WhatsApp</a>'
-                if len(wa_digits) >= 10
+                f' &nbsp;·&nbsp; <a href="{e(wa_url)}" style="color:{SOFT};">WhatsApp</a>'
+                if wa_url
                 else ""
             ),
         )
@@ -185,8 +203,15 @@ def build_email(order: dict) -> tuple[str, str, str]:
         + _row("Адрес", e(address_line) if address_line else "—")
         + _row("Комментарий", e(comment) if comment else "—")
     )
-    pay = _row("Способ оплаты", e(payment)) + _row("Статус", "Ожидает оплаты")
+    pay = _row("Способ оплаты", e(payment)) + _row("Статус", "Ожидает подтверждения")
 
+    wa_button = (
+        f'<a href="{e(wa_url)}" style="display:inline-block;background:#1f7a4d;color:#ffffff;text-decoration:none;'
+        f'font-size:12px;letter-spacing:2px;text-transform:uppercase;padding:14px 26px;margin:0 8px 8px 0;">'
+        f"Написать клиенту в WhatsApp</a>"
+        if wa_url
+        else ""
+    )
     html_body = f"""<!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(subject)}</title></head>
@@ -215,6 +240,7 @@ def build_email(order: dict) -> tuple[str, str, str]:
   </td></tr>
   {_section("Оплата", pay)}
   <tr><td style="padding:30px 36px 34px;">
+    {wa_button}
     <a href="{_site_url()}/admin" style="display:inline-block;background:{ESPRESSO};color:#ffffff;text-decoration:none;font-size:12px;letter-spacing:2px;text-transform:uppercase;padding:14px 26px;">Открыть заказы в админке</a>
   </td></tr>
 </table>

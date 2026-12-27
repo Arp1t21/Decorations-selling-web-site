@@ -34,11 +34,9 @@ export default function DeliveryPage() {
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Оплата</h2>
         <p className={styles.text}>
-          Оплата проходит через приложение Kaspi.kz. На последнем шаге оформления мы покажем номер заказа и сумму: нажмите
-          «Оплатить в Kaspi», введите эту сумму в приложении и подтвердите оплату. Данные карты на нашем сайте не
-          вводятся.
+          После оформления заказа мы напишем вам в WhatsApp, уточним детали и стоимость доставки и пришлём ссылку на
+          оплату через Kaspi.kz. Данные карты на нашем сайте не вводятся.
         </p>
-        <p className={styles.text}>После оплаты мы свяжемся с вами, чтобы подтвердить заказ и согласовать доставку.</p>
       </section>
 
       <section className={styles.section}>

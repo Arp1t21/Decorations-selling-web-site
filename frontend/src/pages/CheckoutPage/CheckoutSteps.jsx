@@ -4,7 +4,7 @@ import styles from './CheckoutSteps.module.css';
 const STEPS = [
   { key: 'cart', label: 'Корзина', to: '/cart' },
   { key: 'details', label: 'Доставка', to: '/checkout' },
-  { key: 'pay', label: 'Оплата' },
+  { key: 'pay', label: 'Готово' },
 ];
 
 // Шаги оформления: Корзина → Доставка → Оплата

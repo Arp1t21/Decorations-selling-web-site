@@ -476,3 +476,61 @@
     transform: none;
   }
 }
+
+/* ── Спасибо за заказ ────────────────────── */
+.deliveryNote {
+  margin: -0.6rem 0 1.25rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--warm-gray);
+}
+
+.thanks {
+  max-width: 36rem;
+  margin: 2rem auto 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: reveal 0.4s var(--ease-out);
+}
+
+.thanksIcon {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--espresso);
+  border-radius: 50%;
+  color: var(--espresso);
+}
+
+.thanks .title {
+  margin: 0.75rem 0 1.25rem;
+}
+
+.thanksText {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--espresso-soft);
+}
+
+.thanksText strong {
+  color: var(--espresso);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.thanksSum {
+  margin: 0 0 2.25rem;
+  font-size: 0.86rem;
+  color: var(--warm-gray);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thanks {
+    animation: none;
+  }
+}

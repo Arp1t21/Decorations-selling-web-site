@@ -73,6 +73,11 @@ async def _notify_new_order(
         lines.append(f"Доставка: {html.escape(str(delivery_address))}")
     if payment_method == "kaspi":
         lines.append("Оплата: Kaspi — проверьте поступление в Kaspi Pay или выставьте счёт на этот номер")
+    elif payment_method == "kaspi_link":
+        lines.append("Оплата: после подтверждения отправьте клиенту ссылку Kaspi в WhatsApp")
+    wa = order_email.whatsapp_link(customer_phone, customer_name, order_number)
+    if wa:
+        lines.append(f'<a href="{html.escape(wa)}">Написать клиенту в WhatsApp</a>')
     lines += [
         "",
         "Состав заказа:",
