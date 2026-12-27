@@ -268,8 +268,8 @@ INITIAL_PRODUCTS = [
         "description": "Утончённый дуэт природного розового кварца и прозрачного горного хрусталя в ювелирной огранке. Два колье, трёхрядный браслет и серьги-пусеты с подвесками-сердцами в обрамлении сияющих фианитов создают эффект «живого» света. Пудровое тепло кварца и ледяная чистота хрусталя безупречно дополняют друг друга, рождая деликатный, благородный блик на коже. В комплекте — специальная стоимость; каждое украшение можно купить и отдельно.",
         "options": [
             {"label": "Комплект", "price": 250000, "image": "/products/rose-quartz-crystal-set-1.jpg"},
-            {"label": "Колье из розового кварца", "price": 85000, "image": "/products/rose-quartz-crystal-set-2.jpg"},
-            {"label": "Колье из горного хрусталя", "price": 65000, "image": "/products/rose-quartz-crystal-set-2.jpg"},
+            {"label": "Колье из розового кварца", "price": 85000, "image": "/products/rose-quartz-crystal-set-quartz.jpg"},
+            {"label": "Колье из горного хрусталя", "price": 65000, "image": "/products/rose-quartz-crystal-set-crystal.jpg"},
             {"label": "Серьги", "price": 45000, "image": "/products/rose-quartz-crystal-set-earrings.jpg"},
             {"label": "Браслет", "price": 95000, "image": "/products/rose-quartz-crystal-set-3.jpg"},
         ],
@@ -279,6 +279,8 @@ INITIAL_PRODUCTS = [
             "/products/rose-quartz-crystal-set-2.jpg",
             "/products/rose-quartz-crystal-set-3.jpg",
             "/products/rose-quartz-crystal-set-earrings.jpg",
+            "/products/rose-quartz-crystal-set-quartz.jpg",
+            "/products/rose-quartz-crystal-set-crystal.jpg",
         ],
     },
     {
@@ -290,8 +292,8 @@ INITIAL_PRODUCTS = [
         "description": "Идеальный дуэт цвета: фактурный изумруд (куб 3 мм) и сияющий аметист ювелирной огранки (3 мм). В сете — двухрядное колье, пусеты с аметистом и подвески из чистого горного хрусталя в сиянии фианитов. Изумруд — африканский. В комплекте — специальная стоимость; каждое украшение можно купить и отдельно.",
         "options": [
             {"label": "Комплект", "price": 230000, "image": "/products/emerald-amethyst-set-1.jpg"},
-            {"label": "Колье из изумруда", "price": 150000, "image": "/products/emerald-amethyst-set-2.jpg"},
-            {"label": "Колье из аметиста", "price": 70000, "image": "/products/emerald-amethyst-set-2.jpg"},
+            {"label": "Колье из изумруда", "price": 150000, "image": "/products/emerald-amethyst-set-emerald.jpg"},
+            {"label": "Колье из аметиста", "price": 70000, "image": "/products/emerald-amethyst-set-amethyst.jpg"},
             {"label": "Серьги", "price": 45000, "image": "/products/emerald-amethyst-set-earrings.jpg"},
         ],
         "image": "/products/emerald-amethyst-set-1.jpg",
@@ -301,6 +303,8 @@ INITIAL_PRODUCTS = [
             "/products/emerald-amethyst-set-3.jpg",
             "/products/emerald-amethyst-set-4.jpg",
             "/products/emerald-amethyst-set-earrings.jpg",
+            "/products/emerald-amethyst-set-emerald.jpg",
+            "/products/emerald-amethyst-set-amethyst.jpg",
         ],
     },
     {
@@ -795,6 +799,10 @@ async def _apply_owner_details(db: AsyncSession, mapping: dict, marker) -> None:
 
 # Отдельные крупные планы каждой нити в сете из гематита и малахита.
 _LAYERED_PHOTOS_MARKER = UPLOAD_ROOT / ".layered_set_photos_v1_done"
+_DUO_SET_PHOTOS_MARKERS = {
+    "Комплект из розового кварца и горного хрусталя": UPLOAD_ROOT / ".rose_quartz_set_photos_v1_done",
+    "Комплект из изумруда и аметиста": UPLOAD_ROOT / ".emerald_amethyst_set_photos_v1_done",
+}
 
 
 async def _update_option_photos(db: AsyncSession, name: str, marker) -> None:
@@ -1005,3 +1013,5 @@ async def seed_data(db: AsyncSession):
     await _apply_owner_details(db, _OWNER_DETAILS_V4, _OWNER_DETAILS_V4_MARKER)
     await _apply_owner_details(db, _OWNER_DETAILS_V5, _OWNER_DETAILS_V5_MARKER)
     await _update_option_photos(db, "Сет из гематита и малахита с цепью и кольцом", _LAYERED_PHOTOS_MARKER)
+    for name, marker in _DUO_SET_PHOTOS_MARKERS.items():
+        await _update_option_photos(db, name, marker)
