@@ -101,7 +101,7 @@ import asyncio  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
 from .. import epay  # noqa: E402
-from ..config import TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID  # noqa: E402
+from .. import notify_settings  # noqa: E402
 
 
 class EpayInitRequest(BaseModel):
@@ -227,7 +227,7 @@ async def epay_callback(request: Request, db: AsyncSession = Depends(get_db)):
     await db.commit()
     logger.info(f"ePay: заказ {order.order_number} ОПЛАЧЕН картой {payload.get('cardMask', '')}")
 
-    if TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID:
+    if notify_settings.telegram_ready():
         from .orders import _send_telegram_sync
 
         test = " (ТЕСТ)" if epay.mode() == "test" else ""

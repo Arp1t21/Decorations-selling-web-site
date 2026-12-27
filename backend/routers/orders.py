@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
 from ..auth import get_current_admin, get_current_user, get_optional_current_user
-from ..config import TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+from .. import notify_settings
 from ..database import get_db
 from ..logger import logger
 from ..models import Order, Product, User
@@ -31,25 +31,7 @@ router = APIRouter(prefix="/api/orders", tags=["Заказы и оплата"])
 
 
 def _send_telegram_sync(text: str) -> None:
-    url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
-    payload = json.dumps(
-        {
-            "chat_id": TELEGRAM_CHAT_ID,
-            "text": text,
-            "parse_mode": "HTML",
-        }
-    ).encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=payload,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=5) as resp:
-            resp.read()
-    except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        logger.warning(f"Не удалось отправить уведомление о заказе в Telegram: {exc}")
+    notify_settings.send_telegram(text)
 
 
 async def _notify_new_order(
@@ -61,7 +43,7 @@ async def _notify_new_order(
     payment_method: str = "",
     delivery_address: str = "",
 ) -> None:
-    if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
+    if not notify_settings.telegram_ready():
         return
     lines = [
         f"<b>Новый заказ {html.escape(str(order_number))}</b>",
@@ -183,7 +165,7 @@ async def create_order_and_payment_session(
         f"(Пользователь ID: {user_id or 'гость'})"
     )
 
-    if TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID:
+    if notify_settings.telegram_ready():
         asyncio.create_task(
             _notify_new_order(
                 order_number=new_order.order_number,

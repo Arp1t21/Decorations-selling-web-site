@@ -18,6 +18,7 @@ from email.message import EmailMessage
 from email.utils import formataddr, make_msgid
 
 from .logger import logger
+from . import notify_settings
 
 ASTANA_TZ = timezone(timedelta(hours=5))
 
@@ -47,12 +48,12 @@ def _site_url() -> str:
 
 
 def recipients() -> list[str]:
-    raw = os.getenv("ORDER_EMAIL_TO") or "chroma4ez@gmail.com"
+    raw = notify_settings.get("order_email_to") or "chroma4ez@gmail.com"
     return [a.strip() for a in raw.split(",") if a.strip()]
 
 
 def enabled() -> bool:
-    return bool((os.getenv("SMTP_USER") or "").strip() and (os.getenv("SMTP_PASSWORD") or "").strip())
+    return bool(notify_settings.get("smtp_user") and notify_settings.get("smtp_password"))
 
 
 def whatsapp_link(phone: str, name: str = "", order_number: str = "") -> str:
@@ -250,14 +251,14 @@ def build_email(order: dict) -> tuple[str, str, str]:
     return subject, text, html_body
 
 
-def send_order_email(order: dict) -> None:
+def send_order_email(order: dict) -> tuple[bool, str]:
     """Синхронная отправка (вызывать в отдельном потоке). Ошибки только логируются."""
     if not enabled():
-        return
+        return False, "Почта не настроена"
     host = os.getenv("SMTP_HOST") or "smtp.gmail.com"
     port = int(os.getenv("SMTP_PORT") or 587)
-    user = os.getenv("SMTP_USER", "").strip()
-    password = os.getenv("SMTP_PASSWORD", "").replace(" ", "").strip()
+    user = notify_settings.get("smtp_user")
+    password = notify_settings.get("smtp_password").replace(" ", "")
     to = recipients()
     try:
         subject, text, html_body = build_email(order)
@@ -281,5 +282,10 @@ def send_order_email(order: dict) -> None:
                 s.login(user, password)
                 s.send_message(msg)
         logger.info(f"Письмо о заказе {order['order_number']} отправлено на {', '.join(to)}")
+        return True, ""
+    except smtplib.SMTPAuthenticationError:
+        logger.warning("Gmail не принял пароль приложения")
+        return False, "Gmail не принял адрес или пароль приложения. Проверьте, что это пароль приложения из 16 букв"
     except Exception as exc:  # почта не должна ломать оформление заказа
         logger.warning(f"Не удалось отправить письмо о заказе {order.get('order_number')}: {exc}")
+        return False, "Не удалось отправить письмо: сервер не смог связаться с почтой"

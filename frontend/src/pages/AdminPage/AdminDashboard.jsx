@@ -40,6 +40,7 @@ import {
   ORDER_STATUS_META,
 } from '../../utils/format';
 import styles from './AdminDashboard.module.css';
+import NotificationsPanel from './NotificationsPanel';
 
 const EMPTY_FORM = {
   name: '',
@@ -517,6 +518,13 @@ export default function AdminDashboard() {
                 <span className={styles.pendingCounter}>{summary.pendingOrders}</span>
               )}
             </button>
+            <button
+              type="button"
+              className={`${styles.headerTab} ${activeTab === 'notifications' ? styles.headerTabActive : ''}`}
+              onClick={() => setActiveTab('notifications')}
+            >
+              <span>Уведомления</span>
+            </button>
           </nav>
 
           <div className={styles.headerUtilities}>
@@ -740,6 +748,8 @@ export default function AdminDashboard() {
               </div>
             )}
           </section>
+        ) : activeTab === 'notifications' ? (
+          <NotificationsPanel />
         ) : (
           <section>
             <div className={styles.toolbar}>

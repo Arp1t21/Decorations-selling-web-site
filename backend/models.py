@@ -93,3 +93,13 @@ class Order(Base):
 
     def __repr__(self):
         return f"<Order {self.order_number} ({self.total_amount} ₸) - {self.status}>"
+
+
+class AppSetting(Base):
+    """Настройки сайта, которые владелец задаёт в админке (например, уведомления о заказах)."""
+
+    __tablename__ = "app_settings"
+
+    key = Column(String(64), primary_key=True)
+    value = Column(Text, nullable=False, default="")
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

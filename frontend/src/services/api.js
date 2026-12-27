@@ -305,3 +305,26 @@ export async function updateOrderStatus(orderNumber, status) {
 }
 
 export { defaultCategories as categories, defaultCollections as collections, hiddenCategories };
+
+// ── Админка: уведомления о заказах ──────────────────
+const adminJson = (method, body) => ({
+  method,
+  headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+  body: body ? JSON.stringify(body) : undefined,
+});
+
+export async function getNotificationSettings() {
+  return apiRequest('/admin/notifications', { headers: getAuthHeaders() }, 'Не удалось загрузить настройки');
+}
+
+export async function connectTelegram(body) {
+  return apiRequest('/admin/notifications/telegram', adminJson('POST', body), 'Не удалось подключить Telegram');
+}
+
+export async function saveEmailSettings(body) {
+  return apiRequest('/admin/notifications/email', adminJson('POST', body), 'Не удалось сохранить почту');
+}
+
+export async function sendTestNotification() {
+  return apiRequest('/admin/notifications/test', adminJson('POST'), 'Не удалось отправить проверку');
+}

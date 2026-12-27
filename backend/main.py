@@ -8,8 +8,9 @@ from pathlib import Path
 from .config import BASE_DIR, DEFAULT_SECRET_KEY, ENV, SECRET_KEY, UPLOAD_DIR
 from . import database
 from .seed import seed_data
+from . import notify_settings
 from .logger import logger
-from .routers import auth, products, upload, orders, payments
+from .routers import auth, products, upload, orders, payments, settings
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -25,6 +26,7 @@ async def lifespan(app: FastAPI):
     # Заполнение базы начальными данными (админ и товары)
     async with database.AsyncSessionLocal() as session:
         await seed_data(session)
+        await notify_settings.load(session)
 
     yield
 
@@ -81,6 +83,7 @@ app.include_router(products.router)
 app.include_router(upload.router)
 app.include_router(orders.router)
 app.include_router(payments.router)
+app.include_router(settings.router)
 
 @app.get("/api/health", tags=["Система"])
 async def health_check():

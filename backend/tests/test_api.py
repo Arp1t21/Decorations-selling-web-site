@@ -901,5 +901,43 @@ class AruStoneApiTests(unittest.IsolatedAsyncioTestCase):
             os.environ.pop("SMTP_USER", None)
             os.environ.pop("SMTP_PASSWORD", None)
 
+    async def test_admin_notification_settings(self):
+        from unittest import mock
+        from backend import notify_settings
+
+        for k in ("SMTP_USER", "SMTP_PASSWORD", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"):
+            os.environ.pop(k, None)
+        st, _, _ = await asgi_request(self.app, "GET", "/api/admin/notifications")
+        self.assertIn(st, (401, 403))
+
+        admin = await self._login("admin", "AdminStrongPass123!", client_ip="127.0.0.9")
+        h = {"Authorization": f"Bearer {admin['access_token']}"}
+        st, _, raw = await asgi_request(self.app, "GET", "/api/admin/notifications", headers=h)
+        self.assertEqual(st, 200, raw)
+        self.assertFalse(json.loads(raw)["email"]["ready"])
+
+        st, _, raw = await asgi_request(self.app, "POST", "/api/admin/notifications/email", headers=h,
+                                        json_body={"user": "shop@gmail.com", "password": "abc"})
+        self.assertEqual(st, 400)
+        st, _, raw = await asgi_request(self.app, "POST", "/api/admin/notifications/email", headers=h,
+                                        json_body={"user": "shop@gmail.com", "password": "abcd efgh ijkl mnop"})
+        self.assertEqual(st, 200, raw)
+        self.assertTrue(json.loads(raw)["email"]["ready"])
+        self.assertNotIn(b"abcdefghijklmnop", raw)
+        self.assertEqual(notify_settings.get("smtp_password"), "abcdefghijklmnop")
+
+        with mock.patch.object(notify_settings, "check_token", return_value=(True, "@aru_bot")), \
+             mock.patch.object(notify_settings, "detect_chat_id", return_value="123456"):
+            st, _, raw = await asgi_request(self.app, "POST", "/api/admin/notifications/telegram", headers=h,
+                                            json_body={"token": "111:SECRET"})
+        self.assertEqual(st, 200, raw)
+        self.assertTrue(json.loads(raw)["telegram"]["ready"])
+        self.assertNotIn(b"SECRET", raw)
+
+        st, _, raw = await asgi_request(self.app, "POST", "/api/admin/notifications/telegram", headers=h,
+                                        json_body={"disconnect": True})
+        self.assertFalse(json.loads(raw)["telegram"]["ready"])
+        await asgi_request(self.app, "POST", "/api/admin/notifications/email", headers=h, json_body={"disconnect": True})
+
 if __name__ == "__main__":
     unittest.main()
