@@ -144,6 +144,7 @@ class ProductOption(BaseModel):
     # Фото этого варианта: при выборе галерея показывает его первым
     image: Optional[str] = Field(default=None, max_length=500)
     price_from: bool = False
+    set_only: bool = False  # только в составе комплекта — отдельно не продаётся
     category: Optional[str] = Field(default=None, max_length=100)
     title: Optional[str] = Field(default=None, max_length=200)
     # фото для карточки изделия в разделе каталога (если отличается от основного)

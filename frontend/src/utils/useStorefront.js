@@ -68,7 +68,9 @@ export const setItemsOf = (products) =>
       .map((o) => ({
         ...p,
         name: o.title,
-        price: o.price,
+        // изделие, которое продаётся только в комплекте, показывает цену всего комплекта
+        price: o.set_only ? p.price : o.price,
+        setOnly: Boolean(o.set_only),
         old_price: null,
         discount_percent: null,
         category: o.category,

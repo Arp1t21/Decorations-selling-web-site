@@ -196,10 +196,13 @@ const ProductPage = () => {
   // можно прийти сразу к изделию комплекта: /product/25?option=Колье
   const optionFromUrl = searchParams.get('option');
   useEffect(() => {
-    const opts = Array.isArray(product?.options) ? product.options : [];
+    const all = Array.isArray(product?.options) ? product.options : [];
+    const opts = all.filter((o) => !o.set_only);
     const fromUrl = optionFromUrl && opts.some((o) => o.label === optionFromUrl) ? optionFromUrl : null;
     setPicked(fromUrl ? [fromUrl] : opts.length ? [opts[0].label] : []);
-    setFocusLabel(fromUrl);
+    // изделие «только в комплекте»: показываем его фото, а выбран весь комплект
+    const setOnlyFromUrl = optionFromUrl && all.some((o) => o.label === optionFromUrl && o.set_only);
+    setFocusLabel(fromUrl || (setOnlyFromUrl ? optionFromUrl : null));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product?.id]);
 
@@ -213,7 +216,8 @@ const ProductPage = () => {
 
   const fav = product ? isFavorite(product.id) : false;
   const isOutOfStock = product ? (product.in_stock === false) : false;
-  const productOptions = Array.isArray(product?.options) ? product.options : [];
+  const allOptions = Array.isArray(product?.options) ? product.options : [];
+  const productOptions = allOptions.filter((o) => !o.set_only);
   const SET_LABEL = 'Комплект';
   const selectedOptions = productOptions.filter((o) => picked.includes(o.label));
   const hasOptions = productOptions.length > 0;
@@ -223,7 +227,8 @@ const ProductPage = () => {
   const priceFrom = selectedOptions.some((o) => o.price_from);
   const singleTitled =
     selectedOptions.length === 1 && selectedOptions[0].title ? selectedOptions[0] : null;
-  const focusOption = productOptions.find((o) => o.label === focusLabel) || null;
+  const focusOption = allOptions.find((o) => o.label === focusLabel) || null;
+  const focusSetOnly = focusOption && focusOption.set_only ? focusOption : null;
 
   // Нажатие на изделие добавляет или убирает его; «Комплект» — сразу всё по цене комплекта.
   // Если выбраны все изделия по отдельности, выгоднее комплект — переключаемся на него.
@@ -1113,6 +1118,12 @@ const ProductPage = () => {
               </div>
 
               {product.material && <p className={styles.materialLine}>{product.material}</p>}
+
+              {focusSetOnly && (
+                <p className={styles.optionsHint}>
+                  {focusSetOnly.title || focusSetOnly.label} — продаётся только в составе комплекта
+                </p>
+              )}
 
               {productOptions.length > 1 && !isOutOfStock && (
                 <>

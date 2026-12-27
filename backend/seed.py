@@ -1493,6 +1493,78 @@ _OWNER_V11 = {
 }
 
 
+# Порядок в каталоге (27.12): у каждого комплекта его изделия видны в своих разделах.
+# Если цену изделия владелец не называл — оно «только в комплекте» (отдельно не продаётся).
+# Слово «сет» везде заменено на «комплект». Цены аметистового комплекта — от владельца.
+_OWNER_V12_MARKER = UPLOAD_ROOT / ".owner_details_v12_done"
+
+
+def _so(label, image, category, title):
+    return {"label": label, "price": 1, "image": image, "category": category, "title": title, "set_only": True}
+
+
+_SET_ITEMS_V12 = {
+    "Комплект с агатом Ботсвана": [
+        _so("Колье", "/products/crazy-agate-set-7.jpg", "КОЛЬЕ", "Колье из агата Ботсвана"),
+        _so("Браслет", "/products/crazy-agate-set-2.jpg", "БРАСЛЕТЫ", "Браслет из агата Ботсвана"),
+    ],
+    "Комплект из бордового агата: колье и серьги": [
+        _so("Колье", "/products/bordeaux-agate-set-1.jpg", "КОЛЬЕ", "Колье из бордового агата"),
+        _so("Серьги", "/products/bordeaux-agate-set-2.jpg", "СЕРЬГИ", "Серьги с чёрными фианитами"),
+    ],
+    "Комплект с бирюзой: колье и серьги": [
+        _so("Колье", "/products/turquoise-set-1.jpg", "КОЛЬЕ", "Трёхрядное колье из бирюзы с кистью"),
+        _so("Серьги", "/products/turquoise-set-2.jpg", "СЕРЬГИ", "Серьги-кисти из бирюзы"),
+    ],
+    "Комплект из пренита с подвеской-сердцем": [
+        _so("Колье", "/products/prehnite-heart-set-1.jpg", "КОЛЬЕ", "Колье из пренита с подвеской-сердцем"),
+        _so("Серьги", "/products/prehnite-heart-set-2.jpg", "СЕРЬГИ", "Серьги-сердца с чёрными фианитами"),
+    ],
+}
+_AMETHYST_HEART_V12 = [
+    {"label": "Колье-классика", "price": 65000, "image": "/products/amethyst-heart-set-7.jpg", "category": "КОЛЬЕ", "title": "Колье из аметиста — классика"},
+    {"label": "Колье-сердце на цепочке", "price": 350000, "image": "/products/amethyst-heart-set-5.jpg", "category": "КОЛЬЕ", "title": "Колье с аметистовым сердцем на цепочке"},
+]
+
+
+def _no_set_word(text):
+    import re
+
+    if not text:
+        return text
+    forms = {"": "комплект", "а": "комплекта", "у": "комплекту", "ом": "комплектом", "е": "комплекте",
+             "ы": "комплекты", "ов": "комплектов", "ам": "комплектам", "ах": "комплектах"}
+
+    def repl(m):
+        word = forms[m.group(2) or ""]
+        return word.capitalize() if m.group(1) == "С" else word
+
+    return re.sub(r"(?<![А-Яа-яЁё])([Сс])ет(а|у|ом|е|ы|ов|ам|ах)?(?![А-Яа-яЁё])", repl, text)
+
+
+async def _apply_owner_v12(db: AsyncSession) -> None:
+    if _OWNER_V12_MARKER.exists():
+        return
+    for product in (await db.execute(select(Product))).scalars().all():
+        product.name = _no_set_word(product.name)
+        product.description = _no_set_word(product.description)
+        opts = [dict(o, title=_no_set_word(o["title"])) if o.get("title") else o for o in product.options]
+        extra = _SET_ITEMS_V12.get(product.name)
+        if extra:
+            have = {o["label"] for o in opts}
+            opts = opts + [dict(o) for o in extra if o["label"] not in have]
+        if product.name == "Комплект из аметиста: колье, сотуар и подвеска-сердце":
+            opts = [dict(o) for o in _AMETHYST_HEART_V12]
+            product.price = 65000
+        product.options = opts
+    await db.commit()
+    try:
+        _OWNER_V12_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _OWNER_V12_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 async def _apply_owner_v11(db: AsyncSession) -> None:
     if _OWNER_V11_MARKER.exists():
         return
@@ -1966,3 +2038,4 @@ async def seed_data(db: AsyncSession):
     await _apply_owner_v10(db)
     await _restore_botswana_set(db)
     await _apply_owner_v11(db)
+    await _apply_owner_v12(db)

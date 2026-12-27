@@ -23,7 +23,7 @@
 
   /* Типографика */
   --font-serif: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Aru Text', 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
   --tracking-caps: 0.16em;
 
   /* Сетка */
@@ -384,4 +384,12 @@ textarea {
   *::after {
     scroll-behavior: auto !important;
   }
+}
+
+/* Кнопки и поля ввода — тем же шрифтом, что и весь сайт */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }

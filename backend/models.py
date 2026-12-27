@@ -89,6 +89,8 @@ class Product(Base):
                     item["image"] = opt["image"].strip()
                 if opt.get("price_from"):
                     item["price_from"] = True
+                if opt.get("set_only"):
+                    item["set_only"] = True
                 for extra in ("category", "title", "card"):
                     if isinstance(opt.get(extra), str) and opt[extra].strip():
                         item[extra] = opt[extra].strip()
@@ -118,6 +120,9 @@ class Product(Base):
                 item["image"] = image.strip()[:500]
             if opt.get("price_from"):
                 item["price_from"] = True  # цена «от»: точную сумму уточняют в WhatsApp
+            if opt.get("set_only"):
+                # изделие показывается в своём разделе, но продаётся только в составе комплекта
+                item["set_only"] = True
             # Изделие из комплекта показывается ещё и в своём разделе каталога под своим названием
             for extra, limit in (("category", 100), ("title", 200), ("card", 500)):
                 val = opt.get(extra)
@@ -129,7 +134,7 @@ class Product(Base):
     def option_price(self, label):
         """Цена варианта по названию или None, если такого варианта нет."""
         for opt in self.options:
-            if opt["label"] == label:
+            if opt["label"] == label and not opt.get("set_only"):
                 return opt["price"]
         return None
 

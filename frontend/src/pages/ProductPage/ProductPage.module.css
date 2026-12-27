@@ -1578,7 +1578,7 @@
   font-family: var(--font-serif);
   font-size: clamp(1.12rem, 1.25vw, 1.24rem);
   font-weight: 400;
-  line-height: 1.6;
+  line-height: 1.55;
   letter-spacing: 0.005em;
   color: var(--espresso-soft);
   text-wrap: pretty;
@@ -1587,7 +1587,7 @@
 
 /* абзац после каждого предложения — текст дышит, как на главной */
 .description p + p {
-  margin-top: 0.95rem;
+  margin-top: 0.4rem;
 }
 
 /* пункты состава комплекта: тонкая линия вместо точки */

@@ -114,7 +114,9 @@ function CatalogCard({ product, variant }) {
 
       <Link to={url} className={styles.info}>
         <h3 className={styles.name}>{product.name}</h3>
-        {product.setName && <p className={styles.fromSet}>Из комплекта</p>}
+        {product.setName && (
+          <p className={styles.fromSet}>{product.setOnly ? 'Только в комплекте' : 'Из комплекта'}</p>
+        )}
         <div className={styles.priceRow}>
           <span className={`${styles.price} ${hasDiscount ? styles.priceSale : ''}`}>
             {formatProductPrice(product)}

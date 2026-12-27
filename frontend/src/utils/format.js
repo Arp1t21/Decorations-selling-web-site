@@ -52,7 +52,7 @@ export function getOrderStatusLabel(status) {
 
 // Цена для карточек каталога: у комплекта — цена комплекта, у других товаров с вариантами — «от» самой низкой
 export function formatProductPrice(product) {
-  const options = Array.isArray(product?.options) ? product.options : [];
+  const options = (Array.isArray(product?.options) ? product.options : []).filter((o) => !o.set_only);
   // У комплекта показываем цену за весь комплект
   const set = options.find((o) => o.label === 'Комплект');
   if (set) return formatPrice(set.price);
