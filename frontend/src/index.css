@@ -337,8 +337,10 @@ textarea {
   left: 0;
   right: 0;
   z-index: 1000;
-  height: 2px;
-  background: var(--espresso);
+  height: 3px;
+  /* Золотистая линия заметна и на тёмной полосе объявления, и на светлой шапке */
+  background: linear-gradient(90deg, var(--champagne-deep), var(--gold));
+  box-shadow: 0 0 6px rgba(180, 154, 112, 0.55);
   transform-origin: left center;
   pointer-events: none;
   animation: route-progress 1300ms var(--ease-out) forwards;
