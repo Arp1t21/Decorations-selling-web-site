@@ -143,6 +143,64 @@
   font-style: italic;
 }
 
+.manifestoLead {
+  max-width: 640px;
+  margin: 1.8rem auto 0;
+  color: var(--espresso-soft);
+  font-size: 0.98rem;
+  line-height: 1.8;
+}
+
+.manifestoSign {
+  margin-top: 2rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.3rem;
+  color: var(--espresso);
+}
+
+/* Три факта о бренде */
+.facts {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+  max-width: 900px;
+  margin: 3rem auto 0.6rem;
+  padding: 2.2rem 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.facts li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--warm-gray);
+}
+
+.factNum {
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 3vw, 2.5rem);
+  font-weight: 300;
+  line-height: 1;
+  color: var(--espresso);
+}
+
+@media (max-width: 700px) {
+  .facts {
+    grid-template-columns: 1fr;
+    gap: 1.4rem;
+    padding: 1.6rem 0;
+  }
+  .manifestoLead {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
 /* ═══ Коллекция ══════════════════════════════════ */
 .collection {
   max-width: var(--page-max);

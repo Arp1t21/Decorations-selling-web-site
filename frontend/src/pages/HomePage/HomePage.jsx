@@ -38,12 +38,39 @@ const HomePage = () => {
         <span className={styles.scrollCue} aria-hidden="true" />
       </section>
 
-      {/* ── Манифест ── */}
-      <section className={styles.manifesto}>
-        <span className="eyebrow" data-reveal>Aru Stone</span>
-        <p className={styles.manifestoText} data-reveal style={{ '--reveal-delay': '120ms' }}>
-          Мы не делаем украшения сериями. Каждое колье начинается с камня — его цвета, огранки, игры
-          света — и собирается вручную, <em>пока не станет единственным в своём роде.</em>
+      {/* ── О нас: кто мы и почему нам доверяют ── */}
+      <section className={styles.manifesto} aria-labelledby="about-aru">
+        <span className="eyebrow" data-reveal>Aru Stone · 10 лет</span>
+        <h2 id="about-aru" className={styles.manifestoText} data-reveal style={{ '--reveal-delay': '120ms' }}>
+          Десять лет мы создаём украшения, <em>к которым возвращаются.</em>
+        </h2>
+        <p className={styles.manifestoLead} data-reveal style={{ '--reveal-delay': '200ms' }}>
+          Кропотливая ручная работа малым тиражом — повторить изделие можно только по вашему индивидуальному
+          заказу. Мы отбираем камни с безупречным сиянием и премиальную фурнитуру, чтобы вы чувствовали свою
+          исключительность каждый день.
+        </p>
+
+        <ul className={styles.facts}>
+          <li data-reveal>
+            <span className={styles.factNum}>10 лет</span>
+            <span>ручной работы и авторских коллекций</span>
+          </li>
+          <li data-reveal style={{ '--reveal-delay': '90ms' }}>
+            <span className={styles.factNum}>4 года</span>
+            <span>наши коллекции представлял шоу-рум Динары Сатжан</span>
+          </li>
+          <li data-reveal style={{ '--reveal-delay': '180ms' }}>
+            <span className={styles.factNum}>8 лет</span>
+            <span>создаём украшения для выходов Майи Бекбаевой</span>
+          </li>
+        </ul>
+
+        <p className={styles.manifestoLead} data-reveal>
+          Наши изделия носят Айгуль Мукей и другие известные женщины. Для вечерних образов и выступлений мы
+          собираем авторские комплекты под костюм — чтобы каждый выход был безупречным.
+        </p>
+        <p className={styles.manifestoSign} data-reveal>
+          Носите с удовольствием и наполняйтесь женской энергией.
         </p>
       </section>
 
