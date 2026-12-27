@@ -84,7 +84,10 @@ class Product(Base):
         clean = []
         for opt in data:
             if isinstance(opt, dict) and str(opt.get("label", "")).strip() and isinstance(opt.get("price"), int) and opt["price"] > 0:
-                clean.append({"label": str(opt["label"]).strip(), "price": opt["price"]})
+                item = {"label": str(opt["label"]).strip(), "price": opt["price"]}
+                if isinstance(opt.get("image"), str) and opt["image"].strip():
+                    item["image"] = opt["image"].strip()
+                clean.append(item)
         return clean
 
     @options.setter
@@ -104,7 +107,11 @@ class Product(Base):
             if not label or price <= 0 or label.lower() in seen:
                 continue
             seen.add(label.lower())
-            clean.append({"label": label, "price": price})
+            item = {"label": label, "price": price}
+            image = opt.get("image")
+            if isinstance(image, str) and image.strip():
+                item["image"] = image.strip()[:500]
+            clean.append(item)
         self.options_json = json.dumps(clean[:8], ensure_ascii=False) if clean else None
 
     def option_price(self, label):

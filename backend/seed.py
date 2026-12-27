@@ -118,7 +118,6 @@ INITIAL_PRODUCTS = [
         "image": "/products/garnet-drop-necklace-1.jpg",
         "images": [
             "/products/garnet-drop-necklace-1.jpg",
-            "/products/garnet-drop-necklace-2.jpg",
             "/products/garnet-drop-necklace-3.jpg",
         ],
     },
@@ -184,15 +183,17 @@ INITIAL_PRODUCTS = [
         "material": "Натуральная чёрная шпинель",
         "description": "Чокер из мелкой гранёной чёрной шпинели с ярким блеском граней. Подвеска — три зелёных камня-багета на планке с мелкими камнями; её можно снять и носить чокер отдельно. В пару — серьги с такими же зелёными багетами. Комплект включает чокер, подвеску и серьги; каждое украшение можно купить и отдельно.",
         "options": [
-            {"label": "Комплект", "price": 110000},
-            {"label": "Чокер", "price": 55000},
-            {"label": "Серьги", "price": 40000},
-            {"label": "Подвеска", "price": 30000},
+            {"label": "Комплект", "price": 110000, "image": "/products/spinel-choker-green-1.jpg"},
+            {"label": "Чокер", "price": 55000, "image": "/products/spinel-choker-green-2.jpg"},
+            {"label": "Серьги", "price": 40000, "image": "/products/spinel-choker-green-earrings.jpg"},
+            {"label": "Подвеска", "price": 30000, "image": "/products/spinel-choker-green-pendant.jpg"},
         ],
         "image": "/products/spinel-choker-green-1.jpg",
         "images": [
             "/products/spinel-choker-green-1.jpg",
             "/products/spinel-choker-green-2.jpg",
+            "/products/spinel-choker-green-earrings.jpg",
+            "/products/spinel-choker-green-pendant.jpg",
         ],
     },
     {
@@ -203,15 +204,17 @@ INITIAL_PRODUCTS = [
         "material": "Натуральная чёрная шпинель",
         "description": "Чокер из мелкой гранёной чёрной шпинели с ярким блеском граней. Подвеска — три голубых камня-багета на планке с мелкими камнями; её можно снять и носить чокер отдельно. В пару — серьги с такими же голубыми багетами. Комплект включает чокер, подвеску и серьги; каждое украшение можно купить и отдельно.",
         "options": [
-            {"label": "Комплект", "price": 110000},
-            {"label": "Чокер", "price": 55000},
-            {"label": "Серьги", "price": 40000},
-            {"label": "Подвеска", "price": 30000},
+            {"label": "Комплект", "price": 110000, "image": "/products/spinel-choker-blue-1.jpg"},
+            {"label": "Чокер", "price": 55000, "image": "/products/spinel-choker-blue-2.jpg"},
+            {"label": "Серьги", "price": 40000, "image": "/products/spinel-choker-blue-earrings.jpg"},
+            {"label": "Подвеска", "price": 30000, "image": "/products/spinel-choker-blue-pendant.jpg"},
         ],
         "image": "/products/spinel-choker-blue-1.jpg",
         "images": [
             "/products/spinel-choker-blue-1.jpg",
             "/products/spinel-choker-blue-2.jpg",
+            "/products/spinel-choker-blue-earrings.jpg",
+            "/products/spinel-choker-blue-pendant.jpg",
         ],
     },
     {
@@ -224,7 +227,6 @@ INITIAL_PRODUCTS = [
         "image": "/products/bordeaux-agate-set-1.jpg",
         "images": [
             "/products/bordeaux-agate-set-1.jpg",
-            "/products/bordeaux-agate-set-2.jpg",
             "/products/bordeaux-agate-set-3.jpg",
         ],
     },
@@ -265,17 +267,18 @@ INITIAL_PRODUCTS = [
         "material": "Розовый кварц, горный хрусталь, фианиты",
         "description": "Утончённый дуэт природного розового кварца и прозрачного горного хрусталя в ювелирной огранке. Два колье, трёхрядный браслет и серьги-пусеты с подвесками-сердцами в обрамлении сияющих фианитов создают эффект «живого» света. Пудровое тепло кварца и ледяная чистота хрусталя безупречно дополняют друг друга, рождая деликатный, благородный блик на коже. В комплекте — специальная стоимость; каждое украшение можно купить и отдельно.",
         "options": [
-            {"label": "Комплект", "price": 250000},
-            {"label": "Колье из розового кварца", "price": 85000},
-            {"label": "Колье из горного хрусталя", "price": 65000},
-            {"label": "Серьги", "price": 45000},
-            {"label": "Браслет", "price": 95000},
+            {"label": "Комплект", "price": 250000, "image": "/products/rose-quartz-crystal-set-1.jpg"},
+            {"label": "Колье из розового кварца", "price": 85000, "image": "/products/rose-quartz-crystal-set-2.jpg"},
+            {"label": "Колье из горного хрусталя", "price": 65000, "image": "/products/rose-quartz-crystal-set-2.jpg"},
+            {"label": "Серьги", "price": 45000, "image": "/products/rose-quartz-crystal-set-earrings.jpg"},
+            {"label": "Браслет", "price": 95000, "image": "/products/rose-quartz-crystal-set-3.jpg"},
         ],
         "image": "/products/rose-quartz-crystal-set-1.jpg",
         "images": [
             "/products/rose-quartz-crystal-set-1.jpg",
             "/products/rose-quartz-crystal-set-2.jpg",
             "/products/rose-quartz-crystal-set-3.jpg",
+            "/products/rose-quartz-crystal-set-earrings.jpg",
         ],
     },
     {
@@ -286,10 +289,10 @@ INITIAL_PRODUCTS = [
         "material": "Изумруд (Африка), аметист, горный хрусталь, фианиты",
         "description": "Идеальный дуэт цвета: фактурный изумруд (куб 3 мм) и сияющий аметист ювелирной огранки (3 мм). В сете — двухрядное колье, пусеты с аметистом и подвески из чистого горного хрусталя в сиянии фианитов. Изумруд — африканский. В комплекте — специальная стоимость; каждое украшение можно купить и отдельно.",
         "options": [
-            {"label": "Комплект", "price": 230000},
-            {"label": "Колье из изумруда", "price": 150000},
-            {"label": "Колье из аметиста", "price": 70000},
-            {"label": "Серьги", "price": 45000},
+            {"label": "Комплект", "price": 230000, "image": "/products/emerald-amethyst-set-1.jpg"},
+            {"label": "Колье из изумруда", "price": 150000, "image": "/products/emerald-amethyst-set-2.jpg"},
+            {"label": "Колье из аметиста", "price": 70000, "image": "/products/emerald-amethyst-set-2.jpg"},
+            {"label": "Серьги", "price": 45000, "image": "/products/emerald-amethyst-set-earrings.jpg"},
         ],
         "image": "/products/emerald-amethyst-set-1.jpg",
         "images": [
@@ -297,6 +300,117 @@ INITIAL_PRODUCTS = [
             "/products/emerald-amethyst-set-2.jpg",
             "/products/emerald-amethyst-set-3.jpg",
             "/products/emerald-amethyst-set-4.jpg",
+            "/products/emerald-amethyst-set-earrings.jpg",
+        ],
+    },
+    {
+        "name": "Браслет из натуральных камней",
+        "price": 150000,
+        "category": "БРАСЛЕТЫ",
+        "collection": "БАЗОВАЯ",
+        "material": None,
+        "description": "Лаконичный браслет на запястье из натуральных камней в ювелирной огранке. Тонкая нить мягко ложится по руке, создавая эффект деликатного мерцания при каждом жесте. За счёт удлинительной цепочки браслет комфортно садится на запястье любого объёма и не мешает в повседневных делах.",
+        "image": "/products/stone-bracelet-1.jpg",
+        "images": [
+            "/products/stone-bracelet-1.jpg",
+        ],
+    },
+    {
+        "name": "Серьги-сердца с гранёным камнем",
+        "price": 150000,
+        "category": "СЕРЬГИ",
+        "collection": "БАЗОВАЯ",
+        "material": None,
+        "description": "Серьги с квадратным гранёным камнем и прозрачной подвеской-сердцем в обрамлении мелких сияющих камней. Два цвета на выбор — голубой и чёрный.",
+        "options": [
+            {"label": "Голубые", "price": 150000, "image": "/products/heart-drop-earrings-blue.jpg"},
+            {"label": "Чёрные", "price": 150000, "image": "/products/heart-drop-earrings-black.jpg"},
+        ],
+        "image": "/products/heart-drop-earrings-1.jpg",
+        "images": [
+            "/products/heart-drop-earrings-1.jpg",
+            "/products/heart-drop-earrings-blue.jpg",
+            "/products/heart-drop-earrings-black.jpg",
+        ],
+    },
+    {
+        "name": "Серьги-пусеты с красным сердцем",
+        "price": 150000,
+        "category": "СЕРЬГИ",
+        "collection": "БАЗОВАЯ",
+        "material": None,
+        "description": "Пусеты с ярко-красным гранёным камнем в форме сердца в гладкой серебристой оправе. Верх сердца украшен россыпью мелких прозрачных камней.",
+        "image": "/products/red-heart-studs-1.jpg",
+        "images": [
+            "/products/red-heart-studs-1.jpg",
+            "/products/red-heart-studs-2.jpg",
+        ],
+    },
+    {
+        "name": "Сет: колье-цепь, нити из бусин и кольцо",
+        "price": 150000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": None,
+        "description": "Многослойный сет в золотистых тонах: крупная фактурная цепь, нити из гранёных золотистых и зелёных бусин и кольцо с мягкими волнистыми гранями. Украшения можно носить вместе, создавая объёмный многослойный образ, или по отдельности.",
+        "image": "/products/gold-layered-set-1.jpg",
+        "images": [
+            "/products/gold-layered-set-1.jpg",
+            "/products/gold-layered-set-2.jpg",
+            "/products/gold-layered-set-3.jpg",
+        ],
+    },
+    {
+        "name": "Комплект: красное колье и серьги с бахромой",
+        "price": 150000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": None,
+        "description": "Колье из мелких гранёных красных бусин, к центру они становятся крупнее и чередуются с золотистыми рифлёными бусинами. В пару — длинные серьги с красной бусиной в золотистой рамке и струящейся бахромой из цепочек.",
+        "image": "/products/red-fringe-set-1.jpg",
+        "images": [
+            "/products/red-fringe-set-1.jpg",
+            "/products/red-fringe-set-2.jpg",
+            "/products/red-fringe-set-3.jpg",
+        ],
+    },
+    {
+        "name": "Комплект: голубое колье и серьги-кольца",
+        "price": 150000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": None,
+        "description": "Колье из овальных голубых бусин с прожилками и круглой вставкой в золотистой оправе в центре. В пару — серьги-кольца с подвесками из таких же бусин. Регулируемая длина благодаря цепочке-удлинителю.",
+        "image": "/products/blue-hoop-set-1.jpg",
+        "images": [
+            "/products/blue-hoop-set-1.jpg",
+            "/products/blue-hoop-set-2.jpg",
+        ],
+    },
+    {
+        "name": "Комплект с кисточками: фиолетовое колье и серьги",
+        "price": 150000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": None,
+        "description": "Колье из мелких гранёных фиолетовых бусин с подвеской-кисточкой под ажурным колпачком тёмного металла с мелкими камнями. В пару — серьги-кольца с такими же кисточками.",
+        "image": "/products/violet-tassel-set-1.jpg",
+        "images": [
+            "/products/violet-tassel-set-1.jpg",
+        ],
+    },
+    {
+        "name": "Комплект с кисточками: бордовое колье и серьги",
+        "price": 150000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": None,
+        "description": "Колье из гранёных бусин глубокого бордового цвета с подвеской-кисточкой под ажурным золотистым колпачком. В пару — серьги на английском замке с такими же кисточками.",
+        "image": "/products/bordeaux-tassel-set-1.jpg",
+        "images": [
+            "/products/bordeaux-tassel-set-1.jpg",
+            "/products/bordeaux-tassel-set-2.jpg",
+            "/products/bordeaux-tassel-set-3.jpg",
         ],
     },
 ]
@@ -402,6 +516,7 @@ _SAPPHIRE_RING = INITIAL_PRODUCTS[16]
 _PREHNITE_SET = INITIAL_PRODUCTS[17]
 _ROSE_QUARTZ_SET = INITIAL_PRODUCTS[18]
 _EMERALD_AMETHYST_SET = INITIAL_PRODUCTS[19]
+_PLACEHOLDER_PRODUCTS = INITIAL_PRODUCTS[20:28]  # цены и описания уточняются у владельца
 # Настоящие украшения магазина: их не трогает удаление демо-товаров.
 _REAL_PRODUCT_NAMES = [p["name"] for p in INITIAL_PRODUCTS if p["category"] != "СЕРТИФИКАТЫ"]
 
@@ -533,6 +648,9 @@ _NEW_PRODUCTS = [
     (_PREHNITE_SET, UPLOAD_ROOT / ".prehnite_heart_set_v1_done"),
     (_ROSE_QUARTZ_SET, UPLOAD_ROOT / ".rose_quartz_crystal_set_v1_done"),
     (_EMERALD_AMETHYST_SET, UPLOAD_ROOT / ".emerald_amethyst_set_v1_done"),
+] + [
+    (item, UPLOAD_ROOT / f".new_product_{i}_v1_done")
+    for i, item in enumerate(_PLACEHOLDER_PRODUCTS, start=20)
 ]
 
 
@@ -556,6 +674,45 @@ async def _remove_products(db: AsyncSession) -> None:
             marker.write_text("ok", encoding="utf-8")
         except OSError as exc:
             logger.warning(f"Не удалось сохранить отметку удаления «{name}»: {exc}")
+
+
+# Фото вариантов и удаление размытых кадров у товаров, уже добавленных в рабочую базу.
+_PHOTO_FIX_V2_MARKER = UPLOAD_ROOT / ".photos_options_v2_done"
+_BLURRY_PHOTOS = {"/products/garnet-drop-necklace-2.jpg", "/products/bordeaux-agate-set-2.jpg"}
+
+
+async def _fix_photos_v2(db: AsyncSession) -> None:
+    if _PHOTO_FIX_V2_MARKER.exists():
+        return
+    by_name = {p["name"]: p for p in INITIAL_PRODUCTS}
+    changed = 0
+    for product in (await db.execute(select(Product))).scalars().all():
+        images = list(product.images)
+        cleaned = [u for u in images if u not in _BLURRY_PHOTOS]
+        data = by_name.get(product.name)
+        if data and data.get("options"):
+            for url in data["images"]:
+                if url not in cleaned:
+                    cleaned.append(url)
+            # к существующим вариантам добавляем только фото, цены не трогаем
+            images_by_label = {o["label"]: o.get("image") for o in data["options"]}
+            opts = product.options
+            if opts and any(images_by_label.get(o["label"]) and not o.get("image") for o in opts):
+                product.options = [
+                    dict(o, image=o.get("image") or images_by_label.get(o["label"])) for o in opts
+                ]
+                changed += 1
+        if cleaned != images and cleaned:
+            product.images = cleaned[:10]
+            changed += 1
+    if changed:
+        await db.commit()
+        logger.info(f"Обновлены фото товаров: {changed}")
+    try:
+        _PHOTO_FIX_V2_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _PHOTO_FIX_V2_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку обновления фото: {exc}")
 
 
 async def _add_new_products(db: AsyncSession) -> None:
@@ -741,3 +898,4 @@ async def seed_data(db: AsyncSession):
     await _add_new_products(db)
     await _update_product_details(db)
     await _remove_products(db)
+    await _fix_photos_v2(db)

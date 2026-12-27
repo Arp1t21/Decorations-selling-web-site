@@ -141,6 +141,16 @@ class TokenData(BaseModel):
 class ProductOption(BaseModel):
     label: str = Field(..., min_length=1, max_length=80)
     price: int = Field(..., gt=0)
+    # Фото этого варианта: при выборе галерея показывает его первым
+    image: Optional[str] = Field(default=None, max_length=500)
+
+    @field_validator("image")
+    @classmethod
+    def validate_option_image(cls, v: Optional[str]) -> Optional[str]:
+        # фото магазина из сборки сайта: /products/имя.jpg
+        if isinstance(v, str) and re.fullmatch(r"/products/[A-Za-z0-9_-]+\.jpg", v.strip()):
+            return v.strip()
+        return _validate_safe_url(v)
 
 
 class ProductBase(BaseModel):

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { productSrcSet } from '../../utils/useStorefront';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
@@ -12,9 +12,19 @@ const lgSrc = (src) =>
 // Компьютер: все фото крупно друг под другом (как в каталогах ювелирных домов).
 // Телефон: лента со «щелчком» на каждом кадре и тонкими индикаторами.
 // Нажатие открывает полноэкранный просмотр в полном разрешении.
-function ProductGallery({ images, name, outOfStock = false, contain = false }) {
-  const list = (images || []).filter(Boolean);
-  const gallery = list.length > 0 ? list : [FALLBACK_JEWELRY_IMAGE];
+// focusSrc — фото выбранного варианта («Серьги», «Подвеска»…): оно встаёт первым.
+function ProductGallery({ images, name, outOfStock = false, contain = false, focusSrc = null }) {
+  const imagesKey = (images || []).join('|');
+  const gallery = useMemo(() => {
+    const list = (images || []).filter(Boolean);
+    const base = list.length > 0 ? list : [FALLBACK_JEWELRY_IMAGE];
+    if (!focusSrc) return base;
+    return [focusSrc, ...base.filter((src) => src !== focusSrc)];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [imagesKey, focusSrc]);
+  const rootRef = useRef(null);
+  const firstFocus = useRef(focusSrc);
+  const [swapped, setSwapped] = useState(false);
   const [active, setActive] = useState(0);
   const [zoom, setZoom] = useState(null); // индекс фото в полноэкранном просмотре
   const trackRef = useRef(null);
@@ -31,6 +41,24 @@ function ProductGallery({ images, name, outOfStock = false, contain = false }) {
     (d) => setZoom((z) => (z === null ? z : (z + d + gallery.length) % gallery.length)),
     [gallery.length]
   );
+
+  // Выбрали другой вариант — показываем его фото: лента в начало, страница к фото, если оно ушло из вида
+  useEffect(() => {
+    if (focusSrc === firstFocus.current) return;
+    firstFocus.current = focusSrc;
+    setSwapped(true);
+    setActive(0);
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const track = trackRef.current;
+    if (track && track.scrollLeft > 0) track.scrollTo({ left: 0, behavior: reduce ? 'auto' : 'smooth' });
+    const frame = track?.firstElementChild;
+    if (frame) {
+      const r = frame.getBoundingClientRect();
+      if (r.bottom < window.innerHeight * 0.45) {
+        window.scrollTo({ top: window.scrollY + r.top - 72, behavior: reduce ? 'auto' : 'smooth' });
+      }
+    }
+  }, [focusSrc]);
 
   useEffect(() => {
     if (zoom === null) return undefined;
@@ -49,11 +77,11 @@ function ProductGallery({ images, name, outOfStock = false, contain = false }) {
   }, [zoom, close, step]);
 
   return (
-    <div className={`${styles.gallery} ${contain ? styles.contain : ''}`}>
+    <div className={`${styles.gallery} ${contain ? styles.contain : ''}`} ref={rootRef}>
       <div className={styles.track} ref={trackRef} onScroll={gallery.length > 1 ? onScroll : undefined}>
         {gallery.map((src, i) => (
           <button
-            key={`${src}-${i}`}
+            key={i === 0 ? `lead-${src}` : `${src}-${i}`}
             type="button"
             className={styles.frame}
             onClick={() => setZoom(i)}
@@ -64,7 +92,9 @@ function ProductGallery({ images, name, outOfStock = false, contain = false }) {
               srcSet={productSrcSet(src)}
               sizes="(max-width: 900px) 100vw, 56vw"
               alt={i === 0 ? name : `${name} — фото ${i + 1}`}
-              className={`${styles.image} ${outOfStock ? styles.muted : ''}`}
+              className={`${styles.image} ${outOfStock ? styles.muted : ''} ${
+                i === 0 && swapped ? styles.swapIn : ''
+              }`}
               loading={i === 0 ? 'eager' : 'lazy'}
               fetchPriority={i === 0 ? 'high' : 'auto'}
               decoding="async"

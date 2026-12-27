@@ -461,7 +461,10 @@ const ProductPage = () => {
         length: editLength.trim() || null,
         size: editSize.trim() || null,
         extra_details: editExtraDetails.trim() || null,
-        options: textToOptions(editOptions),
+        options: textToOptions(editOptions).map((o) => {
+          const prev = (product.options || []).find((p) => p.label === o.label);
+          return prev?.image ? { ...o, image: prev.image } : o;
+        }),
         old_price: numOldPrice,
         discount_percent: numDiscount,
       };
@@ -566,6 +569,7 @@ const ProductPage = () => {
               name={product.name}
               outOfStock={isOutOfStock}
               contain={product.category === 'СЕРТИФИКАТЫ'}
+              focusSrc={optionLabel ? selectedOption?.image || null : null}
             />
           ) : (
           <>
