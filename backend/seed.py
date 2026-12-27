@@ -355,10 +355,10 @@ INITIAL_PRODUCTS = [
         "description": "Искусство многослойности: переливы золотистого гематита двух фактур, глубокий изумрудный малахит (гладкий шар, 2 мм) и акцентная фактурная цепь, дополненная кольцом. Готовый статусный ансамбль, где каждый элемент самодостаточен — любое украшение из сета можно приобрести отдельно.",
         "options": [
             {"label": "Комплект", "price": 180000, "image": "/products/gold-layered-set-1.jpg"},
-            {"label": "Колье из малахита", "price": 65000, "image": "/products/gold-layered-set-2.jpg"},
-            {"label": "Колье из гематита, гранёное", "price": 35000, "image": "/products/gold-layered-set-2.jpg"},
-            {"label": "Колье из гематита, кубики", "price": 35000, "image": "/products/gold-layered-set-2.jpg"},
-            {"label": "Цепь", "price": 55000, "image": "/products/gold-layered-set-3.jpg"},
+            {"label": "Колье из малахита", "price": 65000, "image": "/products/gold-layered-set-malachite.jpg"},
+            {"label": "Колье из гематита, гранёное", "price": 35000, "image": "/products/gold-layered-set-hematite-faceted.jpg"},
+            {"label": "Колье из гематита, кубики", "price": 35000, "image": "/products/gold-layered-set-hematite-cubes.jpg"},
+            {"label": "Цепь", "price": 55000, "image": "/products/gold-layered-set-chain.jpg"},
             {"label": "Кольцо", "price": 30000, "image": "/products/gold-layered-set-ring.jpg"},
         ],
         "image": "/products/gold-layered-set-1.jpg",
@@ -367,6 +367,10 @@ INITIAL_PRODUCTS = [
             "/products/gold-layered-set-2.jpg",
             "/products/gold-layered-set-3.jpg",
             "/products/gold-layered-set-ring.jpg",
+            "/products/gold-layered-set-malachite.jpg",
+            "/products/gold-layered-set-hematite-faceted.jpg",
+            "/products/gold-layered-set-hematite-cubes.jpg",
+            "/products/gold-layered-set-chain.jpg",
         ],
     },
     {
@@ -789,6 +793,30 @@ async def _apply_owner_details(db: AsyncSession, mapping: dict, marker) -> None:
         logger.warning(f"Не удалось сохранить отметку обновления описаний: {exc}")
 
 
+# Отдельные крупные планы каждой нити в сете из гематита и малахита.
+_LAYERED_PHOTOS_MARKER = UPLOAD_ROOT / ".layered_set_photos_v1_done"
+
+
+async def _update_option_photos(db: AsyncSession, name: str, marker) -> None:
+    """Подставляет фото вариантов и галерею из каталога; цены в базе не трогает."""
+    if marker.exists():
+        return
+    data = next((p for p in INITIAL_PRODUCTS if p["name"] == name), None)
+    if data:
+        images_by_label = {o["label"]: o.get("image") for o in data.get("options", [])}
+        for product in (await db.execute(select(Product).where(Product.name == name))).scalars().all():
+            product.options = [
+                dict(o, image=images_by_label.get(o["label"]) or o.get("image")) for o in product.options
+            ]
+            product.images = data["images"]
+        await db.commit()
+    try:
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку фото вариантов: {exc}")
+
+
 async def _add_new_products(db: AsyncSession) -> None:
     for item, marker in _NEW_PRODUCTS:
         if marker.exists():
@@ -976,3 +1004,4 @@ async def seed_data(db: AsyncSession):
     await _apply_owner_details(db, _OWNER_DETAILS_V3, _OWNER_DETAILS_V3_MARKER)
     await _apply_owner_details(db, _OWNER_DETAILS_V4, _OWNER_DETAILS_V4_MARKER)
     await _apply_owner_details(db, _OWNER_DETAILS_V5, _OWNER_DETAILS_V5_MARKER)
+    await _update_option_photos(db, "Сет из гематита и малахита с цепью и кольцом", _LAYERED_PHOTOS_MARKER)
