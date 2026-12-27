@@ -77,7 +77,7 @@ function Header() {
   const jewelry = products.filter((p) => p.category !== 'СЕРТИФИКАТЫ');
   const present = new Set([...products, ...setItemsOf(products)].map((p) => p.category));
   const menuCategories = allCategories.filter(
-    (c) => c !== 'НОВИНКИ' && c !== 'СЕРТИФИКАТЫ' && present.has(c)
+    (c) => c !== 'СЕРТИФИКАТЫ' && (present.has(c) || (c === 'НОВИНКИ' && jewelry.length > 0))
   );
   const featured = jewelry.slice(0, 2);
 

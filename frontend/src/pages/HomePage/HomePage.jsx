@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import CatalogCard from '../../components/CatalogCard/CatalogCard';
 import ProductFigure from '../../components/ProductFigure/ProductFigure';
-import { useStorefrontProducts } from '../../utils/useStorefront';
+import { useStorefrontProducts, newArrivals } from '../../utils/useStorefront';
 import aruStoneLogo from '../../assets/aru-stone-logo.svg';
 import styles from './HomePage.module.css';
 
@@ -13,8 +13,11 @@ const GIFT_IMAGE = '/certificates/certificate-100000.jpg';
 const HomePage = () => {
   const { products, loaded } = useStorefrontProducts();
   const jewelry = products.filter((p) => p.category !== 'СЕРТИФИКАТЫ');
-  const firstRow = jewelry.slice(0, 4);
-  const secondRow = jewelry.slice(4, 8);
+  // Новинки — последние добавленные изделия; ниже — остальная коллекция
+  const fresh = newArrivals(products, 8);
+  const firstRow = fresh.slice(0, 4);
+  const freshIds = new Set(fresh.slice(0, 4).map((p) => p.id));
+  const secondRow = jewelry.filter((p) => !freshIds.has(p.id)).slice(4, 8);
 
   return (
     <div className={styles.page}>
@@ -78,11 +81,11 @@ const HomePage = () => {
       <section className={styles.collection}>
         <header className={styles.sectionHead}>
           <div>
-            <span className="eyebrow">Новая коллекция</span>
-            <h2 className={styles.sectionTitle}>Колье</h2>
+            <span className="eyebrow">Только что из мастерской</span>
+            <h2 className={styles.sectionTitle}>Новинки</h2>
           </div>
-          <Link to="/catalog" className="link-line">
-            Вся коллекция
+          <Link to="/catalog?category=НОВИНКИ" className="link-line">
+            Все новинки
           </Link>
         </header>
 

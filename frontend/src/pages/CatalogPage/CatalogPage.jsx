@@ -6,7 +6,7 @@ import { categories, collections } from '../../data/products';
 import CatalogCard from '../../components/CatalogCard/CatalogCard';
 import FilterDrawer from './FilterDrawer';
 import ProductFigure from '../../components/ProductFigure/ProductFigure';
-import { setItemsOf } from '../../utils/useStorefront';
+import { setItemsOf, newArrivals } from '../../utils/useStorefront';
 import styles from './CatalogPage.module.css';
 
 const SORTS = [
@@ -32,6 +32,7 @@ const pluralGoods = (n) => {
 const HEADINGS = {
   Все: ['Коллекция', 'Украшения ручной работы. Каждое изделие собрано вручную в Астане.'],
   СЕРТИФИКАТЫ: ['Подарочные сертификаты', 'Номиналом от 25 000 до 200 000 ₸, в фирменном конверте.'],
+  НОВИНКИ: ['Новинки', 'Последние украшения из мастерской — то, что появилось совсем недавно.'],
   КОМПЛЕКТЫ: ['Комплекты', 'Готовые сеты ручной работы — целиком или любые изделия из них на выбор.'],
   СОТУАРЫ: ['Сотуары', 'Длинные колье: носите одной нитью, в несколько оборотов или вместе друг с другом.'],
 };
@@ -157,7 +158,9 @@ const CatalogPage = () => {
     let result = productsList;
     const q = searchQuery.trim().toLowerCase();
 
-    if (categoryQuery === 'Все') {
+    if (categoryQuery === 'НОВИНКИ') {
+      result = newArrivals(result);
+    } else if (categoryQuery === 'Все') {
       // Сертификаты показываются только в своём разделе (и находятся через поиск)
       if (!q) result = result.filter((p) => p.category !== 'СЕРТИФИКАТЫ');
     } else {
@@ -237,7 +240,7 @@ const CatalogPage = () => {
 
   // Разделы, в которых есть изделия — только они попадают в навигацию
   const presentCategories = CATEGORY_OPTIONS.filter(
-    (c) => c === 'Все' || productsList.some((p) => p.category === c) || setItemsOf(productsList).some((p) => p.category === c)
+    (c) => c === 'Все' || (c === 'НОВИНКИ' && productsList.length > 0) || productsList.some((p) => p.category === c) || setItemsOf(productsList).some((p) => p.category === c)
   );
 
   // Журнальная раскладка: крупное изделие + четыре рядом, вставка, остальные

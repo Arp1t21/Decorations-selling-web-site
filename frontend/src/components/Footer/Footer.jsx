@@ -17,6 +17,7 @@ function Footer() {
           <nav className={styles.col} aria-label="Украшения">
             <span className={styles.colTitle}>Украшения</span>
             <Link to="/catalog">Вся коллекция</Link>
+            <Link to="/catalog?category=НОВИНКИ">Новинки</Link>
             <Link to="/catalog?category=КОМПЛЕКТЫ">Комплекты</Link>
             <Link to="/catalog?category=КОЛЬЕ">Колье</Link>
             <Link to="/catalog?category=СОТУАРЫ">Сотуары</Link>

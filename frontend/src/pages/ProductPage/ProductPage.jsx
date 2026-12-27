@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import CatalogCard from '../../components/CatalogCard/CatalogCard';
 import ProductGallery from './ProductGallery';
+import { wearWith } from '../../utils/useStorefront';
 import { categoryTitle } from '../../utils/useStorefront';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
 import { formatPrice, formatExpectedDate } from '../../utils/format';
@@ -563,8 +564,10 @@ const ProductPage = () => {
     setSelectedImgIndex(prev => (prev + 1) % currentDisplayImages.length);
   };
 
+  const pairedProducts = wearWith(product, productsList);
+  const pairedIds = new Set(pairedProducts.map((p) => p.id));
   const relatedProducts = productsList
-    .filter(p => p.id !== product.id && (p.category === product.category || p.collection === product.collection))
+    .filter(p => p.id !== product.id && !pairedIds.has(p.id) && (p.category === product.category || p.collection === product.collection))
     // Сертификаты не подмешиваем к украшениям, только к другим сертификатам
     .filter(p => (p.category === 'СЕРТИФИКАТЫ') === (product.category === 'СЕРТИФИКАТЫ'))
     .sort((a, b) => (product.category === 'СЕРТИФИКАТЫ' ? a.price - b.price : 0))
@@ -1386,6 +1389,22 @@ const ProductPage = () => {
             <span className={styles.editTooltip}>изменить</span>
           </button>
         </div>
+      )}
+
+      {pairedProducts.length > 0 && (
+        <section className={styles.relatedSection} aria-labelledby="wear-with">
+          <div className={styles.relatedHead}>
+            <span className="eyebrow">Образ целиком</span>
+            <h2 id="wear-with" className={styles.relatedTitle}>С этим носят</h2>
+          </div>
+          <div className={styles.relatedGrid}>
+            {pairedProducts.map((p, i) => (
+              <div key={p.listKey || p.id} data-reveal style={{ '--reveal-delay': `${i * 80}ms` }}>
+                <CatalogCard product={p} />
+              </div>
+            ))}
+          </div>
+        </section>
       )}
 
       {relatedProducts.length > 0 && (

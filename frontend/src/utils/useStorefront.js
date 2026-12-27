@@ -84,3 +84,44 @@ export const setItemsOf = (products) =>
 
 // Товары для разделов каталога: свои изделия раздела + изделия из комплектов этого раздела
 export const withSetItems = (products) => [...(products || []), ...setItemsOf(products)];
+
+// «Новинки»: последние добавленные украшения (сертификаты не считаем)
+export const NEW_ARRIVALS_COUNT = 12;
+export const newArrivals = (products, count = NEW_ARRIVALS_COUNT) =>
+  [...(products || [])]
+    .filter((p) => p.category !== 'СЕРТИФИКАТЫ')
+    .sort((a, b) => b.id - a.id)
+    .slice(0, count);
+
+// Камни для подбора «С этим носят»: украшения из того же камня, но другого вида
+const STONES = [
+  'гранат', 'изумруд', 'шпинел', 'бирюз', 'аметист', 'коралл', 'жемчуг', 'хрустал', 'кварц',
+  'агат', 'нефрит', 'пренит', 'малахит', 'гематит', 'турквенит', 'рубин', 'сапфир', 'авантюрин',
+  'кианит', 'сиренев', 'шаңырақ',
+];
+const stonesOf = (p) => {
+  // у изделия из комплекта состав общий на весь комплект — смотрим только на его название
+  const text = (p.setOption ? p.name || '' : `${p.name || ''} ${p.material || ''}`).toLowerCase();
+  return STONES.filter((s) => text.includes(s));
+};
+
+const GROUPS = { КОЛЬЕ: 'neck', СОТУАРЫ: 'neck', ПОДВЕСКИ: 'neck' };
+const groupOf = (cat) => GROUPS[cat] || cat;
+
+export const wearWith = (product, products, limit = 4) => {
+  if (!product || product.category === 'СЕРТИФИКАТЫ') return [];
+  const mine = stonesOf(product);
+  if (mine.length === 0) return [];
+  return withSetItems(products)
+    .filter((p) => p.id !== product.id && p.category !== 'СЕРТИФИКАТЫ' && p.in_stock !== false)
+    // другой вид украшения: к колье — серьги и браслет, к серьгам — колье и т.д.
+    .filter((p) => groupOf(p.category) !== groupOf(product.category))
+    .map((p) => ({
+      p,
+      score: stonesOf(p).filter((s) => mine.includes(s)).length * 2 + (p.category === 'КОМПЛЕКТЫ' ? 0 : 1),
+    }))
+    .filter((x) => x.score > 1)
+    .sort((a, b) => b.score - a.score || b.p.id - a.p.id)
+    .reduce((acc, x) => (acc.some((y) => y.name === x.p.name) ? acc : [...acc, x.p]), [])
+    .slice(0, limit);
+};
