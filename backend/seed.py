@@ -576,31 +576,29 @@ INITIAL_PRODUCTS = [
         ],
     },
     {
-        "name": "Комплект из сиреневых камней",
-        "price": 150000,
+        "name": "Комплект из танзанита",
+        "price": 380000,
         "category": "КОМПЛЕКТЫ",
         "collection": "БАЗОВАЯ",
-        "material": None,
-        "description": "Колье, браслет, кольцо и серьги-кольца из мелких гранёных бусин нежного сиреневого оттенка с рифлёными бусинами-разделителями. Лёгкий комплект, который легко носить каждый день.",
+        "material": "Натуральный танзанит",
+        "description": "Нежность, классика и благородное сияние. Утончённый сет ручной работы из редчайшего природного танзанита в ювелирной огранке (2 мм). Миниатюрные камни создают эффект невесомой сиреневой дымки, а при попадании света вспыхивают освежающими переливами лавандовых и фиалковых оттенков.\n\n• Чокер-трансформер: деликатная нить с изящными акцентами и съёмной подвеской-солнцем — носите как роскошный акцент или как лаконичную классику.\n• Серьги-конго со съёмными подвесками: два образа в одном — эффектные кольца из танзанита или минималистичная база на каждый день.\n• Кольцо на эластичной нити: подстраивается под каждое ваше движение, не сковывая пальцы — невесомое и практически неощутимое, но притягивающее взгляды тонким мерцанием.\n• Изящный браслет: тонкие линии и ювелирная точность, подчёркивающие хрупкость запястья.\n\nБезупречная элегантность для тех, кто выбирает редкие минералы, абсолютный комфорт и эксклюзивную ручную работу. Носите с удовольствием!",
+        "options": [
+            {"label": "Комплект", "price": 380000, "image": "/products/lavender-set-1.jpg"},
+            {"label": "Чокер с подвеской-солнцем", "price": 160000, "image": "/products/lavender-sun-necklace-1.jpg", "category": "КОЛЬЕ", "title": "Чокер-трансформер из танзанита с подвеской-солнцем"},
+            {"label": "Серьги", "price": 60000, "image": "/products/lavender-set-earrings.jpg", "category": "СЕРЬГИ", "title": "Серьги-конго из танзанита"},
+            {"label": "Кольцо", "price": 70000, "image": "/products/tanzanite-ring.jpg", "category": "КОЛЬЦА", "title": "Кольцо из танзанита"},
+            {"label": "Браслет", "price": 90000, "image": "/products/tanzanite-bracelet.jpg", "category": "БРАСЛЕТЫ", "title": "Браслет из танзанита"},
+        ],
         "image": "/products/lavender-set-1.jpg",
         "images": [
             "/products/lavender-set-1.jpg",
+            "/products/lavender-sun-necklace-1.jpg",
             "/products/lavender-set-2.jpg",
             "/products/lavender-set-3.jpg",
             "/products/lavender-set-4.jpg",
             "/products/lavender-set-earrings.jpg",
-        ],
-    },
-    {
-        "name": "Колье из сиреневых камней с подвеской-солнцем",
-        "price": 150000,
-        "category": "КОЛЬЕ",
-        "collection": "БАЗОВАЯ",
-        "material": None,
-        "description": "Тонкое колье из гранёных бусин нежного сиреневого оттенка с подвеской-солнцем: лучи, россыпь мелких камней и тёмно-синий камень в центре.",
-        "image": "/products/lavender-sun-necklace-1.jpg",
-        "images": [
-            "/products/lavender-sun-necklace-1.jpg",
+            "/products/tanzanite-ring.jpg",
+            "/products/tanzanite-bracelet.jpg",
         ],
     },
     {
@@ -775,7 +773,7 @@ _PREHNITE_SET = INITIAL_PRODUCTS[17]
 _ROSE_QUARTZ_SET = INITIAL_PRODUCTS[18]
 _EMERALD_AMETHYST_SET = INITIAL_PRODUCTS[19]
 _PLACEHOLDER_PRODUCTS = INITIAL_PRODUCTS[20:28]  # цены и описания уточняются у владельца
-_BATCH_DEC27B = [p for p in INITIAL_PRODUCTS if p["name"] in ['Слейв-браслет с авантюрином и бирюзой', 'Многослойный комплект в оттенках зелёного с кианитом, изумрудами, пренитом и нефритом', 'Браслет из изумруда', 'Двойная цепочка с изумрудом', 'Серьги-кисти с изумрудом', 'Классический комплект-трансформер с нефритом', 'Комплект из сиреневых камней', 'Колье из сиреневых камней с подвеской-солнцем', 'Комплект с агатом Ботсвана', 'Комплект из аметиста: колье, сотуар и подвеска-сердце', 'Комплект с бирюзой и малахитом: колье и сотуар', 'Колье из гранёного малахита']]
+_BATCH_DEC27B = [p for p in INITIAL_PRODUCTS if p["name"] in ['Слейв-браслет с авантюрином и бирюзой', 'Многослойный комплект в оттенках зелёного с кианитом, изумрудами, пренитом и нефритом', 'Браслет из изумруда', 'Двойная цепочка с изумрудом', 'Серьги-кисти с изумрудом', 'Классический комплект-трансформер с нефритом', 'Комплект из танзанита', 'Комплект с агатом Ботсвана', 'Комплект из аметиста: колье, сотуар и подвеска-сердце', 'Комплект с бирюзой и малахитом: колье и сотуар', 'Колье из гранёного малахита']]
 # Настоящие украшения магазина: их не трогает удаление демо-товаров.
 _REAL_PRODUCT_NAMES = [p["name"] for p in INITIAL_PRODUCTS if p["category"] != "СЕРТИФИКАТЫ"]
 
@@ -1301,8 +1299,8 @@ _LAVENDER_PHOTOS_MARKER = UPLOAD_ROOT / ".lavender_photos_v1_done"
 async def _add_lavender_photos(db: AsyncSession) -> None:
     if _LAVENDER_PHOTOS_MARKER.exists():
         return
-    data = next(p for p in INITIAL_PRODUCTS if p["name"] == "Комплект из сиреневых камней")
-    for product in (await db.execute(select(Product).where(Product.name == data["name"]))).scalars().all():
+    data = next(p for p in INITIAL_PRODUCTS if p["name"] == "Комплект из танзанита")
+    for product in (await db.execute(select(Product).where(Product.name.in_([data["name"], "Комплект из сиреневых камней"])))).scalars().all():
         images = list(product.images)
         product.images = (images + [u for u in data["images"] if u not in images])[:10]
     await db.commit()
@@ -1347,6 +1345,35 @@ async def _add_more_photos_v3(db: AsyncSession) -> None:
     try:
         _MORE_PHOTOS_V3_MARKER.parent.mkdir(parents=True, exist_ok=True)
         _MORE_PHOTOS_V3_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
+# Сиреневые изделия — это комплект из танзанита (данные владельца): колье с солнцем входит в него
+_TANZANITE_MARKER = UPLOAD_ROOT / ".tanzanite_set_v1_done"
+
+
+async def _merge_tanzanite_set(db: AsyncSession) -> None:
+    if _TANZANITE_MARKER.exists():
+        return
+    data = next(p for p in INITIAL_PRODUCTS if p["name"] == "Комплект из танзанита")
+    for product in (await db.execute(select(Product).where(Product.name == "Комплект из сиреневых камней"))).scalars().all():
+        product.name = data["name"]
+        product.price = data["price"]
+        product.category = data["category"]
+        product.material = data["material"]
+        product.description = data["description"]
+        product.images = data["images"]
+        product.image = data["image"]
+        product.options = data["options"]
+        product.old_price = None
+        product.discount_percent = None
+    for product in (await db.execute(select(Product).where(Product.name == "Колье из сиреневых камней с подвеской-солнцем"))).scalars().all():
+        await db.delete(product)
+    await db.commit()
+    try:
+        _TANZANITE_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _TANZANITE_MARKER.write_text("ok", encoding="utf-8")
     except OSError as exc:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
@@ -1681,3 +1708,4 @@ async def seed_data(db: AsyncSession):
     await _add_agate_photos(db)
     await _add_more_photos_v3(db)
     await _apply_owner_details(db, _OWNER_DETAILS_V9, _OWNER_DETAILS_V9_MARKER)
+    await _merge_tanzanite_set(db)
