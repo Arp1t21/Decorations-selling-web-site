@@ -997,5 +997,17 @@ class AruStoneApiTests(unittest.IsolatedAsyncioTestCase):
             {"product_id": choker["id"], "quantity": 1, "option": "Браслет"}]))
         self.assertEqual(st, 400, raw)
 
+    async def test_link_preview_page_for_messengers(self):
+        _, _, raw_list = await asgi_request(self.app, "GET", "/api/products")
+        product = next(p for p in json.loads(raw_list) if p.get("options"))
+        st, _, raw = await asgi_request(self.app, "GET", f"/api/og/product/{product['id']}")
+        self.assertEqual(st, 200)
+        page = raw.decode()
+        self.assertIn('property="og:title"', page)
+        self.assertIn('property="og:image" content="https://aru-stone.kz/products/', page)
+        self.assertIn("₸", page)
+        st, _, _ = await asgi_request(self.app, "GET", "/api/og/product/999999")
+        self.assertEqual(st, 404)
+
 if __name__ == "__main__":
     unittest.main()

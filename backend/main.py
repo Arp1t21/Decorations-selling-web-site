@@ -10,7 +10,7 @@ from . import database
 from .seed import seed_data
 from . import notify_settings
 from .logger import logger
-from .routers import auth, products, upload, orders, payments, settings
+from .routers import auth, products, upload, orders, payments, settings, og
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -84,6 +84,7 @@ app.include_router(upload.router)
 app.include_router(orders.router)
 app.include_router(payments.router)
 app.include_router(settings.router)
+app.include_router(og.router)
 
 @app.get("/api/health", tags=["Система"])
 async def health_check():

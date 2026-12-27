@@ -78,10 +78,10 @@ function preloadPage(pathname) {
   return Promise.resolve(loader()).catch(() => {});
 }
 
-// Смена страницы как на сайтах ювелирных домов: старая гаснет (EXIT_MS),
-// короткая пауза с линией загрузки (HOLD_MS), затем новая медленно проявляется.
-const EXIT_MS = 480;
-const HOLD_MS = 160;
+// Смена страницы: старая быстро гаснет (EXIT_MS), короткая пауза (HOLD_MS),
+// затем новая мягко проявляется. Всего ~0,3 с до новой страницы.
+const EXIT_MS = 240;
+const HOLD_MS = 40;
 
 
 // Тонкая полоска загрузки сверху при переходе между страницами — как на обычных сайтах.
@@ -144,6 +144,15 @@ if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
 function AppLayout() {
   const location = useLocation();
   const navigationType = useNavigationType();
+
+  // Когда браузер свободен, заранее подгружаем код основных страниц — переходы без ожидания
+  useEffect(() => {
+    const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1500));
+    const id = idle(() => {
+      ['/catalog', '/product/0', '/cart', '/checkout', '/'].forEach((p) => preloadPage(p));
+    });
+    return () => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : clearTimeout(id));
+  }, []);
   const isAdminRoute = location.pathname.startsWith('/admin');
   useRevealOnScroll();
 
@@ -169,8 +178,8 @@ function AppLayout() {
     setLeaving(true);
     let done = false;
     const minDelay = new Promise((r) => setTimeout(r, EXIT_MS + HOLD_MS));
-    // Ждём, пока старая страница погаснет и код новой загрузится (не дольше 1,2 с)
-    const ready = Promise.race([preloadPage(location.pathname), new Promise((r) => setTimeout(r, 1200))]);
+    // Ждём, пока старая страница погаснет и код новой загрузится (не дольше 0,9 с)
+    const ready = Promise.race([preloadPage(location.pathname), new Promise((r) => setTimeout(r, 900))]);
     Promise.all([minDelay, ready]).then(() => {
       if (!done) swap();
     });
