@@ -390,16 +390,21 @@ INITIAL_PRODUCTS = [
         ],
     },
     {
-        "name": "Комплект: голубое колье и серьги-кольца",
-        "price": 150000,
+        "name": "Комплект из турквенита: колье и серьги",
+        "price": 75000,
         "category": "КОЛЬЕ",
         "collection": "БАЗОВАЯ",
-        "material": None,
-        "description": "Колье из овальных голубых бусин с прожилками и круглой вставкой в золотистой оправе в центре. В пару — серьги-кольца с подвесками из таких же бусин. Регулируемая длина благодаря цепочке-удлинителю.",
+        "material": "Натуральный турквенит",
+        "description": "Магнетизм небесного оттенка и благородного золота. Колье из натурального турквенита в изящной форме «рис» со статусным центральным акцентом, который задаёт характер всему образу. Дополнено яркими, подвижными серьгами-полуконго с игривыми подвесками — живое движение камней при каждом шаге наполняет образ энергией и лёгкостью. Украшение-акцент, которое невозможно не заметить.",
+        "options": [
+            {"label": "Колье", "price": 75000, "image": "/products/blue-hoop-set-1.jpg"},
+            {"label": "Серьги", "price": 45000, "image": "/products/blue-hoop-set-earrings.jpg"},
+        ],
         "image": "/products/blue-hoop-set-1.jpg",
         "images": [
             "/products/blue-hoop-set-1.jpg",
             "/products/blue-hoop-set-2.jpg",
+            "/products/blue-hoop-set-earrings.jpg",
         ],
     },
     {
@@ -732,6 +737,10 @@ async def _fix_photos_v2(db: AsyncSession) -> None:
 
 # Описания и цены от владельца для изделий, добавленных с временной ценой (27.12.2026).
 _OWNER_DETAILS_V3_MARKER = UPLOAD_ROOT / ".owner_details_v3_done"
+_OWNER_DETAILS_V4_MARKER = UPLOAD_ROOT / ".owner_details_v4_done"
+_OWNER_DETAILS_V4 = {
+    "Комплект: голубое колье и серьги-кольца": "Комплект из турквенита: колье и серьги",
+}
 _OWNER_DETAILS_V3 = {
     "Серьги-сердца с гранёным камнем": "Серьги-пусеты с агатом и сердцами из горного хрусталя",
     "Серьги-пусеты с красным сердцем": "Серьги-пусеты с лабораторным рубином",
@@ -954,3 +963,4 @@ async def seed_data(db: AsyncSession):
     await _remove_products(db)
     await _fix_photos_v2(db)
     await _apply_owner_details(db, _OWNER_DETAILS_V3, _OWNER_DETAILS_V3_MARKER)
+    await _apply_owner_details(db, _OWNER_DETAILS_V4, _OWNER_DETAILS_V4_MARKER)
