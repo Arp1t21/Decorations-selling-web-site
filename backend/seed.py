@@ -483,12 +483,12 @@ INITIAL_PRODUCTS = [
         ],
     },
     {
-        "name": "Браслет на руку с кистью",
+        "name": "Слейв-браслет с авантюрином и бирюзой",
         "price": 150000,
         "category": "БРАСЛЕТЫ",
         "collection": "БАЗОВАЯ",
-        "material": None,
-        "description": "Браслет-цепочка на руку, соединённый с кольцом на палец. Нити из мелких гранёных тёмно-синих бусин с мягким мерцанием и бусин бирюзового цвета, в центре — подвеска-кисть под ажурным колпачком с мелкими камнями. Тёмная фурнитура.",
+        "material": "Авантюрин, бирюза",
+        "description": "Изящный слейв-браслет ручной работы — акцент, который притягивает взгляды к каждому движению вашей руки. Тонкая цепочка плавно соединяет запястье с пальцем, а благородное мерцание авантюрина, свежесть бирюзы и игривая кисточка создают безупречный, чувственный силуэт.\n\nУкрашение, созданное для тех, кто ценит эксклюзивность и не боится заявить о своей индивидуальности. Носите с удовольствием и наслаждайтесь своей уникальностью.",
         "image": "/products/hand-chain-tassel-1.jpg",
         "images": [
             "/products/hand-chain-tassel-1.jpg",
@@ -699,7 +699,7 @@ _PREHNITE_SET = INITIAL_PRODUCTS[17]
 _ROSE_QUARTZ_SET = INITIAL_PRODUCTS[18]
 _EMERALD_AMETHYST_SET = INITIAL_PRODUCTS[19]
 _PLACEHOLDER_PRODUCTS = INITIAL_PRODUCTS[20:28]  # цены и описания уточняются у владельца
-_BATCH_DEC27B = [p for p in INITIAL_PRODUCTS if p["name"] in ['Браслет на руку с кистью', 'Многослойный сет в зелёных тонах', 'Браслет из изумруда', 'Двойная цепочка с изумрудом', 'Серьги-кисти с изумрудом', 'Колье с зелёными гранёными камнями', 'Серьги с зелёными гранёными камнями', 'Комплект из сиреневых камней', 'Колье из сиреневых камней с подвеской-солнцем']]
+_BATCH_DEC27B = [p for p in INITIAL_PRODUCTS if p["name"] in ['Слейв-браслет с авантюрином и бирюзой', 'Многослойный сет в зелёных тонах', 'Браслет из изумруда', 'Двойная цепочка с изумрудом', 'Серьги-кисти с изумрудом', 'Колье с зелёными гранёными камнями', 'Серьги с зелёными гранёными камнями', 'Комплект из сиреневых камней', 'Колье из сиреневых камней с подвеской-солнцем']]
 # Настоящие украшения магазина: их не трогает удаление демо-товаров.
 _REAL_PRODUCT_NAMES = [p["name"] for p in INITIAL_PRODUCTS if p["category"] != "СЕРТИФИКАТЫ"]
 
@@ -1164,6 +1164,8 @@ async def _add_emerald_photos(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
 
+_OWNER_DETAILS_V7_MARKER = UPLOAD_ROOT / ".owner_details_v7_done"
+_OWNER_DETAILS_V7 = {"Браслет на руку с кистью": "Слейв-браслет с авантюрином и бирюзой"}
 _OPTION_PHOTOS_V2_MARKERS = {
     name: UPLOAD_ROOT / f".option_photos_v2_{i}_done"
     for i, name in enumerate([
@@ -1486,3 +1488,4 @@ async def seed_data(db: AsyncSession):
     await _rename_shanyraq(db)
     await _fix_shanyraq_spelling(db)
     await _add_emerald_photos(db)
+    await _apply_owner_details(db, _OWNER_DETAILS_V7, _OWNER_DETAILS_V7_MARKER)
