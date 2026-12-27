@@ -87,6 +87,8 @@ class Product(Base):
                 item = {"label": str(opt["label"]).strip(), "price": opt["price"]}
                 if isinstance(opt.get("image"), str) and opt["image"].strip():
                     item["image"] = opt["image"].strip()
+                if opt.get("price_from"):
+                    item["price_from"] = True
                 clean.append(item)
         return clean
 
@@ -111,6 +113,8 @@ class Product(Base):
             image = opt.get("image")
             if isinstance(image, str) and image.strip():
                 item["image"] = image.strip()[:500]
+            if opt.get("price_from"):
+                item["price_from"] = True  # цена «от»: точную сумму уточняют в WhatsApp
             clean.append(item)
         self.options_json = json.dumps(clean[:8], ensure_ascii=False) if clean else None
 

@@ -71,7 +71,10 @@ const CartPage = () => {
                       <h3 className={styles.itemName}>{product.name}</h3>
                     </Link>
                     {option && <div className={styles.itemOption}>{option.label}</div>}
-                    <div className={styles.itemPrice}>{formatPrice(unit)}</div>
+                    <div className={styles.itemPrice}>
+                      {option?.price_from ? 'от ' : ''}
+                      {formatPrice(unit)}
+                    </div>
                     {product.in_stock === false && (
                       <div style={{ color: '#b91c1c', fontSize: '0.78rem', marginTop: '0.25rem' }}>
                         Временно нет в наличии — удалите позицию для оформления заказа

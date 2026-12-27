@@ -1050,6 +1050,7 @@ const ProductPage = () => {
               {/* Цена (со скидкой, если она есть) */}
               <div className={styles.priceContainer}>
                 <span className={`${styles.price} ${hasProductDiscount && !selectedOption ? styles.priceWithDiscount : ''}`}>
+                  {selectedOption?.price_from ? 'от ' : ''}
                   {formatPrice(displayPrice)}
                 </span>
                 {hasProductDiscount && !selectedOption && product.old_price && (
@@ -1082,7 +1083,10 @@ const ProductPage = () => {
                         onClick={() => setOptionLabel(opt.label)}
                       >
                         <span className={styles.optionLabel}>{opt.label}</span>
-                        <span className={styles.optionPrice}>{formatPrice(opt.price)}</span>
+                        <span className={styles.optionPrice}>
+                          {opt.price_from ? 'от ' : ''}
+                          {formatPrice(opt.price)}
+                        </span>
                       </button>
                     );
                   })}
@@ -1351,7 +1355,10 @@ const ProductPage = () => {
               {product.name}
               {selectedOption ? ` · ${selectedOption.label}` : ''}
             </span>
-            <span className={styles.stickyPrice}>{formatPrice(displayPrice)}</span>
+            <span className={styles.stickyPrice}>
+              {selectedOption?.price_from ? 'от ' : ''}
+              {formatPrice(displayPrice)}
+            </span>
           </div>
           <button
             type="button"

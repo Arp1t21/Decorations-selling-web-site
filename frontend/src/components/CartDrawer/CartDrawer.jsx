@@ -100,7 +100,10 @@ function CartDrawer() {
                         {product.name}
                       </Link>
                       {option && <span className={styles.option}>{option.label}</span>}
-                      <span className={styles.price}>{formatPrice(cartItemPrice(item))}</span>
+                      <span className={styles.price}>
+                        {option?.price_from ? 'от ' : ''}
+                        {formatPrice(cartItemPrice(item))}
+                      </span>
                       <div className={styles.row}>
                         <div className={styles.qty}>
                           <button

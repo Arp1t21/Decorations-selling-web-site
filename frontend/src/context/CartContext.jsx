@@ -36,7 +36,11 @@ function readStoredCart() {
         ...item,
         option:
           item.option && typeof item.option.label === 'string' && Number.isFinite(Number(item.option.price))
-            ? { label: item.option.label, price: Math.round(Number(item.option.price)) }
+            ? {
+                label: item.option.label,
+                price: Math.round(Number(item.option.price)),
+                ...(item.option.price_from ? { price_from: true } : {}),
+              }
             : null,
         product: {
           ...item.product,
@@ -69,7 +73,9 @@ export function CartProvider({ children }) {
       return false;
     }
     const delta = Math.max(1, Math.min(100, Number(quantity) || 1));
-    const chosen = option ? { label: option.label, price: option.price } : null;
+    const chosen = option
+      ? { label: option.label, price: option.price, ...(option.price_from ? { price_from: true } : {}) }
+      : null;
     const key = `${product.id}::${chosen?.label || ''}`;
 
     setCartItems((prev) => {

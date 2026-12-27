@@ -316,15 +316,15 @@ INITIAL_PRODUCTS = [
         ],
     },
     {
-        "name": "Серьги-сердца с гранёным камнем",
-        "price": 150000,
+        "name": "Серьги-пусеты с агатом и сердцами из горного хрусталя",
+        "price": 45000,
         "category": "СЕРЬГИ",
         "collection": "БАЗОВАЯ",
-        "material": None,
-        "description": "Серьги с квадратным гранёным камнем и прозрачной подвеской-сердцем в обрамлении мелких сияющих камней. Два цвета на выбор — голубой и чёрный.",
+        "material": "Натуральный агат, горный хрусталь, фианиты",
+        "description": "Эффектный акцент в вашем образе. Серьги-пусеты с натуральным агатом — в глубоком чёрном или насыщенном голубом оттенке — дополнены воздушными подвесками-сердцами из прозрачного горного хрусталя в инкрустации сияющими фианитами.",
         "options": [
-            {"label": "Голубые", "price": 150000, "image": "/products/heart-drop-earrings-blue.jpg"},
-            {"label": "Чёрные", "price": 150000, "image": "/products/heart-drop-earrings-black.jpg"},
+            {"label": "Голубой агат", "price": 45000, "image": "/products/heart-drop-earrings-blue.jpg"},
+            {"label": "Чёрный агат", "price": 45000, "image": "/products/heart-drop-earrings-black.jpg"},
         ],
         "image": "/products/heart-drop-earrings-1.jpg",
         "images": [
@@ -334,12 +334,12 @@ INITIAL_PRODUCTS = [
         ],
     },
     {
-        "name": "Серьги-пусеты с красным сердцем",
+        "name": "Серьги-пусеты с лабораторным рубином",
         "price": 150000,
         "category": "СЕРЬГИ",
         "collection": "БАЗОВАЯ",
-        "material": None,
-        "description": "Пусеты с ярко-красным гранёным камнем в форме сердца в гладкой серебристой оправе. Верх сердца украшен россыпью мелких прозрачных камней.",
+        "material": "Лабораторный рубин, муассаниты",
+        "description": "Ваша точка притяжения и символ любви. Идеально чистый лабораторный рубин глубокого оттенка в огранке «сердце» — без единого дефекта внутри. Сияющая корона из муассанитов премиум-качества добавляет ослепительный блеск при каждом движении. Украшение-талисман для тех, кто выбирает лучшее.",
         "image": "/products/red-heart-studs-1.jpg",
         "images": [
             "/products/red-heart-studs-1.jpg",
@@ -347,31 +347,46 @@ INITIAL_PRODUCTS = [
         ],
     },
     {
-        "name": "Сет: колье-цепь, нити из бусин и кольцо",
-        "price": 150000,
+        "name": "Сет из гематита и малахита с цепью и кольцом",
+        "price": 180000,
         "category": "КОЛЬЕ",
         "collection": "БАЗОВАЯ",
-        "material": None,
-        "description": "Многослойный сет в золотистых тонах: крупная фактурная цепь, нити из гранёных золотистых и зелёных бусин и кольцо с мягкими волнистыми гранями. Украшения можно носить вместе, создавая объёмный многослойный образ, или по отдельности.",
+        "material": "Гематит, малахит",
+        "description": "Искусство многослойности: переливы золотистого гематита двух фактур, глубокий изумрудный малахит (гладкий шар, 2 мм) и акцентная фактурная цепь, дополненная кольцом. Готовый статусный ансамбль, где каждый элемент самодостаточен — любое украшение из сета можно приобрести отдельно.",
+        "options": [
+            {"label": "Комплект", "price": 180000, "image": "/products/gold-layered-set-1.jpg"},
+            {"label": "Колье из малахита", "price": 65000, "image": "/products/gold-layered-set-2.jpg"},
+            {"label": "Колье из гематита, гранёное", "price": 35000, "image": "/products/gold-layered-set-2.jpg"},
+            {"label": "Колье из гематита, кубики", "price": 35000, "image": "/products/gold-layered-set-2.jpg"},
+            {"label": "Цепь", "price": 55000, "image": "/products/gold-layered-set-3.jpg"},
+            {"label": "Кольцо", "price": 30000, "image": "/products/gold-layered-set-ring.jpg"},
+        ],
         "image": "/products/gold-layered-set-1.jpg",
         "images": [
             "/products/gold-layered-set-1.jpg",
             "/products/gold-layered-set-2.jpg",
             "/products/gold-layered-set-3.jpg",
+            "/products/gold-layered-set-ring.jpg",
         ],
     },
     {
-        "name": "Комплект: красное колье и серьги с бахромой",
-        "price": 150000,
+        "name": "Сет из коралла: колье и серьги",
+        "price": 260000,
         "category": "КОЛЬЕ",
         "collection": "БАЗОВАЯ",
-        "material": None,
-        "description": "Колье из мелких гранёных красных бусин, к центру они становятся крупнее и чередуются с золотистыми рифлёными бусинами. В пару — длинные серьги с красной бусиной в золотистой рамке и струящейся бахромой из цепочек.",
+        "material": "Натуральный коралл",
+        "description": "Магия красного и сияние золота — сет, который притягивает взгляды. Колье: натуральный коралл в ювелирной огранке двух размеров (2 мм и 3,5 мм) + удлиняющая цепочка для регулировки идеальной длины. Серьги: лёгкие, подвижные, на надёжном английском замке, с акцентным гладким шаром коралла (6 мм). Выразительная классика в современном прочтении. Безупречный выбор для особого вечера и яркий акцент на каждый день. Колье можно подобрать индивидуально в классическом варианте — от 70 000 ₸; при заказе обязательно напишите в комментарии «индивидуальный подбор».",
+        "options": [
+            {"label": "Колье", "price": 260000, "image": "/products/red-fringe-set-1.jpg"},
+            {"label": "Серьги", "price": 55000, "image": "/products/red-fringe-set-earrings.jpg"},
+            {"label": "Колье — индивидуальный подбор", "price": 70000, "price_from": True, "image": "/products/red-fringe-set-1.jpg"},
+        ],
         "image": "/products/red-fringe-set-1.jpg",
         "images": [
             "/products/red-fringe-set-1.jpg",
             "/products/red-fringe-set-2.jpg",
             "/products/red-fringe-set-3.jpg",
+            "/products/red-fringe-set-earrings.jpg",
         ],
     },
     {
@@ -715,6 +730,45 @@ async def _fix_photos_v2(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку обновления фото: {exc}")
 
 
+# Описания и цены от владельца для изделий, добавленных с временной ценой (27.12.2026).
+_OWNER_DETAILS_V3_MARKER = UPLOAD_ROOT / ".owner_details_v3_done"
+_OWNER_DETAILS_V3 = {
+    "Серьги-сердца с гранёным камнем": "Серьги-пусеты с агатом и сердцами из горного хрусталя",
+    "Серьги-пусеты с красным сердцем": "Серьги-пусеты с лабораторным рубином",
+    "Сет: колье-цепь, нити из бусин и кольцо": "Сет из гематита и малахита с цепью и кольцом",
+    "Комплект: красное колье и серьги с бахромой": "Сет из коралла: колье и серьги",
+}
+
+
+async def _apply_owner_details(db: AsyncSession, mapping: dict, marker) -> None:
+    if marker.exists():
+        return
+    by_name = {p["name"]: p for p in INITIAL_PRODUCTS}
+    changed = 0
+    for old_name, new_name in mapping.items():
+        data = by_name[new_name]
+        result = await db.execute(select(Product).where(Product.name == old_name))
+        for product in result.scalars().all():
+            product.name = new_name
+            product.price = data["price"]
+            product.material = data.get("material")
+            product.description = data["description"]
+            product.old_price = None
+            product.discount_percent = None
+            product.images = data["images"]
+            product.image = data["image"]
+            product.options = data.get("options") or []
+            changed += 1
+    if changed:
+        await db.commit()
+        logger.info(f"Обновлены описания и цены изделий: {changed}")
+    try:
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку обновления описаний: {exc}")
+
+
 async def _add_new_products(db: AsyncSession) -> None:
     for item, marker in _NEW_PRODUCTS:
         if marker.exists():
@@ -899,3 +953,4 @@ async def seed_data(db: AsyncSession):
     await _update_product_details(db)
     await _remove_products(db)
     await _fix_photos_v2(db)
+    await _apply_owner_details(db, _OWNER_DETAILS_V3, _OWNER_DETAILS_V3_MARKER)

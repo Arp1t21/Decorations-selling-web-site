@@ -143,6 +143,7 @@ class ProductOption(BaseModel):
     price: int = Field(..., gt=0)
     # Фото этого варианта: при выборе галерея показывает его первым
     image: Optional[str] = Field(default=None, max_length=500)
+    price_from: bool = False
 
     @field_validator("image")
     @classmethod
