@@ -26,6 +26,9 @@ function FilterDrawer({
   priceMin,
   priceMax,
   onPriceChange,
+  stones = [],
+  selectedStones = [],
+  onStoneToggle,
   collections,
   selectedCollections,
   onCollectionToggle,
@@ -156,6 +159,27 @@ function FilterDrawer({
                   />
                 </label>
               </div>
+            </section>
+          )}
+
+          {stones.length > 0 && (
+            <section className={styles.group}>
+              <h3 className={styles.groupTitle}>Камень</h3>
+              <ul className={styles.checks}>
+                {stones.map((st) => (
+                  <li key={st.key}>
+                    <label className={styles.check}>
+                      <input
+                        type="checkbox"
+                        checked={selectedStones.includes(st.key)}
+                        onChange={() => onStoneToggle(st.key)}
+                      />
+                      <span className={styles.box} aria-hidden="true" />
+                      <span>{st.title}</span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
 

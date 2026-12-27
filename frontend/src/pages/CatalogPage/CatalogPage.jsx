@@ -5,6 +5,7 @@ import { fetchProducts } from '../../services/api';
 import { categories, collections } from '../../data/products';
 import CatalogCard from '../../components/CatalogCard/CatalogCard';
 import FilterDrawer from './FilterDrawer';
+import { STONES, hasStone, normalizeText, stoneFromQuery } from '../../utils/stones';
 import ProductFigure from '../../components/ProductFigure/ProductFigure';
 import { setItemsOf, newArrivals } from '../../utils/useStorefront';
 import styles from './CatalogPage.module.css';
@@ -71,6 +72,9 @@ const CatalogPage = () => {
   const priceMin = Number(searchParams.get('price_min')) || null;
   const priceMax = Number(searchParams.get('price_max')) || null;
   const inStockOnly = searchParams.get('in_stock') === '1';
+  const stoneParam = searchParams.get('stone') || '';
+
+  const selectedStones = useMemo(() => (stoneParam ? stoneParam.split(',').filter(Boolean) : []), [stoneParam]);
 
   const selectedCollections = useMemo(
     () => (collectionParam ? collectionParam.split(',').filter(Boolean) : []),
@@ -169,16 +173,27 @@ const CatalogPage = () => {
     }
 
     if (q) {
+      // Название камня ищем по всем его формам («бирюза» найдёт «с бирюзой»), остальное — по тексту
+      const stone = stoneFromQuery(q);
+      const nq = normalizeText(q);
       result = result.filter((p) =>
-        [p.name, p.material, p.description, p.collection, p.category]
-          .filter(Boolean)
-          .join(' ')
-          .toLowerCase()
-          .includes(q)
+        stone
+          ? hasStone(p, stone.key)
+          : normalizeText([p.name, p.material, p.description, p.collection, p.category].filter(Boolean).join(' ')).includes(nq)
       );
     }
     return result;
   }, [productsList, categoryQuery, searchQuery]);
+
+  // Камни, которые есть в текущем разделе — только их предлагаем в фильтре
+  const availableStones = useMemo(
+    () => STONES.filter((st) => scopedProducts.some((p) => hasStone(p, st.key))),
+    [scopedProducts]
+  );
+  const toggleStone = (key) => {
+    const next = selectedStones.includes(key) ? selectedStones.filter((k) => k !== key) : [...selectedStones, key];
+    setParams({ stone: next.join(',') });
+  };
 
   const priceBounds = useMemo(() => {
     if (scopedProducts.length === 0) return [0, 0];
@@ -191,6 +206,9 @@ const CatalogPage = () => {
 
     if (selectedCollections.length > 0) {
       result = result.filter((p) => selectedCollections.includes(p.collection));
+    }
+    if (selectedStones.length > 0) {
+      result = result.filter((p) => selectedStones.some((k) => hasStone(p, k)));
     }
     if (priceMin !== null) result = result.filter((p) => p.price >= priceMin);
     if (priceMax !== null) result = result.filter((p) => p.price <= priceMax);
@@ -207,13 +225,13 @@ const CatalogPage = () => {
       result = [...result].sort((a, b) => a.price - b.price);
     }
     return result;
-  }, [scopedProducts, selectedCollections, priceMin, priceMax, inStockOnly, sortOrder, categoryQuery]);
+  }, [scopedProducts, selectedCollections, selectedStones, priceMin, priceMax, inStockOnly, sortOrder, categoryQuery]);
 
   const activeFilterCount =
-    selectedCollections.length + (priceMin !== null || priceMax !== null ? 1 : 0) + (inStockOnly ? 1 : 0);
+    selectedCollections.length + selectedStones.length + (priceMin !== null || priceMax !== null ? 1 : 0) + (inStockOnly ? 1 : 0);
 
   const resetFilters = () =>
-    setParams({ collection: null, price_min: null, price_max: null, in_stock: null });
+    setParams({ collection: null, stone: null, price_min: null, price_max: null, in_stock: null });
 
   const pickCategory = (cat) => {
     setMenu(null);
@@ -373,6 +391,26 @@ const CatalogPage = () => {
             </button>
           </div>
         )}
+
+        {/* Быстрый выбор камня: под поиском или когда камень уже выбран */}
+        {(searchOpen || selectedStones.length > 0) && availableStones.length > 0 && (
+          <div className={styles.stoneRow} role="group" aria-label="Камень">
+            <span className={styles.stoneLabel}>Камень</span>
+            <div className={styles.stoneChips}>
+              {availableStones.map((st) => (
+                <button
+                  key={st.key}
+                  type="button"
+                  className={`${styles.stoneChip} ${selectedStones.includes(st.key) ? styles.stoneChipOn : ''}`}
+                  aria-pressed={selectedStones.includes(st.key)}
+                  onClick={() => toggleStone(st.key)}
+                >
+                  {st.title}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {loading ? (
@@ -478,6 +516,9 @@ const CatalogPage = () => {
             price_max: max !== null && max < priceBounds[1] ? max : null,
           })
         }
+        stones={availableStones}
+        selectedStones={selectedStones}
+        onStoneToggle={toggleStone}
         collections={availableCollections}
         selectedCollections={selectedCollections}
         onCollectionToggle={(col) => {

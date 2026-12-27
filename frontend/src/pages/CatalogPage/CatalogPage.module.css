@@ -288,6 +288,81 @@
   border-top: 1px solid var(--line);
 }
 
+/* Камни: тонкие «пилюли» в одну строку, на телефоне листаются пальцем */
+.stoneRow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0.85rem var(--gutter);
+  border-top: 1px solid var(--line);
+}
+
+.stoneLabel {
+  flex: none;
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--warm-gray);
+}
+
+.stoneChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.stoneChip {
+  padding: 0.38rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  line-height: 1.2;
+  color: var(--espresso-soft);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 200ms ease, background-color 200ms ease, color 200ms ease, transform 140ms var(--ease-out);
+}
+
+.stoneChip:active {
+  transform: scale(0.96);
+}
+
+.stoneChipOn {
+  border-color: var(--espresso);
+  background: var(--espresso);
+  color: var(--ivory);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stoneChip:not(.stoneChipOn):hover {
+    border-color: var(--champagne-deep);
+    color: var(--espresso);
+  }
+}
+
+@media (max-width: 767px) {
+  .stoneRow {
+    padding-right: 0;
+  }
+
+  .stoneChips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-right: var(--gutter);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .stoneChips::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 .searchIcon {
   flex: none;
   color: var(--warm-gray);
