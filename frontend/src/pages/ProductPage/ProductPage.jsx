@@ -909,7 +909,7 @@ const ProductPage = () => {
                       value={editMaterial}
                       onChange={(e) => setEditMaterial(e.target.value)}
                       className={styles.inlineTextInput}
-                      placeholder="Напр.: Малахит, позолота 18K"
+                      placeholder="Напр.: Малахит, гематит"
                     />
                   </div>
                   <div className={styles.editSubGroup}>
@@ -1106,7 +1106,7 @@ const ProductPage = () => {
 
               <p className={styles.description}>
                 {product.description ||
-                  'Украшение ручной работы из натуральных камней с позолоченной фурнитурой.'}
+                  'Украшение ручной работы из натуральных камней.'}
               </p>
 
               {/* Нет в наличии — дата поступления */}
@@ -1260,7 +1260,7 @@ const ProductPage = () => {
                       <>
                         <p>
                           Надевайте украшение после духов и крема, снимайте перед душем, бассейном и спортом. Вода и
-                          косметика тускнят камни и позолоту.
+                          косметика тускнят камни и фурнитуру.
                         </p>
                         <p>
                           Храните отдельно от других украшений, в мешочке или футляре, и протирайте мягкой сухой
