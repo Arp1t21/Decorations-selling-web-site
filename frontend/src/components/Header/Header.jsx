@@ -5,7 +5,7 @@ import { useCart } from '../../context/CartContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useAuth } from '../../context/AuthContext';
 import { categories as allCategories } from '../../data/products';
-import { useStorefrontProducts, categoryTitle, cardSrc } from '../../utils/useStorefront';
+import { useStorefrontProducts, categoryTitle, cardSrc, setItemsOf } from '../../utils/useStorefront';
 import aruStoneLogo from '../../assets/aru-stone-logo.svg';
 import styles from './Header.module.css';
 
@@ -75,7 +75,7 @@ function Header() {
 
   // В меню показываем только разделы, где есть украшения
   const jewelry = products.filter((p) => p.category !== 'СЕРТИФИКАТЫ');
-  const present = new Set(products.map((p) => p.category));
+  const present = new Set([...products, ...setItemsOf(products)].map((p) => p.category));
   const menuCategories = allCategories.filter(
     (c) => c !== 'НОВИНКИ' && c !== 'СЕРТИФИКАТЫ' && present.has(c)
   );

@@ -189,9 +189,12 @@ const ProductPage = () => {
     };
   }, [product]);
 
-  // Другой товар — снова первый вариант (обычно «Комплект»)
+  // Другой товар — снова первый вариант (обычно «Комплект»); из раздела каталога
+  // можно прийти сразу к изделию комплекта: /product/25?option=Колье
+  const optionFromUrl = searchParams.get('option');
   useEffect(() => {
-    setOptionLabel(null);
+    setOptionLabel(optionFromUrl || null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product?.id]);
 
   // Синхронизация флага edit из URL строго при наличии прав администратора
@@ -463,7 +466,8 @@ const ProductPage = () => {
         extra_details: editExtraDetails.trim() || null,
         options: textToOptions(editOptions).map((o) => {
           const prev = (product.options || []).find((p) => p.label === o.label);
-          return prev?.image ? { ...o, image: prev.image } : o;
+          // фото, раздел и название изделия сохраняются — меняются только название варианта и цена
+          return prev ? { ...prev, ...o } : o;
         }),
         old_price: numOldPrice,
         discount_percent: numDiscount,
@@ -1045,7 +1049,14 @@ const ProductPage = () => {
                ОБЫЧНЫЙ ВИД СТРАНИЦЫ ТОВАРА ДЛЯ ПОКУПАТЕЛЕЙ
                ======================================================== */
             <>
-              <h1 className={styles.productName}>{product.name}</h1>
+              <h1 className={styles.productName}>
+                {optionLabel && selectedOption?.title ? selectedOption.title : product.name}
+              </h1>
+              {optionLabel && selectedOption?.title && (
+                <button type="button" className={styles.fromSetLink} onClick={() => setOptionLabel(null)}>
+                  Из комплекта «{product.name}»
+                </button>
+              )}
 
               {/* Цена (со скидкой, если она есть) */}
               <div className={styles.priceContainer}>

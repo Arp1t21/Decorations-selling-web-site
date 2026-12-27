@@ -6,6 +6,7 @@ import { categories, collections } from '../../data/products';
 import CatalogCard from '../../components/CatalogCard/CatalogCard';
 import FilterDrawer from './FilterDrawer';
 import ProductFigure from '../../components/ProductFigure/ProductFigure';
+import { setItemsOf } from '../../utils/useStorefront';
 import styles from './CatalogPage.module.css';
 
 const SORTS = [
@@ -158,7 +159,8 @@ const CatalogPage = () => {
       // Сертификаты показываются только в своём разделе (и находятся через поиск)
       if (!q) result = result.filter((p) => p.category !== 'СЕРТИФИКАТЫ');
     } else {
-      result = result.filter((p) => p.category === categoryQuery);
+      // В разделе — свои изделия и изделия из комплектов (колье из комплекта — в «Колье» и т.д.)
+      result = [...result, ...setItemsOf(result)].filter((p) => p.category === categoryQuery);
     }
 
     if (q) {
@@ -233,7 +235,7 @@ const CatalogPage = () => {
 
   // Разделы, в которых есть изделия — только они попадают в навигацию
   const presentCategories = CATEGORY_OPTIONS.filter(
-    (c) => c === 'Все' || productsList.some((p) => p.category === c)
+    (c) => c === 'Все' || productsList.some((p) => p.category === c) || setItemsOf(productsList).some((p) => p.category === c)
   );
 
   // Журнальная раскладка: крупное изделие + четыре рядом, вставка, остальные
@@ -377,7 +379,7 @@ const CatalogPage = () => {
             <div className={styles.spread}>
               {spread.map((product, i) => (
                 <div
-                  key={product.id}
+                  key={product.listKey || product.id}
                   className={i === 0 ? styles.feature : undefined}
                   data-reveal
                   style={{ '--reveal-delay': `${i * 80}ms` }}
@@ -416,7 +418,7 @@ const CatalogPage = () => {
               })()}
             >
               {rest.map((product, i) => (
-                <div key={product.id} data-reveal style={{ '--reveal-delay': `${(i % 4) * 70}ms` }}>
+                <div key={product.listKey || product.id} data-reveal style={{ '--reveal-delay': `${(i % 4) * 70}ms` }}>
                   <CatalogCard product={product} />
                 </div>
               ))}

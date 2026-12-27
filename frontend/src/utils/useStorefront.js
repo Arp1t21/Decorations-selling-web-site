@@ -58,3 +58,28 @@ export const productSrcSet = (src) => {
   const base = src.replace(/\.jpg$/, '');
   return `${base}-card.jpg 900w, ${base}-lg.jpg 1500w, ${src} 3000w`;
 };
+
+// Изделия из комплектов: каждое (колье, серьги, подвеска…) показывается ещё и в своём разделе.
+// Карточка ведёт на страницу комплекта с уже выбранным изделием (?option=…).
+export const setItemsOf = (products) =>
+  (products || []).flatMap((p) =>
+    (Array.isArray(p.options) ? p.options : [])
+      .filter((o) => o.category && o.title)
+      .map((o) => ({
+        ...p,
+        name: o.title,
+        price: o.price,
+        old_price: null,
+        discount_percent: null,
+        category: o.category,
+        image: o.image || p.image,
+        images: [o.image || p.image, p.image].filter(Boolean),
+        options: [],
+        setOption: o.label,
+        setName: p.name,
+        listKey: `${p.id}::${o.label}`,
+      }))
+  );
+
+// Товары для разделов каталога: свои изделия раздела + изделия из комплектов этого раздела
+export const withSetItems = (products) => [...(products || []), ...setItemsOf(products)];

@@ -2077,3 +2077,24 @@
     transform: none;
   }
 }
+
+/* Ссылка «Из комплекта …» под названием изделия из комплекта */
+.fromSetLink {
+  display: inline-block;
+  margin-top: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--warm-gray);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fromSetLink:hover {
+    color: var(--espresso);
+  }
+}

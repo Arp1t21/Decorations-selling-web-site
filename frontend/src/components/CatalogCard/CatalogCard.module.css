@@ -309,3 +309,12 @@
     font-size: 1.3rem;
   }
 }
+
+/* Изделие из комплекта в своём разделе */
+.fromSet {
+  margin: 0.15rem 0 0;
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--warm-gray);
+}

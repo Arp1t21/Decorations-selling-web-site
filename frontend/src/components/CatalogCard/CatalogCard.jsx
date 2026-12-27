@@ -30,7 +30,9 @@ function CatalogCard({ product, variant }) {
   const isOutOfStock = product.in_stock === false;
   const hasDiscount = Boolean(product.old_price && product.old_price > product.price);
   const fav = isFavorite(product.id);
-  const url = `/product/${product.id}`;
+  const url = product.setOption
+    ? `/product/${product.id}?option=${encodeURIComponent(product.setOption)}`
+    : `/product/${product.id}`;
 
   const onTrackScroll = (e) => {
     const el = e.currentTarget;
@@ -112,6 +114,7 @@ function CatalogCard({ product, variant }) {
 
       <Link to={url} className={styles.info}>
         <h3 className={styles.name}>{product.name}</h3>
+        {product.setName && <p className={styles.fromSet}>Из комплекта</p>}
         <div className={styles.priceRow}>
           <span className={`${styles.price} ${hasDiscount ? styles.priceSale : ''}`}>
             {formatProductPrice(product)}

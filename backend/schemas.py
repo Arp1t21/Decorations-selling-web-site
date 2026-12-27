@@ -144,6 +144,8 @@ class ProductOption(BaseModel):
     # Фото этого варианта: при выборе галерея показывает его первым
     image: Optional[str] = Field(default=None, max_length=500)
     price_from: bool = False
+    category: Optional[str] = Field(default=None, max_length=100)
+    title: Optional[str] = Field(default=None, max_length=200)
 
     @field_validator("image")
     @classmethod
