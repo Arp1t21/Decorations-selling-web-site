@@ -243,6 +243,62 @@ INITIAL_PRODUCTS = [
             "/products/sapphire-ring-2.jpg",
         ],
     },
+    {
+        "name": "Комплект из пренита с подвеской-сердцем",
+        "price": 210000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": "Натуральный пренит, чёрные фианиты",
+        "description": "Эксклюзивный комплект из натурального пренита с плавной растяжкой цвета от тёмных природных тонов к светлым. Изящные серьги и подвеска-сердце с россыпью чёрных фианитов завершают образ, придавая ему утончённый контраст и статусное звучание.",
+        "image": "/products/prehnite-heart-set-1.jpg",
+        "images": [
+            "/products/prehnite-heart-set-1.jpg",
+            "/products/prehnite-heart-set-2.jpg",
+            "/products/prehnite-heart-set-3.jpg",
+        ],
+    },
+    {
+        "name": "Комплект из розового кварца и горного хрусталя",
+        "price": 250000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": "Розовый кварц, горный хрусталь, фианиты",
+        "description": "Утончённый дуэт природного розового кварца и прозрачного горного хрусталя в ювелирной огранке. Два колье, трёхрядный браслет и серьги-пусеты с подвесками-сердцами в обрамлении сияющих фианитов создают эффект «живого» света. Пудровое тепло кварца и ледяная чистота хрусталя безупречно дополняют друг друга, рождая деликатный, благородный блик на коже. В комплекте — специальная стоимость; каждое украшение можно купить и отдельно.",
+        "options": [
+            {"label": "Комплект", "price": 250000},
+            {"label": "Колье из розового кварца", "price": 85000},
+            {"label": "Колье из горного хрусталя", "price": 65000},
+            {"label": "Серьги", "price": 45000},
+            {"label": "Браслет", "price": 95000},
+        ],
+        "image": "/products/rose-quartz-crystal-set-1.jpg",
+        "images": [
+            "/products/rose-quartz-crystal-set-1.jpg",
+            "/products/rose-quartz-crystal-set-2.jpg",
+            "/products/rose-quartz-crystal-set-3.jpg",
+        ],
+    },
+    {
+        "name": "Комплект из изумруда и аметиста",
+        "price": 230000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": "Изумруд (Африка), аметист, горный хрусталь, фианиты",
+        "description": "Идеальный дуэт цвета: фактурный изумруд (куб 3 мм) и сияющий аметист ювелирной огранки (3 мм). В сете — двухрядное колье, пусеты с аметистом и подвески из чистого горного хрусталя в сиянии фианитов. Изумруд — африканский. В комплекте — специальная стоимость; каждое украшение можно купить и отдельно.",
+        "options": [
+            {"label": "Комплект", "price": 230000},
+            {"label": "Колье из изумруда", "price": 150000},
+            {"label": "Колье из аметиста", "price": 70000},
+            {"label": "Серьги", "price": 45000},
+        ],
+        "image": "/products/emerald-amethyst-set-1.jpg",
+        "images": [
+            "/products/emerald-amethyst-set-1.jpg",
+            "/products/emerald-amethyst-set-2.jpg",
+            "/products/emerald-amethyst-set-3.jpg",
+            "/products/emerald-amethyst-set-4.jpg",
+        ],
+    },
 ]
 
 # Подарочные сертификаты: фирменные картинки лежат во frontend/public/certificates
@@ -343,6 +399,9 @@ _CHOKER_GREEN = INITIAL_PRODUCTS[13]
 _CHOKER_BLUE = INITIAL_PRODUCTS[14]
 _AGATE_SET = INITIAL_PRODUCTS[15]
 _SAPPHIRE_RING = INITIAL_PRODUCTS[16]
+_PREHNITE_SET = INITIAL_PRODUCTS[17]
+_ROSE_QUARTZ_SET = INITIAL_PRODUCTS[18]
+_EMERALD_AMETHYST_SET = INITIAL_PRODUCTS[19]
 # Настоящие украшения магазина: их не трогает удаление демо-товаров.
 _REAL_PRODUCT_NAMES = [p["name"] for p in INITIAL_PRODUCTS if p["category"] != "СЕРТИФИКАТЫ"]
 
@@ -471,6 +530,9 @@ _NEW_PRODUCTS = [
     (_CHOKER_BLUE, UPLOAD_ROOT / ".spinel_choker_blue_v1_done"),
     (_AGATE_SET, UPLOAD_ROOT / ".bordeaux_agate_set_v1_done"),
     (_SAPPHIRE_RING, UPLOAD_ROOT / ".sapphire_ring_v1_done"),
+    (_PREHNITE_SET, UPLOAD_ROOT / ".prehnite_heart_set_v1_done"),
+    (_ROSE_QUARTZ_SET, UPLOAD_ROOT / ".rose_quartz_crystal_set_v1_done"),
+    (_EMERALD_AMETHYST_SET, UPLOAD_ROOT / ".emerald_amethyst_set_v1_done"),
 ]
 
 

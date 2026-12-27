@@ -1059,7 +1059,13 @@ const ProductPage = () => {
               {product.material && <p className={styles.materialLine}>{product.material}</p>}
 
               {productOptions.length > 1 && !isOutOfStock && (
-                <div className={styles.options} role="radiogroup" aria-label="Что купить">
+                <div
+                  className={`${styles.options} ${
+                    productOptions.length > 4 || productOptions.some((o) => o.label.length > 12) ? styles.optionsWide : ''
+                  }`}
+                  role="radiogroup"
+                  aria-label="Что купить"
+                >
                   {productOptions.map((opt) => {
                     const active = selectedOption?.label === opt.label;
                     return (
