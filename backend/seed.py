@@ -616,6 +616,38 @@ INITIAL_PRODUCTS = [
             "/products/crazy-agate-set-3.jpg",
             "/products/crazy-agate-set-2.jpg",
             "/products/crazy-agate-set-4.jpg",
+            "/products/crazy-agate-set-5.jpg",
+            "/products/crazy-agate-set-6.jpg",
+        ],
+    },
+    {
+        "name": "Комплект из аметиста: колье, сотуар и подвеска-сердце",
+        "price": 150000,
+        "category": "КОМПЛЕКТЫ",
+        "collection": "БАЗОВАЯ",
+        "material": "Натуральный аметист",
+        "description": "Колье из мелкого гранёного аметиста насыщенного фиолетового оттенка, длинный сотуар-цепь с гранёными бусинами аметиста и тонкая цепочка с подвеской-сердцем из крупного аметиста в ажурной закрепке. Украшения можно носить вместе, создавая многослойный образ, или по отдельности.",
+        "image": "/products/amethyst-heart-set-1.jpg",
+        "images": [
+            "/products/amethyst-heart-set-1.jpg",
+            "/products/amethyst-heart-set-2.jpg",
+            "/products/amethyst-heart-set-3.jpg",
+            "/products/amethyst-heart-set-4.jpg",
+            "/products/amethyst-heart-set-5.jpg",
+        ],
+    },
+    {
+        "name": "Комплект с бирюзой и малахитом: колье и сотуар",
+        "price": 150000,
+        "category": "КОМПЛЕКТЫ",
+        "collection": "БАЗОВАЯ",
+        "material": "Бирюза, малахит",
+        "description": "Колье из мелкой гранёной бирюзы и длинный сотуар на тонкой цепочке с крупными гранёными бусинами бирюзы, вставками малахита и ажурными медальонами. Сотуар можно носить одной длинной нитью или вместе с колье.",
+        "image": "/products/turquoise-malachite-set-1.jpg",
+        "images": [
+            "/products/turquoise-malachite-set-1.jpg",
+            "/products/turquoise-malachite-set-2.jpg",
+            "/products/turquoise-malachite-set-3.jpg",
         ],
     },
 ]
@@ -722,7 +754,7 @@ _PREHNITE_SET = INITIAL_PRODUCTS[17]
 _ROSE_QUARTZ_SET = INITIAL_PRODUCTS[18]
 _EMERALD_AMETHYST_SET = INITIAL_PRODUCTS[19]
 _PLACEHOLDER_PRODUCTS = INITIAL_PRODUCTS[20:28]  # цены и описания уточняются у владельца
-_BATCH_DEC27B = [p for p in INITIAL_PRODUCTS if p["name"] in ['Слейв-браслет с авантюрином и бирюзой', 'Многослойный комплект в оттенках зелёного с кианитом, изумрудами, пренитом и нефритом', 'Браслет из изумруда', 'Двойная цепочка с изумрудом', 'Серьги-кисти с изумрудом', 'Классический комплект-трансформер с нефритом', 'Комплект из сиреневых камней', 'Колье из сиреневых камней с подвеской-солнцем', 'Комплект с кружевным агатом: колье и браслет']]
+_BATCH_DEC27B = [p for p in INITIAL_PRODUCTS if p["name"] in ['Слейв-браслет с авантюрином и бирюзой', 'Многослойный комплект в оттенках зелёного с кианитом, изумрудами, пренитом и нефритом', 'Браслет из изумруда', 'Двойная цепочка с изумрудом', 'Серьги-кисти с изумрудом', 'Классический комплект-трансформер с нефритом', 'Комплект из сиреневых камней', 'Колье из сиреневых камней с подвеской-солнцем', 'Комплект с кружевным агатом: колье и браслет', 'Комплект из аметиста: колье, сотуар и подвеска-сердце', 'Комплект с бирюзой и малахитом: колье и сотуар']]
 # Настоящие украшения магазина: их не трогает удаление демо-товаров.
 _REAL_PRODUCT_NAMES = [p["name"] for p in INITIAL_PRODUCTS if p["category"] != "СЕРТИФИКАТЫ"]
 
@@ -1258,6 +1290,24 @@ async def _add_lavender_photos(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
 
+_AGATE_PHOTOS_MARKER = UPLOAD_ROOT / ".crazy_agate_photos_v1_done"
+
+
+async def _add_agate_photos(db: AsyncSession) -> None:
+    if _AGATE_PHOTOS_MARKER.exists():
+        return
+    data = next(p for p in INITIAL_PRODUCTS if p["name"] == "Комплект с кружевным агатом: колье и браслет")
+    for product in (await db.execute(select(Product).where(Product.name == data["name"]))).scalars().all():
+        images = list(product.images)
+        product.images = (images + [u for u in data["images"] if u not in images])[:10]
+    await db.commit()
+    try:
+        _AGATE_PHOTOS_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _AGATE_PHOTOS_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 _OPTION_PHOTOS_V2_MARKERS = {
     name: UPLOAD_ROOT / f".option_photos_v2_{i}_done"
     for i, name in enumerate([
@@ -1585,3 +1635,4 @@ async def seed_data(db: AsyncSession):
     await _apply_green_set_prices(db)
     await _merge_nephrite_set(db)
     await _add_lavender_photos(db)
+    await _add_agate_photos(db)
