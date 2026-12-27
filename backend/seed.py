@@ -452,7 +452,7 @@ INITIAL_PRODUCTS = [
         "description": "Коллекция «Шанырак». Авторская ручная работа и натуральный гранат высшего класса ААА в ювелирной фасетной огранке — каждый кристалл вспыхивает глубоким винным сиянием при малейшем движении. Пышные серьги-кисти и кулон с фирменными концевиками созданы с выверенной эргономикой: продуманная длина дарит абсолютный комфорт в течение всего дня. Вечная классика, которая безупречно вписывается в любую палитру вашего гардероба.",
         "options": [
             {"label": "Комплект", "price": 550000, "image": "/products/bordeaux-tassel-set-1.jpg"},
-            {"label": "Колье", "price": 250000, "image": "/products/bordeaux-tassel-set-necklace-v2.jpg"},
+            {"label": "Колье", "price": 250000, "image": "/products/bordeaux-tassel-set-necklace-v3.jpg"},
             {"label": "Серьги", "price": 200000, "image": "/products/bordeaux-tassel-set-earrings.jpg"},
             {"label": "Подвеска", "price": 100000, "image": "/products/bordeaux-tassel-set-pendant-v2.jpg"},
         ],
@@ -463,7 +463,7 @@ INITIAL_PRODUCTS = [
             "/products/bordeaux-tassel-set-3.jpg",
             "/products/bordeaux-tassel-set-earrings.jpg",
             "/products/bordeaux-tassel-set-pendant-v2.jpg",
-            "/products/bordeaux-tassel-set-necklace-v2.jpg",
+            "/products/bordeaux-tassel-set-necklace-v3.jpg",
         ],
     },
 ]
@@ -917,6 +917,27 @@ async def _apply_recrop_v2(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку новых кадров: {exc}")
 
 
+_RECROP_V3_MARKER = UPLOAD_ROOT / ".recrop_v3_done"
+
+
+async def _apply_recrop_v3(db: AsyncSession) -> None:
+    if _RECROP_V3_MARKER.exists():
+        return
+    old, new = "/products/bordeaux-tassel-set-necklace-v2.jpg", "/products/bordeaux-tassel-set-necklace-v3.jpg"
+    for product in (await db.execute(select(Product))).scalars().all():
+        if old in product.images:
+            product.images = [new if u == old else u for u in product.images]
+        opts = product.options
+        if any(o.get("image") == old for o in opts):
+            product.options = [dict(o, image=new) if o.get("image") == old else o for o in opts]
+    await db.commit()
+    try:
+        _RECROP_V3_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _RECROP_V3_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку новых кадров: {exc}")
+
+
 async def _add_new_products(db: AsyncSession) -> None:
     for item, marker in _NEW_PRODUCTS:
         if marker.exists():
@@ -1112,3 +1133,4 @@ async def seed_data(db: AsyncSession):
         await _update_option_photos(db, name, marker)
     await _add_set_totals(db)
     await _apply_recrop_v2(db)
+    await _apply_recrop_v3(db)
