@@ -95,6 +95,14 @@ def send_telegram(text: str) -> tuple[bool, str]:
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         logger.warning(f"Не удалось отправить сообщение в Telegram: {exc}")
         return False, "Нет связи с Telegram"
+    new_id = (res.get("parameters") or {}).get("migrate_to_chat_id")
+    if not res.get("ok") and new_id:
+        # Группа стала супергруппой: у неё новый номер, запомним его до перезапуска и отправим ещё раз
+        _cache["telegram_chat_id"] = str(new_id)
+        res = _telegram_call(
+            "sendMessage",
+            {"chat_id": new_id, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True},
+        )
     if not res.get("ok"):
         logger.warning(f"Telegram отказал: {res.get('description')}")
         return False, str(res.get("description") or "Telegram отказал")
@@ -112,14 +120,36 @@ def check_token(token: str) -> tuple[bool, str]:
     return True, "@" + str(res["result"].get("username", ""))
 
 
-def detect_chat_id(token: str) -> str:
-    """Находит чат человека, который последним нажал Start / написал боту."""
+def detect_chat(token: str) -> tuple[str, str]:
+    """Находит, куда слать заказы: группа, в которую добавлен бот, важнее личного чата.
+
+    Возвращает (chat_id, название чата) или ("", "").
+    """
     try:
-        res = _telegram_call("getUpdates", {"limit": 50, "allowed_updates": ["message"]}, token=token)
+        res = _telegram_call(
+            "getUpdates", {"limit": 100, "allowed_updates": ["message", "my_chat_member"]}, token=token
+        )
     except (urllib.error.URLError, TimeoutError, OSError):
-        return ""
-    for upd in reversed(res.get("result") or []):
-        chat = (upd.get("message") or {}).get("chat") or {}
-        if chat.get("id"):
-            return str(chat["id"])
-    return ""
+        return "", ""
+    group, private = None, None
+    for upd in res.get("result") or []:
+        msg = upd.get("message") or upd.get("my_chat_member") or {}
+        chat = msg.get("chat") or {}
+        if not chat.get("id"):
+            continue
+        if (msg.get("migrate_to_chat_id")):
+            chat = {"id": msg["migrate_to_chat_id"], "type": "supergroup", "title": chat.get("title")}
+        if chat.get("type") in ("group", "supergroup"):
+            status = ((upd.get("my_chat_member") or {}).get("new_chat_member") or {}).get("status")
+            if status in ("left", "kicked"):
+                if group and group[0] == str(chat["id"]):
+                    group = None
+                continue
+            group = (str(chat["id"]), chat.get("title") or "группа")
+        elif chat.get("type") == "private":
+            private = (str(chat["id"]), "личный чат")
+    return group or private or ("", "")
+
+
+def detect_chat_id(token: str) -> str:
+    return detect_chat(token)[0]

@@ -66,10 +66,11 @@ async def connect_telegram(data: TelegramIn, db: AsyncSession = Depends(get_db),
     ok, info = await asyncio.to_thread(notify_settings.check_token, token)
     if not ok:
         raise HTTPException(status_code=400, detail=info)
-    chat_id = await asyncio.to_thread(notify_settings.detect_chat_id, token)
+    chat_id, chat_title = await asyncio.to_thread(notify_settings.detect_chat, token)
     await notify_settings.save(db, {"telegram_bot_token": token, "telegram_chat_id": chat_id or None})
     status = _status()
     status["telegram"]["bot"] = info
+    status["telegram"]["chat"] = chat_title
     if not chat_id and not notify_settings.get("telegram_chat_id"):
         status["telegram"]["hint"] = f"Ключ сохранён. Откройте {info} в Telegram, нажмите Start и снова нажмите «Подключить»."
     return status

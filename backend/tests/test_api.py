@@ -927,7 +927,7 @@ class AruStoneApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(notify_settings.get("smtp_password"), "abcdefghijklmnop")
 
         with mock.patch.object(notify_settings, "check_token", return_value=(True, "@aru_bot")), \
-             mock.patch.object(notify_settings, "detect_chat_id", return_value="123456"):
+             mock.patch.object(notify_settings, "detect_chat", return_value=("-100123", "Aru Stone заказы")):
             st, _, raw = await asgi_request(self.app, "POST", "/api/admin/notifications/telegram", headers=h,
                                             json_body={"token": "111:SECRET"})
         self.assertEqual(st, 200, raw)

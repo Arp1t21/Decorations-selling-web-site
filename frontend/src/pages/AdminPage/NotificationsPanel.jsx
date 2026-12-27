@@ -41,7 +41,10 @@ export default function NotificationsPanel() {
       setToken('');
       setTgMsg(
         s.telegram.ready
-          ? { ok: true, text: `Готово${s.telegram.bot ? `: ${s.telegram.bot}` : ''}. Нажмите «Проверить», чтобы получить тестовое сообщение.` }
+          ? {
+              ok: true,
+              text: `Готово: заказы будут приходить ${s.telegram.chat && s.telegram.chat !== 'личный чат' ? `в группу «${s.telegram.chat}»` : 'в личный чат с ботом'}. Нажмите «Проверить».`,
+            }
           : { ok: false, text: s.telegram.hint || 'Ключ сохранён. Нажмите Start у бота и снова «Подключить».' }
       );
     } catch (err) {
@@ -142,9 +145,12 @@ export default function NotificationsPanel() {
                 </li>
                 <li>Скопируйте ключ, который пришлёт BotFather, и вставьте ниже.</li>
                 <li>
-                  Откройте своего нового бота и нажмите <b>Start</b> — с того Telegram, куда должны приходить заказы.
+                  Чтобы заказы видели несколько человек: создайте группу в Telegram и добавьте туда
+                  сотрудников и бота. Только для себя — откройте бота и нажмите <b>Start</b>.
                 </li>
-                <li>Нажмите «Подключить».</li>
+                <li>
+                  Нажмите «Подключить». Если позже добавите бота в другую группу — нажмите «Подключить» ещё раз.
+                </li>
               </ol>
               <label className={styles.label} htmlFor="tg-token">
                 Ключ бота{tg.token_set && <span className={styles.muted}> — уже сохранён, можно оставить пустым</span>}
