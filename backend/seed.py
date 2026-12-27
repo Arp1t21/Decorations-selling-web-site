@@ -382,12 +382,13 @@ INITIAL_PRODUCTS = [
     },
     {
         "name": "Сет из коралла: колье и серьги",
-        "price": 260000,
+        "price": 315000,
         "category": "КОЛЬЕ",
         "collection": "БАЗОВАЯ",
         "material": "Натуральный коралл",
         "description": "Магия красного и сияние золота — сет, который притягивает взгляды. Колье: натуральный коралл в ювелирной огранке двух размеров (2 мм и 3,5 мм) + удлиняющая цепочка для регулировки идеальной длины. Серьги: лёгкие, подвижные, на надёжном английском замке, с акцентным гладким шаром коралла (6 мм). Выразительная классика в современном прочтении. Безупречный выбор для особого вечера и яркий акцент на каждый день. Колье можно подобрать индивидуально в классическом варианте — от 70 000 ₸; при заказе обязательно напишите в комментарии «индивидуальный подбор».",
         "options": [
+            {"label": "Комплект", "price": 315000, "image": "/products/red-fringe-set-1.jpg"},
             {"label": "Колье", "price": 260000, "image": "/products/red-fringe-set-necklace.jpg"},
             {"label": "Серьги", "price": 55000, "image": "/products/red-fringe-set-earrings.jpg"},
             {"label": "Колье — индивидуальный подбор", "price": 70000, "price_from": True, "image": "/products/red-fringe-set-necklace.jpg"},
@@ -403,12 +404,13 @@ INITIAL_PRODUCTS = [
     },
     {
         "name": "Комплект из турквенита: колье и серьги",
-        "price": 75000,
+        "price": 120000,
         "category": "КОЛЬЕ",
         "collection": "БАЗОВАЯ",
         "material": "Натуральный турквенит",
         "description": "Магнетизм небесного оттенка и благородного золота. Колье из натурального турквенита в изящной форме «рис» со статусным центральным акцентом, который задаёт характер всему образу. Дополнено яркими, подвижными серьгами-полуконго с игривыми подвесками — живое движение камней при каждом шаге наполняет образ энергией и лёгкостью. Украшение-акцент, которое невозможно не заметить.",
         "options": [
+            {"label": "Комплект", "price": 120000, "image": "/products/blue-hoop-set-1.jpg"},
             {"label": "Колье", "price": 75000, "image": "/products/blue-hoop-set-necklace.jpg"},
             {"label": "Серьги", "price": 45000, "image": "/products/blue-hoop-set-earrings.jpg"},
         ],
@@ -422,12 +424,13 @@ INITIAL_PRODUCTS = [
     },
     {
         "name": "Комплект из аметиста со съёмными кистями",
-        "price": 70000,
+        "price": 210000,
         "category": "КОЛЬЕ",
         "collection": "БАЗОВАЯ",
         "material": "Натуральный аметист, чернёная фурнитура",
         "description": "Четыре образа в одном сете — роскошь, адаптированная под ваш ритм. Камень: натуральный аметист ювелирной огранки с деликатным мерцанием. Деталь: благородное чернение фурнитуры делает дизайн сдержанным и статусным — идеально для повседневных выходов. Трансформация 2 в 1: все подвески-кисти полностью съёмные — меняйте настроение украшения от лаконичной базы до вечерней роскоши за секунду. Каждое украшение можно приобрести отдельно.",
         "options": [
+            {"label": "Комплект", "price": 210000, "image": "/products/violet-tassel-set-1.jpg"},
             {"label": "Колье", "price": 70000, "image": "/products/violet-tassel-set-necklace.jpg"},
             {"label": "Серьги", "price": 95000, "image": "/products/violet-tassel-set-earrings.jpg"},
             {"label": "Подвеска", "price": 45000, "image": "/products/violet-tassel-set-pendant.jpg"},
@@ -442,12 +445,13 @@ INITIAL_PRODUCTS = [
     },
     {
         "name": "Комплект «Шанырак» из граната",
-        "price": 250000,
+        "price": 550000,
         "category": "КОЛЬЕ",
         "collection": "БАЗОВАЯ",
         "material": "Натуральный гранат класса AAA",
         "description": "Коллекция «Шанырак». Авторская ручная работа и натуральный гранат высшего класса ААА в ювелирной фасетной огранке — каждый кристалл вспыхивает глубоким винным сиянием при малейшем движении. Пышные серьги-кисти и кулон с фирменными концевиками созданы с выверенной эргономикой: продуманная длина дарит абсолютный комфорт в течение всего дня. Вечная классика, которая безупречно вписывается в любую палитру вашего гардероба.",
         "options": [
+            {"label": "Комплект", "price": 550000, "image": "/products/bordeaux-tassel-set-1.jpg"},
             {"label": "Колье", "price": 250000, "image": "/products/bordeaux-tassel-set-necklace.jpg"},
             {"label": "Серьги", "price": 200000, "image": "/products/bordeaux-tassel-set-earrings.jpg"},
             {"label": "Подвеска", "price": 100000, "image": "/products/bordeaux-tassel-set-pendant.jpg"},
@@ -854,6 +858,39 @@ async def _update_option_photos(db: AsyncSession, name: str, marker) -> None:
         logger.warning(f"Не удалось сохранить отметку фото вариантов: {exc}")
 
 
+# Кнопка «Комплект» с ценой = сумма всех изделий, где владелец не назвал цену комплекта.
+_SET_TOTALS_MARKER = UPLOAD_ROOT / ".set_totals_v1_done"
+_SET_TOTALS = [
+    "Сет из коралла: колье и серьги",
+    "Комплект из турквенита: колье и серьги",
+    "Комплект из аметиста со съёмными кистями",
+    "Комплект «Шанырак» из граната",
+]
+
+
+async def _add_set_totals(db: AsyncSession) -> None:
+    if _SET_TOTALS_MARKER.exists():
+        return
+    by_name = {p["name"]: p for p in INITIAL_PRODUCTS}
+    for name in _SET_TOTALS:
+        set_option = by_name[name]["options"][0]
+        for product in (await db.execute(select(Product).where(Product.name == name))).scalars().all():
+            opts = product.options
+            if any(o["label"] == "Комплект" for o in opts):
+                continue
+            total = sum(o["price"] for o in opts if not o.get("price_from"))
+            product.options = [dict(set_option, price=total)] + opts
+            product.price = total
+            product.old_price = None
+            product.discount_percent = None
+    await db.commit()
+    try:
+        _SET_TOTALS_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _SET_TOTALS_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку цен комплектов: {exc}")
+
+
 async def _add_new_products(db: AsyncSession) -> None:
     for item, marker in _NEW_PRODUCTS:
         if marker.exists():
@@ -1047,3 +1084,4 @@ async def seed_data(db: AsyncSession):
         await _update_option_photos(db, name, marker)
     for name, marker in _OPTION_PHOTOS_V2_MARKERS.items():
         await _update_option_photos(db, name, marker)
+    await _add_set_totals(db)
