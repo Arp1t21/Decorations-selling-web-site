@@ -1542,6 +1542,66 @@ def _no_set_word(text):
     return re.sub(r"(?<![А-Яа-яЁё])([Сс])ет(а|у|ом|е|ы|ов|ам|ах)?(?![А-Яа-яЁё])", repl, text)
 
 
+# Изумрудные изделия — один комплект (решение 27.12): колье, двойной сотуар, серьги-кисти, браслет.
+# Карточка колье становится комплектом, отдельные карточки сотуара, серёг и браслета убираются —
+# каждое изделие по-прежнему видно в своём разделе. Цены сотуара, серёг и браслета — временные.
+_EMERALD_SET_MARKER = UPLOAD_ROOT / ".emerald_set_v1_done"
+_EMERALD_SET = {
+    "name": "Комплект из изумруда",
+    "category": "КОМПЛЕКТЫ",
+    "price": 770000,
+    "material": "Натуральный изумруд",
+    "description": "Комплект ручной работы из натурального изумруда в огранке «кубик» — от светлого до глубокого зелёного оттенка.\n"
+                   "• Колье: камни в центре чередуются с рифлёными бусинами-разделителями.\n"
+                   "• Двойной сотуар: две тонкие цепочки с бусинами-шариками и вставками из изумруда.\n"
+                   "• Серьги-кисти на английском замке с ажурным цилиндрическим колпачком.\n"
+                   "• Браслет из гранёных кубиков изумруда с рифлёными разделителями.\n"
+                   "Носите вместе, создавая многослойный образ, или по отдельности.",
+    "images": [
+        "/products/emerald-chains-1.jpg",
+        "/products/emerald-necklace-3.jpg",
+        "/products/emerald-chains-2.jpg",
+        "/products/emerald-necklace-4.jpg",
+        "/products/emerald-necklace-5.jpg",
+        "/products/emerald-tassel-earrings-1.jpg",
+        "/products/emerald-bracelet-1.jpg",
+        "/products/emerald-necklace-1.jpg",
+        "/products/emerald-necklace-2.jpg",
+    ],
+    "options": [
+        {"label": "Комплект", "price": 770000, "image": "/products/emerald-chains-1.jpg"},
+        {"label": "Колье", "price": 320000, "image": "/products/emerald-necklace-3.jpg", "category": "КОЛЬЕ", "title": "Колье из изумруда"},
+        {"label": "Двойной сотуар", "price": 150000, "image": "/products/emerald-chains-2.jpg", "category": "СОТУАРЫ", "title": "Двойной сотуар с изумрудом"},
+        {"label": "Серьги-кисти", "price": 150000, "image": "/products/emerald-tassel-earrings-1.jpg", "category": "СЕРЬГИ", "title": "Серьги-кисти с изумрудом"},
+        {"label": "Браслет", "price": 150000, "image": "/products/emerald-bracelet-1.jpg", "category": "БРАСЛЕТЫ", "title": "Браслет из изумруда"},
+    ],
+}
+_EMERALD_SET_PARTS = ["Двойной сотуар с изумрудом", "Двойная цепочка с изумрудом", "Серьги-кисти с изумрудом", "Браслет из изумруда"]
+
+
+async def _merge_emerald_set(db: AsyncSession) -> None:
+    if _EMERALD_SET_MARKER.exists():
+        return
+    base = (await db.execute(select(Product).where(Product.name == "Колье из изумруда"))).scalars().first()
+    if base is not None:
+        for key in ("name", "category", "price", "material", "description"):
+            setattr(base, key, _EMERALD_SET[key])
+        base.images = _EMERALD_SET["images"]
+        base.image = _EMERALD_SET["images"][0]
+        base.options = _EMERALD_SET["options"]
+        base.old_price = None
+        base.discount_percent = None
+        for name in _EMERALD_SET_PARTS:
+            for product in (await db.execute(select(Product).where(Product.name == name))).scalars().all():
+                await db.delete(product)
+    await db.commit()
+    try:
+        _EMERALD_SET_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _EMERALD_SET_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 async def _apply_owner_v12(db: AsyncSession) -> None:
     if _OWNER_V12_MARKER.exists():
         return
@@ -2039,3 +2099,4 @@ async def seed_data(db: AsyncSession):
     await _restore_botswana_set(db)
     await _apply_owner_v11(db)
     await _apply_owner_v12(db)
+    await _merge_emerald_set(db)
