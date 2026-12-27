@@ -633,6 +633,8 @@ INITIAL_PRODUCTS = [
             "/products/amethyst-heart-set-4.jpg",
             "/products/amethyst-heart-set-5.jpg",
             "/products/amethyst-heart-set-6.jpg",
+            "/products/amethyst-heart-set-7.jpg",
+            "/products/amethyst-heart-set-8.jpg",
         ],
     },
     {
@@ -668,6 +670,47 @@ INITIAL_PRODUCTS = [
             "/products/malachite-cube-necklace-1.jpg",
             "/products/malachite-cube-necklace-2.jpg",
         ],
+    },
+    {
+        "name": "Колье из жемчуга",
+        "price": 150000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": "Жемчуг",
+        "description": "Колье из крупного белого жемчуга с мягким перламутровым сиянием и нежными розоватыми переливами. В центре — одна гранёная бусина, которая ловит свет.\n\nВне времени: дополнит и деловой образ, и вечернее платье.",
+        "image": "/products/pearl-necklace-1.jpg",
+        "images": [
+            "/products/pearl-necklace-1.jpg",
+            "/products/pearl-necklace-6.jpg",
+            "/products/pearl-necklace-2.jpg",
+            "/products/pearl-necklace-3.jpg",
+            "/products/pearl-necklace-4.jpg",
+            "/products/pearl-necklace-5.jpg",
+        ],
+    },
+    {
+        "name": "Колье из цитрина с гранатовой каплей",
+        "price": 150000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": "Цитрин, гранат",
+        "description": "Тонкая цепочка с шариками и гранёными камнями цитрина медового оттенка. Колье застёгивается спереди фигурным замком, от которого спускается подвеска-капля из граната глубокого винного цвета.\n\nТёплое, солнечное украшение, которое красиво удлиняет силуэт.",
+        "image": "/products/citrine-lariat-1.jpg",
+        "images": [
+            "/products/citrine-lariat-1.jpg",
+            "/products/citrine-lariat-2.jpg",
+            "/products/citrine-lariat-3.jpg",
+        ],
+    },
+    {
+        "name": "Двойная цепочка с гранатом",
+        "price": 150000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": "Гранат",
+        "description": "Две тонкие цепочки с блестящими шариками и гранёными бусинами граната глубокого винного оттенка. Лёгкое многослойное колье на каждый день, которое красиво сочетается с другими украшениями.",
+        "image": "/products/garnet-double-chain-1.jpg",
+        "images": ["/products/garnet-double-chain-1.jpg"],
     },
 ]
 
@@ -774,6 +817,7 @@ _ROSE_QUARTZ_SET = INITIAL_PRODUCTS[18]
 _EMERALD_AMETHYST_SET = INITIAL_PRODUCTS[19]
 _PLACEHOLDER_PRODUCTS = INITIAL_PRODUCTS[20:28]  # цены и описания уточняются у владельца
 _BATCH_DEC27B = [p for p in INITIAL_PRODUCTS if p["name"] in ['Слейв-браслет с авантюрином и бирюзой', 'Многослойный комплект в оттенках зелёного с кианитом, изумрудами, пренитом и нефритом', 'Браслет из изумруда', 'Двойная цепочка с изумрудом', 'Серьги-кисти с изумрудом', 'Классический комплект-трансформер с нефритом', 'Комплект из танзанита', 'Комплект с агатом Ботсвана', 'Комплект из аметиста: колье, сотуар и подвеска-сердце', 'Комплект с бирюзой и малахитом: колье и сотуар', 'Колье из гранёного малахита']]
+_BATCH_DEC27C = [p for p in INITIAL_PRODUCTS if p["name"] in ['Колье из жемчуга', 'Колье из цитрина с гранатовой каплей', 'Двойная цепочка с гранатом']]
 # Настоящие украшения магазина: их не трогает удаление демо-товаров.
 _REAL_PRODUCT_NAMES = [p["name"] for p in INITIAL_PRODUCTS if p["category"] != "СЕРТИФИКАТЫ"]
 
@@ -911,6 +955,9 @@ _NEW_PRODUCTS = [
 ] + [
     (item, UPLOAD_ROOT / f".new_product_b2_{i}_v1_done")
     for i, item in enumerate(_BATCH_DEC27B)
+] + [
+    (item, UPLOAD_ROOT / f".new_product_c3_{i}_v1_done")
+    for i, item in enumerate(_BATCH_DEC27C)
 ]
 
 
@@ -1333,6 +1380,24 @@ async def _add_agate_photos(db: AsyncSession) -> None:
 _MORE_PHOTOS_V3_MARKER = UPLOAD_ROOT / ".more_photos_v3_done"
 
 
+_MORE_PHOTOS_V4_MARKER = UPLOAD_ROOT / ".more_photos_v4_done"
+
+
+async def _add_more_photos_v4(db: AsyncSession) -> None:
+    if _MORE_PHOTOS_V4_MARKER.exists():
+        return
+    data = next(p for p in INITIAL_PRODUCTS if p["name"] == "Комплект из аметиста: колье, сотуар и подвеска-сердце")
+    for product in (await db.execute(select(Product).where(Product.name == data["name"]))).scalars().all():
+        images = list(product.images)
+        product.images = (images + [u for u in data["images"] if u not in images])[:10]
+    await db.commit()
+    try:
+        _MORE_PHOTOS_V4_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _MORE_PHOTOS_V4_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 async def _add_more_photos_v3(db: AsyncSession) -> None:
     if _MORE_PHOTOS_V3_MARKER.exists():
         return
@@ -1709,3 +1774,4 @@ async def seed_data(db: AsyncSession):
     await _add_more_photos_v3(db)
     await _apply_owner_details(db, _OWNER_DETAILS_V9, _OWNER_DETAILS_V9_MARKER)
     await _merge_tanzanite_set(db)
+    await _add_more_photos_v4(db)
