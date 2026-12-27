@@ -981,6 +981,7 @@
 .description {
   color: var(--espresso-soft);
   line-height: 1.8;
+  white-space: pre-line; /* абзацы в описании */
   margin-bottom: 2.2rem;
   font-size: 0.95rem;
 }
