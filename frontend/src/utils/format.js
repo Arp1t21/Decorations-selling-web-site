@@ -50,9 +50,12 @@ export function getOrderStatusLabel(status) {
   return ORDER_STATUS_META[status]?.label || status || '—';
 }
 
-// Цена для карточек каталога: у товара с вариантами — «от» самой низкой
+// Цена для карточек каталога: у комплекта — цена комплекта, у других товаров с вариантами — «от» самой низкой
 export function formatProductPrice(product) {
   const options = Array.isArray(product?.options) ? product.options : [];
+  // У комплекта показываем цену за весь комплект
+  const set = options.find((o) => o.label === 'Комплект');
+  if (set) return formatPrice(set.price);
   if (options.length > 1) {
     const min = Math.min(...options.map((o) => Number(o.price)).filter(Number.isFinite));
     if (Number.isFinite(min)) return `от ${formatPrice(min)}`;
