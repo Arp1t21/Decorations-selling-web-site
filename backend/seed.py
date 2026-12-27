@@ -184,13 +184,14 @@ INITIAL_PRODUCTS = [
         "description": "Чокер из мелкой гранёной чёрной шпинели с ярким блеском граней. Подвеска — три зелёных камня-багета на планке с мелкими камнями; её можно снять и носить чокер отдельно. В пару — серьги с такими же зелёными багетами. Комплект включает чокер, подвеску и серьги; каждое украшение можно купить и отдельно.",
         "options": [
             {"label": "Комплект", "price": 110000, "image": "/products/spinel-choker-green-1.jpg"},
-            {"label": "Чокер", "price": 55000, "image": "/products/spinel-choker-green-strand-v2.jpg"},
+            {"label": "Чокер", "price": 55000, "image": "/products/spinel-choker-green-full.jpg"},
             {"label": "Серьги", "price": 40000, "image": "/products/spinel-choker-green-earrings-v2.jpg"},
             {"label": "Подвеска", "price": 30000, "image": "/products/spinel-choker-green-pendant-v2.jpg"},
         ],
         "image": "/products/spinel-choker-green-1.jpg",
         "images": [
             "/products/spinel-choker-green-1.jpg",
+            "/products/spinel-choker-green-full.jpg",
             "/products/spinel-choker-green-2.jpg",
             "/products/spinel-choker-green-earrings-v2.jpg",
             "/products/spinel-choker-green-pendant-v2.jpg",
@@ -206,13 +207,14 @@ INITIAL_PRODUCTS = [
         "description": "Чокер из мелкой гранёной чёрной шпинели с ярким блеском граней. Подвеска — три голубых камня-багета на планке с мелкими камнями; её можно снять и носить чокер отдельно. В пару — серьги с такими же голубыми багетами. Комплект включает чокер, подвеску и серьги; каждое украшение можно купить и отдельно.",
         "options": [
             {"label": "Комплект", "price": 110000, "image": "/products/spinel-choker-blue-1.jpg"},
-            {"label": "Чокер", "price": 55000, "image": "/products/spinel-choker-blue-strand-v2.jpg"},
+            {"label": "Чокер", "price": 55000, "image": "/products/spinel-choker-blue-full.jpg"},
             {"label": "Серьги", "price": 40000, "image": "/products/spinel-choker-blue-earrings-v2.jpg"},
             {"label": "Подвеска", "price": 30000, "image": "/products/spinel-choker-blue-pendant-v2.jpg"},
         ],
         "image": "/products/spinel-choker-blue-1.jpg",
         "images": [
             "/products/spinel-choker-blue-1.jpg",
+            "/products/spinel-choker-blue-full.jpg",
             "/products/spinel-choker-blue-2.jpg",
             "/products/spinel-choker-blue-earrings-v2.jpg",
             "/products/spinel-choker-blue-pendant-v2.jpg",
@@ -270,14 +272,16 @@ INITIAL_PRODUCTS = [
         "description": "Утончённый дуэт природного розового кварца и прозрачного горного хрусталя в ювелирной огранке. Два колье, трёхрядный браслет и серьги-пусеты с подвесками-сердцами в обрамлении сияющих фианитов создают эффект «живого» света. Пудровое тепло кварца и ледяная чистота хрусталя безупречно дополняют друг друга, рождая деликатный, благородный блик на коже. В комплекте — специальная стоимость; каждое украшение можно купить и отдельно.",
         "options": [
             {"label": "Комплект", "price": 250000, "image": "/products/rose-quartz-crystal-set-1.jpg"},
-            {"label": "Колье из розового кварца", "price": 85000, "image": "/products/rose-quartz-crystal-set-quartz-v2.jpg"},
-            {"label": "Колье из горного хрусталя", "price": 65000, "image": "/products/rose-quartz-crystal-set-crystal-v2.jpg"},
+            {"label": "Колье из розового кварца", "price": 85000, "image": "/products/rose-quartz-crystal-set-full-a.jpg"},
+            {"label": "Колье из горного хрусталя", "price": 65000, "image": "/products/rose-quartz-crystal-set-full-b.jpg"},
             {"label": "Серьги", "price": 45000, "image": "/products/rose-quartz-crystal-set-earrings.jpg"},
             {"label": "Браслет", "price": 95000, "image": "/products/rose-quartz-crystal-set-bracelet.jpg"},
         ],
         "image": "/products/rose-quartz-crystal-set-1.jpg",
         "images": [
             "/products/rose-quartz-crystal-set-1.jpg",
+            "/products/rose-quartz-crystal-set-full-a.jpg",
+            "/products/rose-quartz-crystal-set-full-b.jpg",
             "/products/rose-quartz-crystal-set-2.jpg",
             "/products/rose-quartz-crystal-set-3.jpg",
             "/products/rose-quartz-crystal-set-earrings.jpg",
@@ -295,13 +299,15 @@ INITIAL_PRODUCTS = [
         "description": "Идеальный дуэт цвета: фактурный изумруд (куб 3 мм) и сияющий аметист ювелирной огранки (3 мм). В сете — двухрядное колье, пусеты с аметистом и подвески из чистого горного хрусталя в сиянии фианитов. Изумруд — африканский. В комплекте — специальная стоимость; каждое украшение можно купить и отдельно.",
         "options": [
             {"label": "Комплект", "price": 230000, "image": "/products/emerald-amethyst-set-1.jpg"},
-            {"label": "Колье из изумруда", "price": 150000, "image": "/products/emerald-amethyst-set-emerald-v2.jpg"},
-            {"label": "Колье из аметиста", "price": 70000, "image": "/products/emerald-amethyst-set-amethyst-v2.jpg"},
+            {"label": "Колье из изумруда", "price": 150000, "image": "/products/emerald-amethyst-set-full-a.jpg"},
+            {"label": "Колье из аметиста", "price": 70000, "image": "/products/emerald-amethyst-set-full-b.jpg"},
             {"label": "Серьги", "price": 45000, "image": "/products/emerald-amethyst-set-earrings.jpg"},
         ],
         "image": "/products/emerald-amethyst-set-1.jpg",
         "images": [
             "/products/emerald-amethyst-set-1.jpg",
+            "/products/emerald-amethyst-set-full-a.jpg",
+            "/products/emerald-amethyst-set-full-b.jpg",
             "/products/emerald-amethyst-set-2.jpg",
             "/products/emerald-amethyst-set-3.jpg",
             "/products/emerald-amethyst-set-4.jpg",
@@ -362,17 +368,19 @@ INITIAL_PRODUCTS = [
         "description": "Искусство многослойности: переливы золотистого гематита двух фактур, глубокий изумрудный малахит (гладкий шар, 2 мм) и акцентная фактурная цепь, дополненная кольцом. Готовый статусный ансамбль, где каждый элемент самодостаточен — любое украшение из сета можно приобрести отдельно.",
         "options": [
             {"label": "Комплект", "price": 180000, "image": "/products/gold-layered-set-1.jpg"},
-            {"label": "Колье из малахита", "price": 65000, "image": "/products/gold-layered-set-malachite-v2.jpg"},
-            {"label": "Колье из гематита, гранёное", "price": 35000, "image": "/products/gold-layered-set-hematite-faceted-v2.jpg"},
-            {"label": "Колье из гематита, кубики", "price": 35000, "image": "/products/gold-layered-set-hematite-cubes-v2.jpg"},
-            {"label": "Цепь", "price": 55000, "image": "/products/gold-layered-set-chain-v2.jpg"},
+            {"label": "Колье из малахита", "price": 65000, "image": "/products/gold-layered-set-full-a.jpg"},
+            {"label": "Колье из гематита, гранёное", "price": 35000, "image": "/products/gold-layered-set-full-b.jpg"},
+            {"label": "Колье из гематита, кубики", "price": 35000, "image": "/products/gold-layered-set-full-c.jpg"},
+            {"label": "Цепь", "price": 55000, "image": "/products/gold-layered-set-full-d.jpg"},
             {"label": "Кольцо", "price": 30000, "image": "/products/gold-layered-set-ring-v2.jpg"},
         ],
         "image": "/products/gold-layered-set-1.jpg",
         "images": [
             "/products/gold-layered-set-1.jpg",
-            "/products/gold-layered-set-2.jpg",
-            "/products/gold-layered-set-3.jpg",
+            "/products/gold-layered-set-full-a.jpg",
+            "/products/gold-layered-set-full-b.jpg",
+            "/products/gold-layered-set-full-c.jpg",
+            "/products/gold-layered-set-full-d.jpg",
             "/products/gold-layered-set-ring-v2.jpg",
             "/products/gold-layered-set-malachite-v2.jpg",
             "/products/gold-layered-set-hematite-faceted-v2.jpg",
@@ -389,13 +397,15 @@ INITIAL_PRODUCTS = [
         "description": "Магия красного и сияние золота — сет, который притягивает взгляды. Колье: натуральный коралл в ювелирной огранке двух размеров (2 мм и 3,5 мм) + удлиняющая цепочка для регулировки идеальной длины. Серьги: лёгкие, подвижные, на надёжном английском замке, с акцентным гладким шаром коралла (6 мм). Выразительная классика в современном прочтении. Безупречный выбор для особого вечера и яркий акцент на каждый день. Колье можно подобрать индивидуально в классическом варианте — от 70 000 ₸; при заказе обязательно напишите в комментарии «индивидуальный подбор».",
         "options": [
             {"label": "Комплект", "price": 315000, "image": "/products/red-fringe-set-1.jpg"},
-            {"label": "Колье", "price": 260000, "image": "/products/red-fringe-set-necklace-v2.jpg"},
+            {"label": "Колье", "price": 260000, "image": "/products/red-fringe-set-full-a.jpg"},
             {"label": "Серьги", "price": 55000, "image": "/products/red-fringe-set-earrings.jpg"},
-            {"label": "Колье — индивидуальный подбор", "price": 70000, "price_from": True, "image": "/products/red-fringe-set-necklace-v2.jpg"},
+            {"label": "Колье — индивидуальный подбор", "price": 70000, "price_from": True, "image": "/products/red-fringe-set-full-b.jpg"},
         ],
         "image": "/products/red-fringe-set-1.jpg",
         "images": [
             "/products/red-fringe-set-1.jpg",
+            "/products/red-fringe-set-full-a.jpg",
+            "/products/red-fringe-set-full-b.jpg",
             "/products/red-fringe-set-2.jpg",
             "/products/red-fringe-set-3.jpg",
             "/products/red-fringe-set-earrings.jpg",
@@ -411,12 +421,13 @@ INITIAL_PRODUCTS = [
         "description": "Магнетизм небесного оттенка и благородного золота. Колье из натурального турквенита в изящной форме «рис» со статусным центральным акцентом, который задаёт характер всему образу. Дополнено яркими, подвижными серьгами-полуконго с игривыми подвесками — живое движение камней при каждом шаге наполняет образ энергией и лёгкостью. Украшение-акцент, которое невозможно не заметить.",
         "options": [
             {"label": "Комплект", "price": 120000, "image": "/products/blue-hoop-set-1.jpg"},
-            {"label": "Колье", "price": 75000, "image": "/products/blue-hoop-set-necklace-v2.jpg"},
+            {"label": "Колье", "price": 75000, "image": "/products/blue-hoop-set-full.jpg"},
             {"label": "Серьги", "price": 45000, "image": "/products/blue-hoop-set-earrings.jpg"},
         ],
         "image": "/products/blue-hoop-set-1.jpg",
         "images": [
             "/products/blue-hoop-set-1.jpg",
+            "/products/blue-hoop-set-full.jpg",
             "/products/blue-hoop-set-2.jpg",
             "/products/blue-hoop-set-earrings.jpg",
             "/products/blue-hoop-set-necklace-v2.jpg",
@@ -431,13 +442,14 @@ INITIAL_PRODUCTS = [
         "description": "Четыре образа в одном сете — роскошь, адаптированная под ваш ритм. Камень: натуральный аметист ювелирной огранки с деликатным мерцанием. Деталь: благородное чернение фурнитуры делает дизайн сдержанным и статусным — идеально для повседневных выходов. Трансформация 2 в 1: все подвески-кисти полностью съёмные — меняйте настроение украшения от лаконичной базы до вечерней роскоши за секунду. Каждое украшение можно приобрести отдельно.",
         "options": [
             {"label": "Комплект", "price": 210000, "image": "/products/violet-tassel-set-1.jpg"},
-            {"label": "Колье", "price": 70000, "image": "/products/violet-tassel-set-necklace-v2.jpg"},
+            {"label": "Колье", "price": 70000, "image": "/products/violet-tassel-set-full.jpg"},
             {"label": "Серьги", "price": 95000, "image": "/products/violet-tassel-set-earrings.jpg"},
             {"label": "Подвеска", "price": 45000, "image": "/products/violet-tassel-set-pendant-v2.jpg"},
         ],
         "image": "/products/violet-tassel-set-1.jpg",
         "images": [
             "/products/violet-tassel-set-1.jpg",
+            "/products/violet-tassel-set-full.jpg",
             "/products/violet-tassel-set-earrings.jpg",
             "/products/violet-tassel-set-pendant-v2.jpg",
             "/products/violet-tassel-set-necklace-v2.jpg",
@@ -452,13 +464,14 @@ INITIAL_PRODUCTS = [
         "description": "Коллекция «Шанырак». Авторская ручная работа и натуральный гранат высшего класса ААА в ювелирной фасетной огранке — каждый кристалл вспыхивает глубоким винным сиянием при малейшем движении. Пышные серьги-кисти и кулон с фирменными концевиками созданы с выверенной эргономикой: продуманная длина дарит абсолютный комфорт в течение всего дня. Вечная классика, которая безупречно вписывается в любую палитру вашего гардероба.",
         "options": [
             {"label": "Комплект", "price": 550000, "image": "/products/bordeaux-tassel-set-1.jpg"},
-            {"label": "Колье", "price": 250000, "image": "/products/bordeaux-tassel-set-necklace-v3.jpg"},
+            {"label": "Колье", "price": 250000, "image": "/products/bordeaux-tassel-set-full.jpg"},
             {"label": "Серьги", "price": 200000, "image": "/products/bordeaux-tassel-set-earrings.jpg"},
             {"label": "Подвеска", "price": 100000, "image": "/products/bordeaux-tassel-set-pendant-v2.jpg"},
         ],
         "image": "/products/bordeaux-tassel-set-1.jpg",
         "images": [
             "/products/bordeaux-tassel-set-1.jpg",
+            "/products/bordeaux-tassel-set-full.jpg",
             "/products/bordeaux-tassel-set-2.jpg",
             "/products/bordeaux-tassel-set-3.jpg",
             "/products/bordeaux-tassel-set-earrings.jpg",
@@ -821,6 +834,21 @@ async def _apply_owner_details(db: AsyncSession, mapping: dict, marker) -> None:
 
 # Отдельные крупные планы каждой нити в сете из гематита и малахита.
 _LAYERED_PHOTOS_MARKER = UPLOAD_ROOT / ".layered_set_photos_v1_done"
+# Варианты-колье показывают изделие целиком (полный кадр), крупные планы остаются в галерее.
+_FULL_OPTION_PHOTOS_MARKERS = {
+    name: UPLOAD_ROOT / f".full_option_photos_v1_{i}_done"
+    for i, name in enumerate([
+        "Чокер из чёрной шпинели с зелёной подвеской",
+        "Чокер из чёрной шпинели с голубой подвеской",
+        "Комплект из розового кварца и горного хрусталя",
+        "Комплект из изумруда и аметиста",
+        "Сет из гематита и малахита с цепью и кольцом",
+        "Сет из коралла: колье и серьги",
+        "Комплект из турквенита: колье и серьги",
+        "Комплект из аметиста со съёмными кистями",
+        "Комплект «Шанырак» из граната",
+    ])
+}
 _OPTION_PHOTOS_V2_MARKERS = {
     name: UPLOAD_ROOT / f".option_photos_v2_{i}_done"
     for i, name in enumerate([
@@ -1134,3 +1162,5 @@ async def seed_data(db: AsyncSession):
     await _add_set_totals(db)
     await _apply_recrop_v2(db)
     await _apply_recrop_v3(db)
+    for name, marker in _FULL_OPTION_PHOTOS_MARKERS.items():
+        await _update_option_photos(db, name, marker)
