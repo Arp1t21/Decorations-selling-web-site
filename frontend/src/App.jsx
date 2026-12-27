@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
 import { FavoritesProvider } from './context/FavoritesContext';
 import { AuthProvider } from './context/AuthContext';
@@ -102,8 +102,48 @@ function PageFallback() {
   );
 }
 
+// Позиции прокрутки по записям истории: «Назад» возвращает туда, где человек был.
+const SCROLL_KEY = 'aru-scroll-positions';
+function readScrollPositions() {
+  try {
+    return JSON.parse(sessionStorage.getItem(SCROLL_KEY) || '{}') || {};
+  } catch {
+    return {};
+  }
+}
+function saveScrollPosition(key, y) {
+  try {
+    const all = readScrollPositions();
+    all[key] = Math.round(y);
+    const keys = Object.keys(all);
+    if (keys.length > 60) delete all[keys[0]];
+    sessionStorage.setItem(SCROLL_KEY, JSON.stringify(all));
+  } catch {
+    /* приватный режим — без сохранения */
+  }
+}
+// Страница (особенно каталог) дорисовывается после загрузки товаров — ждём, пока высоты хватит
+function restoreScroll(y) {
+  const started = performance.now();
+  const tick = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    if (max >= y - 2 || performance.now() - started > 2500) {
+      window.scrollTo(0, Math.min(y, Math.max(0, max)));
+      return;
+    }
+    window.scrollTo(0, Math.max(0, max));
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
+  window.history.scrollRestoration = 'manual';
+}
+
 function AppLayout() {
   const location = useLocation();
+  const navigationType = useNavigationType();
   const isAdminRoute = location.pathname.startsWith('/admin');
   useRevealOnScroll();
 
@@ -121,8 +161,11 @@ function AppLayout() {
     const swap = () => {
       setShown(location);
       setLeaving(false);
-      window.scrollTo(0, 0);
+      const saved = navigationType === 'POP' ? readScrollPositions()[location.key] : undefined;
+      if (saved > 0) restoreScroll(saved);
+      else window.scrollTo(0, 0);
     };
+    saveScrollPosition(shown.key, window.scrollY);
     setLeaving(true);
     let done = false;
     const minDelay = new Promise((r) => setTimeout(r, EXIT_MS + HOLD_MS));
@@ -134,7 +177,7 @@ function AppLayout() {
     return () => {
       done = true;
     };
-  }, [location, shown]);
+  }, [location, shown, navigationType]);
 
   return (
     <div className="app">
