@@ -1439,6 +1439,38 @@ _OWNER_V10 = {
 }
 
 
+# На рабочем сайте «Комплекта с агатом Ботсвана» не оказалось — добавляем его заново (один раз).
+_BOTSWANA_RESTORE_MARKER = UPLOAD_ROOT / ".botswana_set_restore_v1_done"
+
+
+async def _restore_botswana_set(db: AsyncSession) -> None:
+    if _BOTSWANA_RESTORE_MARKER.exists():
+        return
+    item = next(p for p in INITIAL_PRODUCTS if p["name"] == "Комплект с агатом Ботсвана")
+    found = (await db.execute(select(Product).where(Product.name == item["name"]))).scalars().first()
+    if found is None:
+        product = Product(
+            name=item["name"],
+            price=item["price"],
+            category=item["category"],
+            collection=item["collection"],
+            material=item["material"],
+            description=item["description"],
+            image=item["image"],
+            in_stock=True,
+        )
+        product.images = item["images"]
+        product.options = item.get("options") or []
+        db.add(product)
+        await db.commit()
+        logger.info("Восстановлен «Комплект с агатом Ботсвана»")
+    try:
+        _BOTSWANA_RESTORE_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _BOTSWANA_RESTORE_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 async def _apply_owner_v10(db: AsyncSession) -> None:
     if _OWNER_V10_MARKER.exists():
         return
@@ -1894,3 +1926,4 @@ async def seed_data(db: AsyncSession):
     await _update_tanzanite_photos(db)
     await _add_more_photos_v5(db)
     await _apply_owner_v10(db)
+    await _restore_botswana_set(db)
