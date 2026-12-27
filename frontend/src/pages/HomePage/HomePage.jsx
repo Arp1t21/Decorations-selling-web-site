@@ -41,39 +41,34 @@ const HomePage = () => {
         <span className={styles.scrollCue} aria-hidden="true" />
       </section>
 
-      {/* ── О нас: кто мы и почему нам доверяют ── */}
+      {/* ── О нас: коротко, как у ювелирных домов ── */}
       <section className={styles.manifesto} aria-labelledby="about-aru">
-        <span className="eyebrow" data-reveal>Aru Stone · 10 лет</span>
+        <span className="eyebrow" data-reveal>Aru Stone · десять лет</span>
         <h2 id="about-aru" className={styles.manifestoText} data-reveal style={{ '--reveal-delay': '120ms' }}>
-          Десять лет мы создаём украшения, <em>к которым возвращаются.</em>
+          Украшения, <em>к которым возвращаются.</em>
         </h2>
         <p className={styles.manifestoLead} data-reveal style={{ '--reveal-delay': '200ms' }}>
-          Кропотливая ручная работа малым тиражом — повторить изделие можно только по вашему индивидуальному
-          заказу. Мы отбираем камни с безупречным сиянием и премиальную фурнитуру, чтобы вы чувствовали свою
-          исключительность каждый день.
+          Ручная работа малым тиражом. Камни безупречного сияния и премиальная фурнитура. Повторить изделие
+          можно лишь по вашему личному заказу.
         </p>
 
         <ul className={styles.facts}>
           <li data-reveal>
             <span className={styles.factNum}>10 лет</span>
-            <span>создаём авторские украшения</span>
+            <span>ручной работы</span>
           </li>
           <li data-reveal style={{ '--reveal-delay': '90ms' }}>
             <span className={styles.factNum}>Малый тираж</span>
-            <span>повтор — только по вашему заказу</span>
+            <span>повтор — только под заказ</span>
           </li>
           <li data-reveal style={{ '--reveal-delay': '180ms' }}>
             <span className={styles.factNum}>Под ваш образ</span>
-            <span>комплекты для вечерних выходов</span>
+            <span>комплекты для вечера и сцены</span>
           </li>
         </ul>
 
-        <p className={styles.manifestoLead} data-reveal>
-          К нам возвращаются, когда нужно выглядеть безупречно. Для вечерних образов, торжеств и выступлений
-          мы собираем авторские комплекты под костюм — чтобы каждый выход стал по-настоящему вашим.
-        </p>
         <p className={styles.manifestoSign} data-reveal>
-          Носите с удовольствием и наполняйтесь женской энергией.
+          Носите с удовольствием.
         </p>
       </section>
 

@@ -130,7 +130,7 @@
 }
 
 .manifestoText {
-  margin-top: 2rem;
+  margin-top: 2.2rem;
   font-family: var(--font-serif);
   font-size: clamp(1.7rem, 3.3vw, 2.9rem);
   font-weight: 300;
@@ -144,7 +144,7 @@
 }
 
 .manifestoLead {
-  max-width: 680px;
+  max-width: 560px;
   margin: 2rem auto 0;
   font-family: var(--font-serif);
   font-size: clamp(1.22rem, 1.5vw, 1.42rem);
