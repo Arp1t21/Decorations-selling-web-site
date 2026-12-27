@@ -441,17 +441,25 @@ INITIAL_PRODUCTS = [
         ],
     },
     {
-        "name": "Комплект с кисточками: бордовое колье и серьги",
-        "price": 150000,
+        "name": "Комплект «Шанырак» из граната",
+        "price": 250000,
         "category": "КОЛЬЕ",
         "collection": "БАЗОВАЯ",
-        "material": None,
-        "description": "Колье из гранёных бусин глубокого бордового цвета с подвеской-кисточкой под ажурным золотистым колпачком. В пару — серьги на английском замке с такими же кисточками.",
+        "material": "Натуральный гранат класса AAA",
+        "description": "Коллекция «Шанырак». Авторская ручная работа и натуральный гранат высшего класса ААА в ювелирной фасетной огранке — каждый кристалл вспыхивает глубоким винным сиянием при малейшем движении. Пышные серьги-кисти и кулон с фирменными концевиками созданы с выверенной эргономикой: продуманная длина дарит абсолютный комфорт в течение всего дня. Вечная классика, которая безупречно вписывается в любую палитру вашего гардероба.",
+        "options": [
+            {"label": "Колье", "price": 250000, "image": "/products/bordeaux-tassel-set-necklace.jpg"},
+            {"label": "Серьги", "price": 200000, "image": "/products/bordeaux-tassel-set-earrings.jpg"},
+            {"label": "Подвеска", "price": 100000, "image": "/products/bordeaux-tassel-set-pendant.jpg"},
+        ],
         "image": "/products/bordeaux-tassel-set-1.jpg",
         "images": [
             "/products/bordeaux-tassel-set-1.jpg",
             "/products/bordeaux-tassel-set-2.jpg",
             "/products/bordeaux-tassel-set-3.jpg",
+            "/products/bordeaux-tassel-set-earrings.jpg",
+            "/products/bordeaux-tassel-set-pendant.jpg",
+            "/products/bordeaux-tassel-set-necklace.jpg",
         ],
     },
 ]
@@ -766,6 +774,10 @@ _OWNER_DETAILS_V5_MARKER = UPLOAD_ROOT / ".owner_details_v5_done"
 _OWNER_DETAILS_V5 = {
     "Комплект с кисточками: фиолетовое колье и серьги": "Комплект из аметиста со съёмными кистями",
 }
+_OWNER_DETAILS_V6_MARKER = UPLOAD_ROOT / ".owner_details_v6_done"
+_OWNER_DETAILS_V6 = {
+    "Комплект с кисточками: бордовое колье и серьги": "Комплект «Шанырак» из граната",
+}
 _OWNER_DETAILS_V3 = {
     "Серьги-сердца с гранёным камнем": "Серьги-пусеты с агатом и сердцами из горного хрусталя",
     "Серьги-пусеты с красным сердцем": "Серьги-пусеты с лабораторным рубином",
@@ -1029,6 +1041,7 @@ async def seed_data(db: AsyncSession):
     await _apply_owner_details(db, _OWNER_DETAILS_V3, _OWNER_DETAILS_V3_MARKER)
     await _apply_owner_details(db, _OWNER_DETAILS_V4, _OWNER_DETAILS_V4_MARKER)
     await _apply_owner_details(db, _OWNER_DETAILS_V5, _OWNER_DETAILS_V5_MARKER)
+    await _apply_owner_details(db, _OWNER_DETAILS_V6, _OWNER_DETAILS_V6_MARKER)
     await _update_option_photos(db, "Сет из гематита и малахита с цепью и кольцом", _LAYERED_PHOTOS_MARKER)
     for name, marker in _DUO_SET_PHOTOS_MARKERS.items():
         await _update_option_photos(db, name, marker)
