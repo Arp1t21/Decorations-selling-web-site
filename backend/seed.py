@@ -408,15 +408,22 @@ INITIAL_PRODUCTS = [
         ],
     },
     {
-        "name": "Комплект с кисточками: фиолетовое колье и серьги",
-        "price": 150000,
+        "name": "Комплект из аметиста со съёмными кистями",
+        "price": 70000,
         "category": "КОЛЬЕ",
         "collection": "БАЗОВАЯ",
-        "material": None,
-        "description": "Колье из мелких гранёных фиолетовых бусин с подвеской-кисточкой под ажурным колпачком тёмного металла с мелкими камнями. В пару — серьги-кольца с такими же кисточками.",
+        "material": "Натуральный аметист, чернёная фурнитура",
+        "description": "Четыре образа в одном сете — роскошь, адаптированная под ваш ритм. Камень: натуральный аметист ювелирной огранки с деликатным мерцанием. Деталь: благородное чернение фурнитуры делает дизайн сдержанным и статусным — идеально для повседневных выходов. Трансформация 2 в 1: все подвески-кисти полностью съёмные — меняйте настроение украшения от лаконичной базы до вечерней роскоши за секунду. Каждое украшение можно приобрести отдельно.",
+        "options": [
+            {"label": "Колье", "price": 70000, "image": "/products/violet-tassel-set-1.jpg"},
+            {"label": "Серьги", "price": 95000, "image": "/products/violet-tassel-set-earrings.jpg"},
+            {"label": "Подвеска", "price": 45000, "image": "/products/violet-tassel-set-pendant.jpg"},
+        ],
         "image": "/products/violet-tassel-set-1.jpg",
         "images": [
             "/products/violet-tassel-set-1.jpg",
+            "/products/violet-tassel-set-earrings.jpg",
+            "/products/violet-tassel-set-pendant.jpg",
         ],
     },
     {
@@ -741,6 +748,10 @@ _OWNER_DETAILS_V4_MARKER = UPLOAD_ROOT / ".owner_details_v4_done"
 _OWNER_DETAILS_V4 = {
     "Комплект: голубое колье и серьги-кольца": "Комплект из турквенита: колье и серьги",
 }
+_OWNER_DETAILS_V5_MARKER = UPLOAD_ROOT / ".owner_details_v5_done"
+_OWNER_DETAILS_V5 = {
+    "Комплект с кисточками: фиолетовое колье и серьги": "Комплект из аметиста со съёмными кистями",
+}
 _OWNER_DETAILS_V3 = {
     "Серьги-сердца с гранёным камнем": "Серьги-пусеты с агатом и сердцами из горного хрусталя",
     "Серьги-пусеты с красным сердцем": "Серьги-пусеты с лабораторным рубином",
@@ -964,3 +975,4 @@ async def seed_data(db: AsyncSession):
     await _fix_photos_v2(db)
     await _apply_owner_details(db, _OWNER_DETAILS_V3, _OWNER_DETAILS_V3_MARKER)
     await _apply_owner_details(db, _OWNER_DETAILS_V4, _OWNER_DETAILS_V4_MARKER)
+    await _apply_owner_details(db, _OWNER_DETAILS_V5, _OWNER_DETAILS_V5_MARKER)
