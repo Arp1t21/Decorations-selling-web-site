@@ -84,7 +84,9 @@ const ProductPage = () => {
   const [editSize, setEditSize] = useState('');
   const [editExtraDetails, setEditExtraDetails] = useState('');
   const [editOptions, setEditOptions] = useState('');
-  const [optionLabel, setOptionLabel] = useState(null);
+  // Выбранные изделия комплекта: можно взять несколько (например, сотуар и серьги без браслета)
+  const [picked, setPicked] = useState([]);
+  const [focusLabel, setFocusLabel] = useState(null);
   const [editOldPrice, setEditOldPrice] = useState('');
   const [editDiscountPercent, setEditDiscountPercent] = useState('');
 
@@ -193,7 +195,10 @@ const ProductPage = () => {
   // можно прийти сразу к изделию комплекта: /product/25?option=Колье
   const optionFromUrl = searchParams.get('option');
   useEffect(() => {
-    setOptionLabel(optionFromUrl || null);
+    const opts = Array.isArray(product?.options) ? product.options : [];
+    const fromUrl = optionFromUrl && opts.some((o) => o.label === optionFromUrl) ? optionFromUrl : null;
+    setPicked(fromUrl ? [fromUrl] : opts.length ? [opts[0].label] : []);
+    setFocusLabel(fromUrl);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product?.id]);
 
@@ -208,9 +213,34 @@ const ProductPage = () => {
   const fav = product ? isFavorite(product.id) : false;
   const isOutOfStock = product ? (product.in_stock === false) : false;
   const productOptions = Array.isArray(product?.options) ? product.options : [];
-  const selectedOption =
-    productOptions.find((o) => o.label === optionLabel) || productOptions[0] || null;
-  const displayPrice = selectedOption ? selectedOption.price : product?.price;
+  const SET_LABEL = 'Комплект';
+  const selectedOptions = productOptions.filter((o) => picked.includes(o.label));
+  const hasOptions = productOptions.length > 0;
+  const displayPrice = hasOptions
+    ? selectedOptions.reduce((sum, o) => sum + o.price, 0)
+    : product?.price;
+  const priceFrom = selectedOptions.some((o) => o.price_from);
+  const singleTitled =
+    selectedOptions.length === 1 && selectedOptions[0].title ? selectedOptions[0] : null;
+  const focusOption = productOptions.find((o) => o.label === focusLabel) || null;
+
+  // Нажатие на изделие добавляет или убирает его; «Комплект» — сразу всё по цене комплекта.
+  // Если выбраны все изделия по отдельности, выгоднее комплект — переключаемся на него.
+  const toggleOption = (label) => {
+    const setOpt = productOptions.find((o) => o.label === SET_LABEL);
+    if (label === SET_LABEL) {
+      setPicked([SET_LABEL]);
+      setFocusLabel(SET_LABEL);
+      return;
+    }
+    const without = picked.filter((l) => l !== SET_LABEL);
+    let next = without.includes(label) ? without.filter((l) => l !== label) : [...without, label];
+    if (next.length === 0) return; // хотя бы одно изделие остаётся выбранным
+    const parts = productOptions.filter((o) => o.label !== SET_LABEL && !o.price_from).map((o) => o.label);
+    if (setOpt && parts.length > 1 && parts.every((l) => next.includes(l))) next = [SET_LABEL];
+    setPicked(next);
+    setFocusLabel(next.includes(label) ? label : next[next.length - 1]);
+  };
   const hasProductDiscount = Boolean(
     (product?.old_price && product?.old_price > product?.price) || 
     (product?.discount_percent && product?.discount_percent > 0)
@@ -238,7 +268,10 @@ const ProductPage = () => {
 
   const handleAddToCart = () => {
     if (isOutOfStock) return;
-    if (addToCart(product, quantity, selectedOption)) {
+    const ok = hasOptions
+      ? selectedOptions.map((opt) => addToCart(product, quantity, opt)).some(Boolean)
+      : addToCart(product, quantity, null);
+    if (ok) {
       setAdded(true);
       setTimeout(() => setAdded(false), 2000);
       openCart();
@@ -573,7 +606,7 @@ const ProductPage = () => {
               name={product.name}
               outOfStock={isOutOfStock}
               contain={product.category === 'СЕРТИФИКАТЫ'}
-              focusSrc={optionLabel ? selectedOption?.image || null : null}
+              focusSrc={focusOption?.image || null}
             />
           ) : (
           <>
@@ -1050,21 +1083,25 @@ const ProductPage = () => {
                ======================================================== */
             <>
               <h1 className={styles.productName}>
-                {optionLabel && selectedOption?.title ? selectedOption.title : product.name}
+                {singleTitled ? singleTitled.title : product.name}
               </h1>
-              {optionLabel && selectedOption?.title && (
-                <button type="button" className={styles.fromSetLink} onClick={() => setOptionLabel(null)}>
+              {singleTitled && (
+                <button
+                  type="button"
+                  className={styles.fromSetLink}
+                  onClick={() => toggleOption(productOptions.some((o) => o.label === SET_LABEL) ? SET_LABEL : productOptions[0].label)}
+                >
                   Из комплекта «{product.name}»
                 </button>
               )}
 
               {/* Цена (со скидкой, если она есть) */}
               <div className={styles.priceContainer}>
-                <span className={`${styles.price} ${hasProductDiscount && !selectedOption ? styles.priceWithDiscount : ''}`}>
-                  {selectedOption?.price_from ? 'от ' : ''}
+                <span className={`${styles.price} ${hasProductDiscount && !hasOptions ? styles.priceWithDiscount : ''}`}>
+                  {priceFrom ? 'от ' : ''}
                   {formatPrice(displayPrice)}
                 </span>
-                {hasProductDiscount && !selectedOption && product.old_price && (
+                {hasProductDiscount && !hasOptions && product.old_price && (
                   <span className={styles.discountMetaInline}>
                     <span className={styles.oldPrice}>{formatPrice(product.old_price)}</span>
                     <span className={styles.discountBadge}>−{productDiscountPercent}%</span>
@@ -1075,24 +1112,31 @@ const ProductPage = () => {
               {product.material && <p className={styles.materialLine}>{product.material}</p>}
 
               {productOptions.length > 1 && !isOutOfStock && (
+                <>
+                <p className={styles.optionsHint}>
+                  {productOptions.some((o) => o.label === SET_LABEL)
+                    ? 'Комплект целиком или любые изделия на выбор — можно несколько'
+                    : 'Можно выбрать несколько'}
+                </p>
                 <div
                   className={`${styles.options} ${
                     productOptions.length > 4 || productOptions.some((o) => o.label.length > 12) ? styles.optionsWide : ''
                   }`}
-                  role="radiogroup"
+                  role="group"
                   aria-label="Что купить"
                 >
                   {productOptions.map((opt) => {
-                    const active = selectedOption?.label === opt.label;
+                    const active = picked.includes(opt.label);
                     return (
                       <button
                         key={opt.label}
                         type="button"
-                        role="radio"
+                        role="checkbox"
                         aria-checked={active}
                         className={`${styles.option} ${active ? styles.optionActive : ''}`}
-                        onClick={() => setOptionLabel(opt.label)}
+                        onClick={() => toggleOption(opt.label)}
                       >
+                        <span className={styles.optionCheck} aria-hidden="true" />
                         <span className={styles.optionLabel}>{opt.label}</span>
                         <span className={styles.optionPrice}>
                           {opt.price_from ? 'от ' : ''}
@@ -1102,6 +1146,7 @@ const ProductPage = () => {
                     );
                   })}
                 </div>
+                </>
               )}
 
               <p className={styles.description}>
@@ -1364,10 +1409,10 @@ const ProductPage = () => {
           <div className={styles.stickyInfo}>
             <span className={styles.stickyName}>
               {product.name}
-              {selectedOption ? ` · ${selectedOption.label}` : ''}
+              {selectedOptions.length ? ` · ${selectedOptions.map((o) => o.label).join(', ')}` : ''}
             </span>
             <span className={styles.stickyPrice}>
-              {selectedOption?.price_from ? 'от ' : ''}
+              {priceFrom ? 'от ' : ''}
               {formatPrice(displayPrice)}
             </span>
           </div>

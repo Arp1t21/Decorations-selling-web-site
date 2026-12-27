@@ -146,6 +146,15 @@ class ProductOption(BaseModel):
     price_from: bool = False
     category: Optional[str] = Field(default=None, max_length=100)
     title: Optional[str] = Field(default=None, max_length=200)
+    # фото для карточки изделия в разделе каталога (если отличается от основного)
+    card: Optional[str] = Field(default=None, max_length=500)
+
+    @field_validator("card")
+    @classmethod
+    def validate_option_card(cls, v: Optional[str]) -> Optional[str]:
+        if isinstance(v, str) and re.fullmatch(r"/products/[A-Za-z0-9_-]+\.jpg", v.strip()):
+            return v.strip()
+        return _validate_safe_url(v)
 
     @field_validator("image")
     @classmethod

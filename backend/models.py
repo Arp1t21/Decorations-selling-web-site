@@ -89,7 +89,7 @@ class Product(Base):
                     item["image"] = opt["image"].strip()
                 if opt.get("price_from"):
                     item["price_from"] = True
-                for extra in ("category", "title"):
+                for extra in ("category", "title", "card"):
                     if isinstance(opt.get(extra), str) and opt[extra].strip():
                         item[extra] = opt[extra].strip()
                 clean.append(item)
@@ -119,7 +119,7 @@ class Product(Base):
             if opt.get("price_from"):
                 item["price_from"] = True  # цена «от»: точную сумму уточняют в WhatsApp
             # Изделие из комплекта показывается ещё и в своём разделе каталога под своим названием
-            for extra, limit in (("category", 100), ("title", 200)):
+            for extra, limit in (("category", 100), ("title", 200), ("card", 500)):
                 val = opt.get(extra)
                 if isinstance(val, str) and val.strip():
                     item[extra] = val.strip()[:limit]

@@ -51,7 +51,7 @@ INITIAL_PRODUCTS = [
     {
         "name": "Колье с бирюзой",
         "price": 120000,
-        "category": "КОЛЬЕ",
+        "category": "СОТУАРЫ",
         "collection": "БАЗОВАЯ",
         "material": "Бирюза, цепочка с шариками",
         "description": "Длинное колье на тонкой цепочке с бусинами бирюзы и блестящими металлическими шариками. Носится в два ряда, как на фото, или одной длинной нитью. Лёгкое украшение, которое легко сочетать с другими.",
@@ -111,7 +111,7 @@ INITIAL_PRODUCTS = [
     {
         "name": "Колье с гранатовой каплей",
         "price": 200000,
-        "category": "КОЛЬЕ",
+        "category": "СОТУАРЫ",
         "collection": "БАЗОВАЯ",
         "material": "Гранат",
         "description": "Длинная цепочка с гранёными бусинами граната и блестящими шариками. В центре — подвеска-капля из граната глубокого винного оттенка на ажурном держателе. Собрано вручную.",
@@ -152,7 +152,7 @@ INITIAL_PRODUCTS = [
     {
         "name": "Длинное колье с жемчугом и бирюзой",
         "price": 200000,
-        "category": "КОЛЬЕ",
+        "category": "СОТУАРЫ",
         "collection": "БАЗОВАЯ",
         "material": "Жемчуг, бирюза, цепочка",
         "description": "Длинная цепочка с жемчугом, бусинами бирюзы и блестящими шариками. Можно носить одной длинной нитью или сложить в два ряда, как на фото. Собрано вручную.",
@@ -272,8 +272,8 @@ INITIAL_PRODUCTS = [
         "description": "Утончённый дуэт природного розового кварца и прозрачного горного хрусталя в ювелирной огранке. Два колье, трёхрядный браслет и серьги-пусеты с подвесками-сердцами в обрамлении сияющих фианитов создают эффект «живого» света. Пудровое тепло кварца и ледяная чистота хрусталя безупречно дополняют друг друга, рождая деликатный, благородный блик на коже. В комплекте — специальная стоимость; каждое украшение можно купить и отдельно.",
         "options": [
             {"label": "Комплект", "price": 250000, "image": "/products/rose-quartz-crystal-set-1.jpg"},
-            {"label": "Колье из розового кварца", "price": 85000, "image": "/products/rose-quartz-crystal-set-full-a.jpg", "category": "КОЛЬЕ", "title": "Колье из розового кварца"},
-            {"label": "Колье из горного хрусталя", "price": 65000, "image": "/products/rose-quartz-crystal-set-full-b.jpg", "category": "КОЛЬЕ", "title": "Колье из горного хрусталя"},
+            {"label": "Колье из розового кварца", "price": 85000, "image": "/products/rose-quartz-crystal-set-full-a.jpg", "category": "СОТУАРЫ", "title": "Колье из розового кварца", "card": "/products/rose-quartz-crystal-set-quartz-v2.jpg"},
+            {"label": "Колье из горного хрусталя", "price": 65000, "image": "/products/rose-quartz-crystal-set-full-b.jpg", "category": "СОТУАРЫ", "title": "Колье из горного хрусталя", "card": "/products/rose-quartz-crystal-set-crystal-v2.jpg"},
             {"label": "Серьги", "price": 45000, "image": "/products/rose-quartz-crystal-set-earrings.jpg", "category": "СЕРЬГИ", "title": "Серьги-пусеты с сердцами из горного хрусталя"},
             {"label": "Браслет", "price": 95000, "image": "/products/rose-quartz-crystal-set-bracelet.jpg", "category": "БРАСЛЕТЫ", "title": "Трёхрядный браслет"},
         ],
@@ -299,8 +299,8 @@ INITIAL_PRODUCTS = [
         "description": "Идеальный дуэт цвета: фактурный изумруд (куб 3 мм) и сияющий аметист ювелирной огранки (3 мм). В сете — двухрядное колье, пусеты с аметистом и подвески из чистого горного хрусталя в сиянии фианитов. Изумруд — африканский. В комплекте — специальная стоимость; каждое украшение можно купить и отдельно.",
         "options": [
             {"label": "Комплект", "price": 230000, "image": "/products/emerald-amethyst-set-1.jpg"},
-            {"label": "Колье из изумруда", "price": 150000, "image": "/products/emerald-amethyst-set-full-a.jpg", "category": "КОЛЬЕ", "title": "Колье из африканского изумруда"},
-            {"label": "Колье из аметиста", "price": 70000, "image": "/products/emerald-amethyst-set-full-b.jpg", "category": "КОЛЬЕ", "title": "Колье из гранёного аметиста"},
+            {"label": "Колье из изумруда", "price": 150000, "image": "/products/emerald-amethyst-set-full-a.jpg", "category": "СОТУАРЫ", "title": "Колье из африканского изумруда", "card": "/products/emerald-amethyst-set-emerald-v2.jpg"},
+            {"label": "Колье из аметиста", "price": 70000, "image": "/products/emerald-amethyst-set-full-b.jpg", "category": "СОТУАРЫ", "title": "Колье из гранёного аметиста", "card": "/products/sautoir-amethyst.jpg"},
             {"label": "Серьги", "price": 45000, "image": "/products/emerald-amethyst-set-earrings.jpg", "category": "СЕРЬГИ", "title": "Серьги-пусеты с аметистом и сердцами из горного хрусталя"},
         ],
         "image": "/products/emerald-amethyst-set-1.jpg",
@@ -368,10 +368,10 @@ INITIAL_PRODUCTS = [
         "description": "Искусство многослойности: переливы гематита двух фактур, глубокий изумрудный малахит (гладкий шар, 2 мм) и акцентная фактурная цепь, дополненная кольцом. Готовый статусный ансамбль, где каждый элемент самодостаточен — любое украшение из сета можно приобрести отдельно.",
         "options": [
             {"label": "Комплект", "price": 180000, "image": "/products/gold-layered-set-1.jpg"},
-            {"label": "Колье из малахита", "price": 65000, "image": "/products/gold-layered-set-full-a.jpg", "category": "КОЛЬЕ", "title": "Колье из малахита"},
-            {"label": "Колье из гематита, гранёное", "price": 35000, "image": "/products/gold-layered-set-full-b.jpg", "category": "КОЛЬЕ", "title": "Колье из гранёного гематита"},
-            {"label": "Колье из гематита, кубики", "price": 35000, "image": "/products/gold-layered-set-full-c.jpg", "category": "КОЛЬЕ", "title": "Колье из гематита-кубиков"},
-            {"label": "Цепь", "price": 55000, "image": "/products/gold-layered-set-full-d.jpg", "category": "КОЛЬЕ", "title": "Фактурная цепь"},
+            {"label": "Колье из малахита", "price": 65000, "image": "/products/gold-layered-set-full-a.jpg", "category": "СОТУАРЫ", "title": "Колье из малахита", "card": "/products/sautoir-malachite.jpg"},
+            {"label": "Колье из гематита, гранёное", "price": 35000, "image": "/products/gold-layered-set-full-b.jpg", "category": "СОТУАРЫ", "title": "Колье из гранёного гематита", "card": "/products/sautoir-hematite-faceted.jpg"},
+            {"label": "Колье из гематита, кубики", "price": 35000, "image": "/products/gold-layered-set-full-c.jpg", "category": "СОТУАРЫ", "title": "Колье из гематита-кубиков", "card": "/products/sautoir-hematite-cubes.jpg"},
+            {"label": "Цепь", "price": 55000, "image": "/products/gold-layered-set-full-d.jpg", "category": "СОТУАРЫ", "title": "Фактурная цепь", "card": "/products/sautoir-chain.jpg"},
             {"label": "Кольцо", "price": 30000, "image": "/products/gold-layered-set-ring-v2.jpg", "category": "КОЛЬЦА", "title": "Кольцо с волнистыми гранями"},
         ],
         "image": "/products/gold-layered-set-1.jpg",
@@ -932,6 +932,33 @@ async def _remove_metal_words(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку правки описаний: {exc}")
 
 
+# Раздел «Сотуары»: длинные колье и нити из сетов, у каждой своё фото для карточки.
+_SAUTOIRS_MARKER = UPLOAD_ROOT / ".sautoirs_v1_done"
+_SAUTOIR_PRODUCTS = ['Длинное колье с жемчугом и бирюзой', 'Колье с бирюзой', 'Колье с гранатовой каплей']
+_SAUTOIR_SET_ITEMS = {'Колье из африканского изумруда': '/products/emerald-amethyst-set-emerald-v2.jpg', 'Колье из гранёного аметиста': '/products/sautoir-amethyst.jpg', 'Колье из розового кварца': '/products/rose-quartz-crystal-set-quartz-v2.jpg', 'Колье из горного хрусталя': '/products/rose-quartz-crystal-set-crystal-v2.jpg', 'Колье из малахита': '/products/sautoir-malachite.jpg', 'Колье из гранёного гематита': '/products/sautoir-hematite-faceted.jpg', 'Колье из гематита-кубиков': '/products/sautoir-hematite-cubes.jpg', 'Фактурная цепь': '/products/sautoir-chain.jpg'}
+
+
+async def _sync_sautoirs(db: AsyncSession) -> None:
+    if _SAUTOIRS_MARKER.exists():
+        return
+    for name in _SAUTOIR_PRODUCTS:
+        for product in (await db.execute(select(Product).where(Product.name == name))).scalars().all():
+            product.category = "СОТУАРЫ"
+    for product in (await db.execute(select(Product).where(Product.category == "КОМПЛЕКТЫ"))).scalars().all():
+        opts = product.options
+        if any(o.get("title") in _SAUTOIR_SET_ITEMS for o in opts):
+            product.options = [
+                dict(o, category="СОТУАРЫ", card=_SAUTOIR_SET_ITEMS[o["title"]]) if o.get("title") in _SAUTOIR_SET_ITEMS else o
+                for o in opts
+            ]
+    await db.commit()
+    try:
+        _SAUTOIRS_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _SAUTOIRS_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку сотуаров: {exc}")
+
+
 _OPTION_PHOTOS_V2_MARKERS = {
     name: UPLOAD_ROOT / f".option_photos_v2_{i}_done"
     for i, name in enumerate([
@@ -1249,3 +1276,4 @@ async def seed_data(db: AsyncSession):
         await _update_option_photos(db, name, marker)
     await _sync_sets_category(db)
     await _remove_metal_words(db)
+    await _sync_sautoirs(db)

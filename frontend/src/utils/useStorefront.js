@@ -72,8 +72,9 @@ export const setItemsOf = (products) =>
         old_price: null,
         discount_percent: null,
         category: o.category,
-        image: o.image || p.image,
-        images: [o.image || p.image, p.image].filter(Boolean),
+        image: o.card || o.image || p.image,
+        // в карточке — своё фото изделия, при наведении — изделие целиком
+        images: Array.from(new Set([o.card, o.image || p.image].filter(Boolean))),
         options: [],
         setOption: o.label,
         setName: p.name,

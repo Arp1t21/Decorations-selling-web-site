@@ -106,7 +106,7 @@ async def sitemap():
     base = (os.getenv("PUBLIC_SITE_URL") or "https://aru-stone.kz").rstrip("/")
     urls = [("/", "1.0"), ("/catalog", "0.9"), ("/catalog?category=КОЛЬЕ", "0.8"),
             ("/catalog?category=СЕРЬГИ", "0.8"), ("/catalog?category=КОЛЬЦА", "0.8"),
-            ("/catalog?category=КОМПЛЕКТЫ", "0.8"), ("/catalog?category=БРАСЛЕТЫ", "0.7"),
+            ("/catalog?category=КОМПЛЕКТЫ", "0.8"), ("/catalog?category=СОТУАРЫ", "0.7"), ("/catalog?category=БРАСЛЕТЫ", "0.7"),
             ("/catalog?category=ПОДВЕСКИ", "0.7"),
             ("/catalog?category=СЕРТИФИКАТЫ", "0.6"),
             ("/about", "0.6"), ("/delivery", "0.4")]

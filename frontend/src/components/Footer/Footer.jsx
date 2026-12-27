@@ -19,7 +19,10 @@ function Footer() {
             <Link to="/catalog">Вся коллекция</Link>
             <Link to="/catalog?category=КОМПЛЕКТЫ">Комплекты</Link>
             <Link to="/catalog?category=КОЛЬЕ">Колье</Link>
+            <Link to="/catalog?category=СОТУАРЫ">Сотуары</Link>
             <Link to="/catalog?category=СЕРЬГИ">Серьги</Link>
+            <Link to="/catalog?category=ПОДВЕСКИ">Подвески</Link>
+            <Link to="/catalog?category=БРАСЛЕТЫ">Браслеты</Link>
             <Link to="/catalog?category=КОЛЬЦА">Кольца</Link>
             <Link to="/catalog?category=СЕРТИФИКАТЫ">Подарочные сертификаты</Link>
             <Link to="/favorites">Избранное</Link>
