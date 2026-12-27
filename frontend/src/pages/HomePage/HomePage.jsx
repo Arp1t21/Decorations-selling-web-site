@@ -57,7 +57,7 @@ const HomePage = () => {
           </li>
           <li data-reveal style={{ '--reveal-delay': '90ms' }}>
             <span className={styles.factNum}>4 года</span>
-            <span>наши коллекции представлял шоу-рум Динары Сатжан</span>
+            <span>наши коллекции представлял шоу‑рум Динары Сатжан</span>
           </li>
           <li data-reveal style={{ '--reveal-delay': '180ms' }}>
             <span className={styles.factNum}>8 лет</span>
