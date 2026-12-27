@@ -496,15 +496,25 @@ INITIAL_PRODUCTS = [
     },
     {
         "name": "Многослойный комплект в оттенках зелёного с кианитом, изумрудами, пренитом и нефритом",
-        "price": 150000,
+        "price": 345000,
         "category": "КОМПЛЕКТЫ",
         "collection": "БАЗОВАЯ",
         "material": "Кианит, изумруд, пренит, нефрит",
         "description": "Изысканная игра природных оттенков зелёного — от нежных полутонов до глубоких акцентов. Эксклюзивный многослойный сет ручной работы объединяет три самостоятельных украшения, созданных в единой цветовой гармонии:\n\n• Двухъярусное колье-сотуар: светло-оливковый кианит в ювелирной огранке в сочетании с длинной изящной цепью, расставляющей акценты тремя вставками изумруда в форме куба.\n• Колье из пренита: минерал с тонким природным градиентом — от светлого серо-зелёного до мягкого фисташкового оттенка, идеально перекликающийся с подтоном кианита.\n• Колье с нефритом: база из светло-оливкового кианита с выразительным центральным акцентом из нефрита в форме «рис».\n\nБезупречная палитра, благородная огранка и продуманная многослойность для статусного, неповторимого образа.",
+        "options": [
+            {"label": "Комплект", "price": 345000, "image": "/products/green-layered-set-1.jpg"},
+            {"label": "Сотуар в 2 яруса из фианита", "price": 95000, "image": "/products/green-layered-set-sautoir.jpg"},
+            {"label": "Сотуар: цепь с изумрудом", "price": 130000, "image": "/products/green-layered-set-chain.jpg"},
+            {"label": "Колье из пренита", "price": 55000, "image": "/products/green-layered-set-top.jpg"},
+            {"label": "Колье из фианита с нефритом", "price": 65000, "image": "/products/green-layered-set-top.jpg"},
+        ],
         "image": "/products/green-layered-set-1.jpg",
         "images": [
             "/products/green-layered-set-1.jpg",
             "/products/green-layered-set-2.jpg",
+            "/products/green-layered-set-sautoir.jpg",
+            "/products/green-layered-set-chain.jpg",
+            "/products/green-layered-set-top.jpg",
         ],
     },
     {
@@ -1168,6 +1178,26 @@ _OWNER_DETAILS_V7_MARKER = UPLOAD_ROOT / ".owner_details_v7_done"
 _OWNER_DETAILS_V7 = {"Браслет на руку с кистью": "Слейв-браслет с авантюрином и бирюзой"}
 _OWNER_DETAILS_V8_MARKER = UPLOAD_ROOT / ".owner_details_v8_done"
 _OWNER_DETAILS_V8 = {"Многослойный сет в зелёных тонах": "Многослойный комплект в оттенках зелёного с кианитом, изумрудами, пренитом и нефритом"}
+# Цены изделий зелёного многослойного комплекта от владельца
+_GREEN_SET_PRICES_MARKER = UPLOAD_ROOT / ".green_set_prices_v1_done"
+
+
+async def _apply_green_set_prices(db: AsyncSession) -> None:
+    if _GREEN_SET_PRICES_MARKER.exists():
+        return
+    data = next(p for p in INITIAL_PRODUCTS if p["name"] == "Многослойный комплект в оттенках зелёного с кианитом, изумрудами, пренитом и нефритом")
+    for product in (await db.execute(select(Product).where(Product.name == data["name"]))).scalars().all():
+        product.price = data["price"]
+        product.options = data["options"]
+        product.images = data["images"]
+    await db.commit()
+    try:
+        _GREEN_SET_PRICES_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _GREEN_SET_PRICES_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 _OPTION_PHOTOS_V2_MARKERS = {
     name: UPLOAD_ROOT / f".option_photos_v2_{i}_done"
     for i, name in enumerate([
@@ -1492,3 +1522,4 @@ async def seed_data(db: AsyncSession):
     await _add_emerald_photos(db)
     await _apply_owner_details(db, _OWNER_DETAILS_V7, _OWNER_DETAILS_V7_MARKER)
     await _apply_owner_details(db, _OWNER_DETAILS_V8, _OWNER_DETAILS_V8_MARKER)
+    await _apply_green_set_prices(db)
