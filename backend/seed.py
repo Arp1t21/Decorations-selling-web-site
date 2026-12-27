@@ -634,6 +634,7 @@ INITIAL_PRODUCTS = [
             "/products/amethyst-heart-set-3.jpg",
             "/products/amethyst-heart-set-4.jpg",
             "/products/amethyst-heart-set-5.jpg",
+            "/products/amethyst-heart-set-6.jpg",
         ],
     },
     {
@@ -648,6 +649,26 @@ INITIAL_PRODUCTS = [
             "/products/turquoise-malachite-set-1.jpg",
             "/products/turquoise-malachite-set-2.jpg",
             "/products/turquoise-malachite-set-3.jpg",
+            "/products/turquoise-malachite-set-4.jpg",
+            "/products/turquoise-malachite-set-5.jpg",
+            "/products/turquoise-malachite-set-6.jpg",
+            "/products/turquoise-malachite-set-7.jpg",
+            "/products/turquoise-malachite-set-8.jpg",
+            "/products/turquoise-malachite-set-9.jpg",
+            "/products/turquoise-malachite-set-10.jpg",
+        ],
+    },
+    {
+        "name": "Колье из гранёного малахита",
+        "price": 150000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": "Натуральный малахит",
+        "description": "Колье из гранёных кубиков малахита с природным узором — от светлого травяного до глубокого изумрудного оттенка. Красиво смотрится отдельно и в паре с длинным сотуаром из бирюзы и малахита.",
+        "image": "/products/malachite-cube-necklace-1.jpg",
+        "images": [
+            "/products/malachite-cube-necklace-1.jpg",
+            "/products/malachite-cube-necklace-2.jpg",
         ],
     },
 ]
@@ -754,7 +775,7 @@ _PREHNITE_SET = INITIAL_PRODUCTS[17]
 _ROSE_QUARTZ_SET = INITIAL_PRODUCTS[18]
 _EMERALD_AMETHYST_SET = INITIAL_PRODUCTS[19]
 _PLACEHOLDER_PRODUCTS = INITIAL_PRODUCTS[20:28]  # цены и описания уточняются у владельца
-_BATCH_DEC27B = [p for p in INITIAL_PRODUCTS if p["name"] in ['Слейв-браслет с авантюрином и бирюзой', 'Многослойный комплект в оттенках зелёного с кианитом, изумрудами, пренитом и нефритом', 'Браслет из изумруда', 'Двойная цепочка с изумрудом', 'Серьги-кисти с изумрудом', 'Классический комплект-трансформер с нефритом', 'Комплект из сиреневых камней', 'Колье из сиреневых камней с подвеской-солнцем', 'Комплект с кружевным агатом: колье и браслет', 'Комплект из аметиста: колье, сотуар и подвеска-сердце', 'Комплект с бирюзой и малахитом: колье и сотуар']]
+_BATCH_DEC27B = [p for p in INITIAL_PRODUCTS if p["name"] in ['Слейв-браслет с авантюрином и бирюзой', 'Многослойный комплект в оттенках зелёного с кианитом, изумрудами, пренитом и нефритом', 'Браслет из изумруда', 'Двойная цепочка с изумрудом', 'Серьги-кисти с изумрудом', 'Классический комплект-трансформер с нефритом', 'Комплект из сиреневых камней', 'Колье из сиреневых камней с подвеской-солнцем', 'Комплект с кружевным агатом: колье и браслет', 'Комплект из аметиста: колье, сотуар и подвеска-сердце', 'Комплект с бирюзой и малахитом: колье и сотуар', 'Колье из гранёного малахита']]
 # Настоящие украшения магазина: их не трогает удаление демо-товаров.
 _REAL_PRODUCT_NAMES = [p["name"] for p in INITIAL_PRODUCTS if p["category"] != "СЕРТИФИКАТЫ"]
 
@@ -1308,6 +1329,25 @@ async def _add_agate_photos(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
 
+_MORE_PHOTOS_V3_MARKER = UPLOAD_ROOT / ".more_photos_v3_done"
+
+
+async def _add_more_photos_v3(db: AsyncSession) -> None:
+    if _MORE_PHOTOS_V3_MARKER.exists():
+        return
+    for name in ("Комплект с бирюзой и малахитом: колье и сотуар", "Комплект из аметиста: колье, сотуар и подвеска-сердце"):
+        data = next(p for p in INITIAL_PRODUCTS if p["name"] == name)
+        for product in (await db.execute(select(Product).where(Product.name == name))).scalars().all():
+            images = list(product.images)
+            product.images = (images + [u for u in data["images"] if u not in images])[:10]
+    await db.commit()
+    try:
+        _MORE_PHOTOS_V3_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _MORE_PHOTOS_V3_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 _OPTION_PHOTOS_V2_MARKERS = {
     name: UPLOAD_ROOT / f".option_photos_v2_{i}_done"
     for i, name in enumerate([
@@ -1636,3 +1676,4 @@ async def seed_data(db: AsyncSession):
     await _merge_nephrite_set(db)
     await _add_lavender_photos(db)
     await _add_agate_photos(db)
+    await _add_more_photos_v3(db)
