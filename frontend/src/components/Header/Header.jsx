@@ -1,11 +1,11 @@
-import { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ShoppingBag, Heart, User, X, ShieldCheck } from 'lucide-react';
+import { ShoppingBag, Heart, User, X, ShieldCheck, ArrowRight } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useAuth } from '../../context/AuthContext';
 import { categories as allCategories } from '../../data/products';
-import { useStorefrontProducts, categoryTitle, cardSrc, setItemsOf } from '../../utils/useStorefront';
+import { useStorefrontProducts, categoryTitle, cardSrc, withSetItems, newArrivals } from '../../utils/useStorefront';
 import aruStoneLogo from '../../assets/aru-stone-logo.svg';
 import styles from './Header.module.css';
 
@@ -73,13 +73,65 @@ function Header() {
   const favoritesCount = getFavoritesCount();
   const accountPath = isAuthenticated ? '/profile' : '/login';
 
-  // В меню показываем только разделы, где есть украшения
-  const jewelry = products.filter((p) => p.category !== 'СЕРТИФИКАТЫ');
-  const present = new Set([...products, ...setItemsOf(products)].map((p) => p.category));
-  const menuCategories = allCategories.filter(
-    (c) => c !== 'СЕРТИФИКАТЫ' && (present.has(c) || (c === 'НОВИНКИ' && jewelry.length > 0))
-  );
-  const featured = jewelry.slice(0, 2);
+  // Разделы меню: «Коллекции» (новинки, комплекты), «Украшения» (по видам) и подарок.
+  // Для каждого — число изделий и фото, которое показывается рядом при наведении.
+  const menu = useMemo(() => {
+    const all = withSetItems(products).filter((p) => p.category !== 'СЕРТИФИКАТЫ');
+    const fresh = newArrivals(products);
+    const best = (list) =>
+      [...list].sort((a, b) => (b.images?.length || 0) - (a.images?.length || 0) || b.id - a.id)[0];
+    const entry = (key, title, href, list, pick = best(list)) => ({
+      key,
+      title,
+      href,
+      count: list.length,
+      image: pick ? cardSrc((pick.images && pick.images[0]) || pick.image) : null,
+    });
+    const kinds = allCategories
+      .filter((c) => !['НОВИНКИ', 'КОМПЛЕКТЫ', 'СЕРТИФИКАТЫ'].includes(c))
+      .map((c) => entry(c, categoryTitle(c), `/catalog?category=${encodeURIComponent(c)}`, all.filter((p) => p.category === c)))
+      .filter((e) => e.count > 0);
+    const sets = all.filter((p) => p.category === 'КОМПЛЕКТЫ' && !p.setOption);
+    const certs = products.filter((p) => p.category === 'СЕРТИФИКАТЫ');
+    const collections = [
+      // для новинок — отдельное изделие, чтобы фото не повторяло плитку «Комплекты»
+      fresh.length && entry('НОВИНКИ', 'Новинки', `/catalog?category=${encodeURIComponent('НОВИНКИ')}`, fresh, best(fresh.filter((p) => p.category !== 'КОМПЛЕКТЫ')) || best(fresh)),
+      sets.length && entry('КОМПЛЕКТЫ', 'Комплекты', `/catalog?category=${encodeURIComponent('КОМПЛЕКТЫ')}`, sets),
+      entry('ВСЕ', 'Вся коллекция', '/catalog', products.filter((p) => p.category !== 'СЕРТИФИКАТЫ')),
+    ].filter(Boolean);
+    const gift = certs.length
+      ? entry('СЕРТИФИКАТЫ', 'Подарочные сертификаты', `/catalog?category=${encodeURIComponent('СЕРТИФИКАТЫ')}`, certs, certs[0])
+      : null;
+    const byKey = Object.fromEntries([...collections, ...kinds, ...(gift ? [gift] : [])].map((e) => [e.key, e]));
+    return { collections, kinds, gift, byKey };
+  }, [products]);
+
+  // Раздел, фото которого сейчас показано в выпадающем меню
+  const [previewKey, setPreviewKey] = useState('НОВИНКИ');
+  const [megaSeen, setMegaSeen] = useState(false); // фото грузим только после первого открытия
+  const [drawerSeen, setDrawerSeen] = useState(false);
+  useEffect(() => {
+    if (menuOpen) setDrawerSeen(true);
+  }, [menuOpen]);
+  // Фото для плиток мобильного меню подгружаем заранее, когда страница уже открылась
+  useEffect(() => {
+    const t = setTimeout(() => setDrawerSeen(true), 2500);
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(() => {
+    if (megaOpen) setMegaSeen(true);
+    else setPreviewKey(menu.collections[0]?.key || 'ВСЕ');
+  }, [megaOpen, menu]);
+  const preview = menu.byKey[previewKey] || menu.collections[0];
+  const previewList = Object.values(menu.byKey).filter((e) => e.image);
+
+  const tab = megaOpen ? 0 : -1;
+  const countLabel = (n) => {
+    const m10 = n % 10;
+    const m100 = n % 100;
+    const word = m10 === 1 && m100 !== 11 ? 'изделие' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'изделия' : 'изделий';
+    return `${n} ${word}`;
+  };
 
   const openMega = () => {
     clearTimeout(closeTimer.current);
@@ -126,13 +178,20 @@ function Header() {
                 Украшения
               </Link>
               <Link
-                to="/catalog?category=СЕРТИФИКАТЫ"
+                to={`/catalog?category=${encodeURIComponent('НОВИНКИ')}`}
+                className={styles.navLink}
+                onMouseEnter={closeMegaSoon}
+              >
+                Новинки
+              </Link>
+              <Link
+                to={`/catalog?category=${encodeURIComponent('СЕРТИФИКАТЫ')}`}
                 className={styles.navLink}
                 onMouseEnter={closeMegaSoon}
               >
                 Сертификаты
               </Link>
-              <Link to="/about" className={styles.navLink} onMouseEnter={closeMegaSoon}>
+              <Link to="/about" className={`${styles.navLink} ${styles.navWide}`} onMouseEnter={closeMegaSoon}>
                 О бренде
               </Link>
             </div>
@@ -189,47 +248,85 @@ function Header() {
           aria-hidden={!megaOpen}
         >
           <div className={styles.megaInner}>
-            <div className={styles.megaCol}>
-              <span className="eyebrow">Украшения</span>
-              <ul className={styles.megaList}>
-                <li>
-                  <Link to="/catalog" tabIndex={megaOpen ? 0 : -1}>Вся коллекция</Link>
-                </li>
-                {menuCategories.map((cat) => (
-                  <li key={cat}>
-                    <Link to={`/catalog?category=${encodeURIComponent(cat)}`} tabIndex={megaOpen ? 0 : -1}>
-                      {categoryTitle(cat)}
-                    </Link>
-                  </li>
-                ))}
-                <li>
-                  <Link to="/catalog?category=СЕРТИФИКАТЫ" tabIndex={megaOpen ? 0 : -1}>
-                    Подарочные сертификаты
-                  </Link>
-                </li>
-              </ul>
+            <div className={styles.megaNav}>
+              <div className={styles.megaGroup}>
+                <span className={styles.megaEyebrow}>Коллекции</span>
+                <ul className={styles.megaPrimary}>
+                  {menu.collections.map((e) => (
+                    <li key={e.key}>
+                      <Link to={e.href} tabIndex={tab} onMouseEnter={() => setPreviewKey(e.key)} onFocus={() => setPreviewKey(e.key)}>
+                        {e.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className={styles.megaGroup}>
+                <span className={styles.megaEyebrow}>Украшения</span>
+                <ul className={styles.megaSecondary}>
+                  {menu.kinds.map((e) => (
+                    <li key={e.key}>
+                      <Link to={e.href} tabIndex={tab} onMouseEnter={() => setPreviewKey(e.key)} onFocus={() => setPreviewKey(e.key)}>
+                        <span>{e.title}</span>
+                        <sup className={styles.megaCount}>{e.count}</sup>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className={styles.megaGroup}>
+                {menu.gift && (
+                  <>
+                    <span className={styles.megaEyebrow}>Подарок</span>
+                    <ul className={styles.megaSecondary}>
+                      <li>
+                        <Link
+                          to={menu.gift.href}
+                          tabIndex={tab}
+                          onMouseEnter={() => setPreviewKey(menu.gift.key)}
+                          onFocus={() => setPreviewKey(menu.gift.key)}
+                        >
+                          <span>Сертификаты</span>
+                        </Link>
+                      </li>
+                    </ul>
+                  </>
+                )}
+                <span className={`${styles.megaEyebrow} ${styles.megaEyebrowGap}`}>Сервис</span>
+                <ul className={styles.megaService}>
+                  <li><Link to="/delivery" tabIndex={tab}>Доставка и оплата</Link></li>
+                  <li><Link to="/about" tabIndex={tab}>О бренде</Link></li>
+                  <li><a href={PHONE_HREF} tabIndex={tab}>{PHONE}</a></li>
+                  <li><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" tabIndex={tab}>Instagram</a></li>
+                </ul>
+              </div>
             </div>
 
-            <div className={styles.megaCol}>
-              <span className="eyebrow">Сервис</span>
-              <ul className={styles.megaListSmall}>
-                <li><Link to="/delivery" tabIndex={megaOpen ? 0 : -1}>Доставка и оплата</Link></li>
-                <li><Link to="/about" tabIndex={megaOpen ? 0 : -1}>О бренде</Link></li>
-                <li><a href={PHONE_HREF} tabIndex={megaOpen ? 0 : -1}>{PHONE}</a></li>
-                <li><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" tabIndex={megaOpen ? 0 : -1}>Instagram</a></li>
-              </ul>
-            </div>
-
-            <div className={styles.megaFeatured}>
-              {featured.map((p) => (
-                <Link key={p.id} to={`/product/${p.id}`} className={styles.megaCard} tabIndex={megaOpen ? 0 : -1}>
-                  <span className={styles.megaImg}>
-                    <img src={cardSrc((p.images && p.images[0]) || p.image)} alt="" loading="lazy" />
+            {preview && (
+              <Link to={preview.href} className={styles.megaPreview} tabIndex={-1} aria-hidden="true">
+                <span className={styles.megaPreviewImg}>
+                  {megaSeen &&
+                    previewList.map((e) => (
+                      <img
+                        key={e.key}
+                        src={e.image}
+                        alt=""
+                        className={e.key === preview.key ? styles.megaPreviewOn : ''}
+                        decoding="async"
+                      />
+                    ))}
+                </span>
+                <span className={styles.megaPreviewCaption}>
+                  <span className={styles.megaPreviewTitle}>{preview.title}</span>
+                  <span className={styles.megaPreviewMeta}>
+                    {countLabel(preview.count)}
+                    <ArrowRight size={13} strokeWidth={1.25} />
                   </span>
-                  <span className={styles.megaName}>{p.name}</span>
-                </Link>
-              ))}
-            </div>
+                </span>
+              </Link>
+            )}
           </div>
         </div>
       </header>
@@ -249,26 +346,40 @@ function Header() {
         </div>
 
         <nav className={styles.drawerNav} aria-label="Меню">
-          <Link to="/catalog" className={styles.drawerBig} style={{ '--i': 0 }}>Вся коллекция</Link>
-          {menuCategories.map((cat, i) => (
-            <Link
-              key={cat}
-              to={`/catalog?category=${encodeURIComponent(cat)}`}
-              className={styles.drawerBig}
-              style={{ '--i': i + 1 }}
-            >
-              {categoryTitle(cat)}
-            </Link>
-          ))}
-          <Link
-            to="/catalog?category=СЕРТИФИКАТЫ"
-            className={styles.drawerBig}
-            style={{ '--i': menuCategories.length + 1 }}
-          >
-            Сертификаты
-          </Link>
+          <div className={styles.drawerTiles} style={{ '--i': 0 }}>
+            {menu.collections
+              .filter((e) => e.key !== 'ВСЕ')
+              .map((e) => (
+                <Link key={e.key} to={e.href} className={styles.drawerTile}>
+                  <span className={styles.drawerTileImg}>
+                    {drawerSeen && e.image && <img src={e.image} alt="" decoding="async" />}
+                  </span>
+                  <span className={styles.drawerTileTitle}>{e.title}</span>
+                </Link>
+              ))}
+          </div>
 
-          <div className={styles.drawerSmall} style={{ '--i': menuCategories.length + 2 }}>
+          <span className={styles.drawerEyebrow} style={{ '--i': 1 }}>Украшения</span>
+          <ul className={styles.drawerRows}>
+            {[menu.byKey['ВСЕ'], ...menu.kinds].filter(Boolean).map((e, i) => (
+              <li key={e.key} style={{ '--i': i + 2 }}>
+                <Link to={e.href} className={styles.drawerRow}>
+                  <span>{e.title}</span>
+                  <span className={styles.drawerCount}>{e.count}</span>
+                </Link>
+              </li>
+            ))}
+            {menu.gift && (
+              <li style={{ '--i': menu.kinds.length + 3 }}>
+                <Link to={menu.gift.href} className={styles.drawerRow}>
+                  <span>Подарочные сертификаты</span>
+                  <ArrowRight size={16} strokeWidth={1.25} className={styles.drawerArrow} />
+                </Link>
+              </li>
+            )}
+          </ul>
+
+          <div className={styles.drawerSmall} style={{ '--i': menu.kinds.length + 4 }}>
             <Link to="/favorites">
               Избранное{favoritesCount > 0 ? ` (${favoritesCount})` : ''}
             </Link>

@@ -235,93 +235,193 @@
 .megaInner {
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 2.75rem var(--gutter) 3.25rem;
+  padding: 2.6rem var(--gutter) 2.9rem;
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr 2fr;
-  gap: 3rem;
+  grid-template-columns: minmax(0, 1fr) clamp(240px, 21vw, 300px);
+  gap: clamp(2.5rem, 5vw, 5rem);
+  align-items: start;
 }
 
-.megaCol {
+.megaNav {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  gap: clamp(2rem, 4vw, 4rem);
+  padding-top: 0.35rem;
+}
+
+.megaGroup {
   display: flex;
   flex-direction: column;
-  gap: 1.4rem;
+  min-width: 0;
 }
 
-.megaList,
-.megaListSmall {
+.megaEyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 1.35rem;
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--warm-gray);
+}
+
+/* тонкая линия после подписи группы */
+.megaEyebrow::after {
+  content: '';
+  flex: 0 0 1.6rem;
+  height: 1px;
+  background: var(--champagne-deep);
+  opacity: 0.7;
+}
+
+.megaEyebrowGap {
+  margin-top: 2.4rem;
+}
+
+.megaPrimary,
+.megaSecondary,
+.megaService {
   list-style: none;
   display: flex;
   flex-direction: column;
 }
 
-.megaList {
-  gap: 0.35rem;
+.megaPrimary {
+  gap: 0.2rem;
 }
 
-.megaList a {
+.megaPrimary a {
   font-family: var(--font-serif);
-  font-size: 1.85rem;
+  font-size: 2rem;
   font-weight: 300;
-  line-height: 1.25;
-  text-decoration: none;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
   color: var(--espresso);
-  transition: color 200ms var(--ease-out), padding-left 300ms var(--ease-out);
+  text-decoration: none;
+  transition: color 220ms ease;
 }
 
-.megaListSmall {
-  gap: 0.8rem;
+.megaSecondary {
+  gap: 0.55rem;
 }
 
-.megaListSmall a {
-  font-size: 0.85rem;
+.megaSecondary a {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  font-family: var(--font-serif);
+  font-size: 1.28rem;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--espresso);
+  text-decoration: none;
+  transition: color 220ms ease;
+}
+
+.megaCount {
+  font-family: var(--font-sans);
+  font-size: 0.56rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  margin-top: 0.3rem;
+  color: var(--warm-gray);
+  font-variant-numeric: tabular-nums;
+}
+
+.megaService {
+  gap: 0.7rem;
+}
+
+.megaService a {
+  font-size: 0.8rem;
   color: var(--espresso-soft);
   text-decoration: none;
-  transition: color 200ms var(--ease-out);
+  transition: color 220ms ease;
 }
 
-.megaFeatured {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem;
-}
-
-.megaCard {
+/* Фото выбранного раздела */
+.megaPreview {
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
+  gap: 1rem;
   text-decoration: none;
+  color: var(--espresso);
 }
 
-.megaImg {
+.megaPreviewImg {
+  position: relative;
   display: block;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   background: var(--ivory-deep);
 }
 
-.megaImg img {
+.megaPreviewImg img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 900ms var(--ease-out);
+  opacity: 0;
+  transform: scale(1.025);
+  transition: opacity 420ms ease, transform 900ms var(--ease-out);
 }
 
-.megaName {
+.megaPreviewImg img.megaPreviewOn {
+  opacity: 1;
+  transform: none;
+}
+
+.megaPreviewCaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.15rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.9rem;
+}
+
+.megaPreviewTitle {
   font-family: var(--font-serif);
-  font-size: 1.1rem;
+  font-size: 1.2rem;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.megaPreviewMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--warm-gray);
+  white-space: nowrap;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .megaList a:hover {
+  /* при наведении остальные пункты чуть гаснут — выбранный выделяется */
+  .megaNav:hover .megaPrimary a,
+  .megaNav:hover .megaSecondary a {
     color: var(--warm-gray);
   }
 
-  .megaListSmall a:hover {
+  .megaNav .megaPrimary a:hover,
+  .megaNav .megaSecondary a:hover {
     color: var(--espresso);
   }
 
-  .megaCard:hover .megaImg img {
-    transform: scale(1.03);
+  .megaService a:hover {
+    color: var(--espresso);
+  }
+
+  .megaPreview:hover .megaPreviewMeta {
+    color: var(--espresso);
   }
 }
 
@@ -377,28 +477,113 @@
 .drawerNav {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
-  padding: 2.25rem var(--gutter) 2rem;
+  padding: 1.5rem var(--gutter) 2rem;
 }
 
-.drawerBig {
-  font-family: var(--font-serif);
-  font-size: 2.3rem;
-  font-weight: 300;
-  line-height: 1.2;
-  padding: 0.3rem 0;
+.drawerTiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 2.2rem;
+}
+
+.drawerTile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
   text-decoration: none;
   color: var(--espresso);
 }
 
-.drawerSmall {
+.drawerTileImg {
+  display: block;
+  aspect-ratio: 1 / 1.08;
+  overflow: hidden;
+  background: var(--ivory-deep);
+}
+
+.drawerTileImg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.drawerTileTitle {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.drawerTile:active .drawerTileImg {
+  opacity: 0.85;
+}
+
+.drawerEyebrow {
   display: flex;
-  flex-direction: column;
-  gap: 0.95rem;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.4rem;
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--warm-gray);
+}
+
+.drawerEyebrow::after {
+  content: '';
+  flex: 0 0 1.6rem;
+  height: 1px;
+  background: var(--champagne-deep);
+  opacity: 0.7;
+}
+
+.drawerRows {
+  list-style: none;
+}
+
+.drawerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.2rem;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  font-weight: 300;
+  line-height: 1.15;
+  color: var(--espresso);
+  text-decoration: none;
+  transition: opacity 160ms ease;
+}
+
+.drawerRow:active {
+  opacity: 0.55;
+}
+
+.drawerCount {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 400;
+  color: var(--warm-gray);
+  font-variant-numeric: tabular-nums;
+}
+
+.drawerArrow {
+  color: var(--warm-gray);
+  flex: none;
+}
+
+.drawerSmall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
   margin-top: 2.25rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--line);
 }
 
 .drawerSmall a {
@@ -411,7 +596,9 @@
 }
 
 /* Пункты меню появляются по очереди */
-.drawerBig,
+.drawerTiles,
+.drawerEyebrow,
+.drawerRows li,
 .drawerSmall {
   opacity: 0;
   transform: translateY(12px);
@@ -421,11 +608,13 @@
   transition-delay: 0ms;
 }
 
-.drawerOpen .drawerBig,
+.drawerOpen .drawerTiles,
+.drawerOpen .drawerEyebrow,
+.drawerOpen .drawerRows li,
 .drawerOpen .drawerSmall {
   opacity: 1;
   transform: none;
-  transition-delay: calc(80ms + var(--i, 0) * 45ms);
+  transition-delay: calc(60ms + var(--i, 0) * 30ms);
 }
 
 .drawerFoot {
@@ -504,15 +693,29 @@
 }
 
 @media (max-width: 380px) {
-  .drawerBig {
-    font-size: 2rem;
+  .drawerRow {
+    font-size: 1.35rem;
+  }
+}
+
+/* На узких ПК «О бренде» остаётся в выпадающем меню */
+@media (max-width: 1199px) {
+  .navWide {
+    display: none;
+  }
+
+  .desktopNav {
+    gap: 1.9rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .drawer,
-  .drawerBig,
+  .drawerTiles,
+  .drawerEyebrow,
+  .drawerRows li,
   .drawerSmall,
+  .megaPreviewImg img,
   .mega {
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;
