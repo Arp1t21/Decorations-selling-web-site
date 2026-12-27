@@ -1579,6 +1579,76 @@ _EMERALD_SET = {
 _EMERALD_SET_PARTS = ["Двойной сотуар с изумрудом", "Двойная цепочка с изумрудом", "Серьги-кисти с изумрудом", "Браслет из изумруда"]
 
 
+# Порядок v14 (27.12): все изделия комплектов, которые видны на фото, — в своих разделах.
+# Нити-сотуары из комплектов выставлены в «Сотуары» (с отдельными кадрами), колье — в «Колье»;
+# серьги-сердца с лабораторным рубином вернулись на сайт.
+_OWNER_V14_MARKER = UPLOAD_ROOT / ".owner_details_v14_done"
+_SAUTOIR_TITLES_V14 = {
+    "Колье из розового кварца": "Сотуар из розового кварца",
+    "Колье из горного хрусталя": "Сотуар из горного хрусталя",
+    "Колье из африканского изумруда": "Сотуар из африканского изумруда",
+    "Колье из гранёного аметиста": "Сотуар из гранёного аметиста",
+    "Колье из малахита": "Сотуар из малахита",
+    "Колье из гранёного гематита": "Сотуар из гранёного гематита",
+    "Колье из гематита-кубиков": "Сотуар из гематита-кубиков",
+    "Фактурная цепь": "Сотуар — фактурная цепь",
+}
+_GREEN_ITEMS_V14 = {
+    "Сотуар в 2 яруса из фианита": ("СОТУАРЫ", "Сотуар в два яруса из фианита"),
+    "Сотуар: цепь с изумрудом": ("СОТУАРЫ", "Сотуар-цепь с изумрудом"),
+    "Колье из пренита": ("КОЛЬЕ", "Колье из пренита"),
+    "Колье из фианита с нефритом": ("КОЛЬЕ", "Колье из фианита с нефритом"),
+}
+
+
+async def _apply_owner_v14(db: AsyncSession) -> None:
+    if _OWNER_V14_MARKER.exists():
+        return
+    for product in (await db.execute(select(Product))).scalars().all():
+        opts = []
+        changed = False
+        for o in product.options:
+            if o.get("title") in _SAUTOIR_SET_ITEMS and not o.get("category"):
+                o = dict(o, category="СОТУАРЫ", card=_SAUTOIR_SET_ITEMS[o["title"]],
+                         title=_SAUTOIR_TITLES_V14.get(o["title"], o["title"]))
+                changed = True
+            elif product.name == "Комплект с бирюзой: колье и сотуар" and o["label"] == "Сотуар" and not o.get("category"):
+                o = dict(o, category="СОТУАРЫ", title="Сотуар с бирюзой и малахитом")
+                changed = True
+            elif product.name.startswith("Многослойный комплект") and o["label"] in _GREEN_ITEMS_V14 and not o.get("category"):
+                cat, title = _GREEN_ITEMS_V14[o["label"]]
+                o = dict(o, category=cat, title=title)
+                changed = True
+            opts.append(o)
+        if product.name == "Комплект из пренита с подвеской-сердцем" and not any(o["label"] == "Подвеска" for o in opts):
+            opts.append({"label": "Подвеска", "price": 1, "image": "/products/prehnite-heart-set-3.jpg",
+                         "category": "ПОДВЕСКИ", "title": "Подвеска-сердце с чёрными фианитами", "set_only": True})
+            changed = True
+        if changed:
+            product.options = opts
+    ruby = next(p for p in INITIAL_PRODUCTS if p["name"] == "Серьги-пусеты с лабораторным рубином")
+    exists = (await db.execute(select(Product).where(Product.name.contains("лабораторным рубином")))).scalars().first()
+    if exists is None:
+        product = Product(
+            name="Серьги-сердца с лабораторным рубином",
+            price=ruby["price"],
+            category=ruby["category"],
+            collection=ruby["collection"],
+            material=ruby["material"],
+            description=ruby["description"],
+            image=ruby["image"],
+            in_stock=True,
+        )
+        product.images = ruby["images"]
+        db.add(product)
+    await db.commit()
+    try:
+        _OWNER_V14_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _OWNER_V14_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 async def _merge_emerald_set(db: AsyncSession) -> None:
     if _EMERALD_SET_MARKER.exists():
         return
@@ -2100,3 +2170,4 @@ async def seed_data(db: AsyncSession):
     await _apply_owner_v11(db)
     await _apply_owner_v12(db)
     await _merge_emerald_set(db)
+    await _apply_owner_v14(db)

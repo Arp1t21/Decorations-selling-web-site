@@ -163,7 +163,21 @@ function AppLayout() {
 
   useEffect(() => {
     if (location.pathname === shown.pathname) {
-      if (location !== shown) setShown(location);
+      if (location !== shown) {
+        // Другой раздел каталога (или другой товар по ссылке) — наверх; «Назад» — на прежнее место.
+        // Фильтры, сортировка и поиск внутри раздела прокрутку не трогают.
+        const section = (loc) => new URLSearchParams(loc.search).get('category') || '';
+        const sectionChanged = section(location) !== section(shown);
+        saveScrollPosition(shown.key, window.scrollY);
+        setShown(location);
+        if (navigationType === 'POP') {
+          const saved = readScrollPositions()[location.key];
+          if (saved > 0) restoreScroll(saved);
+          else if (sectionChanged) window.scrollTo(0, 0);
+        } else if (sectionChanged) {
+          window.scrollTo(0, 0);
+        }
+      }
       setLeaving(false);
       return undefined;
     }
