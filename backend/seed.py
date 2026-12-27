@@ -596,7 +596,7 @@ INITIAL_PRODUCTS = [
             "/products/tanzanite-sun-2.jpg",
             "/products/tanzanite-set-glove-2.jpg",
             "/products/lavender-set-3.jpg",
-            "/products/lavender-set-2.jpg",
+            "/products/lavender-set-4.jpg",
             "/products/lavender-set-earrings.jpg",
             "/products/tanzanite-set-full.jpg",
             "/products/tanzanite-ring.jpg",
@@ -613,6 +613,7 @@ INITIAL_PRODUCTS = [
         "image": "/products/crazy-agate-set-1.jpg",
         "images": [
             "/products/crazy-agate-set-1.jpg",
+            "/products/crazy-agate-set-7.jpg",
             "/products/crazy-agate-set-3.jpg",
             "/products/crazy-agate-set-2.jpg",
             "/products/crazy-agate-set-4.jpg",
@@ -1388,6 +1389,25 @@ _MORE_PHOTOS_V4_MARKER = UPLOAD_ROOT / ".more_photos_v4_done"
 _TANZANITE_PHOTOS_V2_MARKER = UPLOAD_ROOT / ".tanzanite_photos_v2_done"
 
 
+_PHOTOS_V5_MARKER = UPLOAD_ROOT / ".more_photos_v5_done"
+
+
+async def _add_more_photos_v5(db: AsyncSession) -> None:
+    """Фото 2560 в агатовый комплект и кадр 2951 обратно в танзанит (по данным владельца)."""
+    if _PHOTOS_V5_MARKER.exists():
+        return
+    for name in ("Комплект с агатом Ботсвана", "Комплект из танзанита"):
+        data = next(p for p in INITIAL_PRODUCTS if p["name"] == name)
+        for product in (await db.execute(select(Product).where(Product.name == name))).scalars().all():
+            product.images = data["images"]
+    await db.commit()
+    try:
+        _PHOTOS_V5_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _PHOTOS_V5_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 async def _update_tanzanite_photos(db: AsyncSession) -> None:
     """Новая съёмка комплекта из танзанита (2953–2971) вместо прежних кадров."""
     if _TANZANITE_PHOTOS_V2_MARKER.exists():
@@ -1799,3 +1819,4 @@ async def seed_data(db: AsyncSession):
     await _merge_tanzanite_set(db)
     await _add_more_photos_v4(db)
     await _update_tanzanite_photos(db)
+    await _add_more_photos_v5(db)
