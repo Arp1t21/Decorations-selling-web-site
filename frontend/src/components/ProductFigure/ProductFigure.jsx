@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useStorefrontProducts, productSrcSet } from '../../utils/useStorefront';
-import { formatPrice } from '../../utils/format';
+import { formatProductPrice } from '../../utils/format';
 import styles from './ProductFigure.module.css';
 
 // Редакционное фото изделия. Снимок всегда представляет именно своё изделие:
@@ -38,7 +38,7 @@ function ProductFigure({ image, sizes = '50vw', ratio = '3 / 4', eager = false, 
         {caption && (
           <figcaption className={styles.caption}>
             <span className={styles.name}>{product.name}</span>
-            <span className={styles.price}>{formatPrice(product.price)}</span>
+            <span className={styles.price}>{formatProductPrice(product)}</span>
           </figcaption>
         )}
       </Link>

@@ -176,6 +176,73 @@ INITIAL_PRODUCTS = [
             "/products/earrings-emerald-stud-2.jpg",
         ],
     },
+    {
+        "name": "Чокер из чёрной шпинели с зелёной подвеской",
+        "price": 110000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": "Натуральная чёрная шпинель",
+        "description": "Чокер из мелкой гранёной чёрной шпинели с ярким блеском граней. Подвеска — три зелёных камня-багета на планке с мелкими камнями; её можно снять и носить чокер отдельно. В пару — серьги с такими же зелёными багетами. Комплект включает чокер, подвеску и серьги; каждое украшение можно купить и отдельно.",
+        "options": [
+            {"label": "Комплект", "price": 110000},
+            {"label": "Чокер", "price": 55000},
+            {"label": "Серьги", "price": 40000},
+            {"label": "Подвеска", "price": 30000},
+        ],
+        "image": "/products/spinel-choker-green-1.jpg",
+        "images": [
+            "/products/spinel-choker-green-1.jpg",
+            "/products/spinel-choker-green-2.jpg",
+        ],
+    },
+    {
+        "name": "Чокер из чёрной шпинели с голубой подвеской",
+        "price": 110000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": "Натуральная чёрная шпинель",
+        "description": "Чокер из мелкой гранёной чёрной шпинели с ярким блеском граней. Подвеска — три голубых камня-багета на планке с мелкими камнями; её можно снять и носить чокер отдельно. В пару — серьги с такими же голубыми багетами. Комплект включает чокер, подвеску и серьги; каждое украшение можно купить и отдельно.",
+        "options": [
+            {"label": "Комплект", "price": 110000},
+            {"label": "Чокер", "price": 55000},
+            {"label": "Серьги", "price": 40000},
+            {"label": "Подвеска", "price": 30000},
+        ],
+        "image": "/products/spinel-choker-blue-1.jpg",
+        "images": [
+            "/products/spinel-choker-blue-1.jpg",
+            "/products/spinel-choker-blue-2.jpg",
+        ],
+    },
+    {
+        "name": "Комплект из бордового агата: колье и серьги",
+        "price": 150000,
+        "category": "КОЛЬЕ",
+        "collection": "БАЗОВАЯ",
+        "material": "Агат, фианиты",
+        "description": "Колье из крупных бусин-рондели агата глубокого бордового цвета с золотистыми разделителями и застёжкой-кольцом. В центре — подвеска с чёрным гранёным камнем в обрамлении из мелких камней. В пару — серьги с такими же камнями, инкрустированные фианитами.",
+        "image": "/products/bordeaux-agate-set-1.jpg",
+        "images": [
+            "/products/bordeaux-agate-set-1.jpg",
+            "/products/bordeaux-agate-set-2.jpg",
+            "/products/bordeaux-agate-set-3.jpg",
+        ],
+    },
+    {
+        "name": "Кольцо с сапфиром",
+        "price": 280000,
+        "category": "КОЛЬЦА",
+        "collection": "БАЗОВАЯ",
+        "material": "Натуральный голубой сапфир, Шри-Ланка",
+        "size": "17,5 — любой размер выполним под заказ",
+        "description": "Изящное кольцо с природным голубым камнем родом со Шри-Ланки. Кристалл отличается идеальной чистотой без единого включения и глубоким, живым переливом при любом освещении. Благородное сочетание оттенков, которое подчеркнёт женственность и станет акцентом как в повседневном, так и в вечернем образе.",
+        "extra_details": "Вставка: натуральный голубой камень (Шри-Ланка), высокая чистота.\nОсобенности: природный перелив, без видимых включений.",
+        "image": "/products/sapphire-ring-1.jpg",
+        "images": [
+            "/products/sapphire-ring-1.jpg",
+            "/products/sapphire-ring-2.jpg",
+        ],
+    },
 ]
 
 # Подарочные сертификаты: фирменные картинки лежат во frontend/public/certificates
@@ -272,6 +339,10 @@ _GARNET_TRIPLE = INITIAL_PRODUCTS[9]
 _TURQUOISE_SET = INITIAL_PRODUCTS[10]
 _PEARL_TURQUOISE = INITIAL_PRODUCTS[11]
 _EARRINGS_EMERALD = INITIAL_PRODUCTS[12]
+_CHOKER_GREEN = INITIAL_PRODUCTS[13]
+_CHOKER_BLUE = INITIAL_PRODUCTS[14]
+_AGATE_SET = INITIAL_PRODUCTS[15]
+_SAPPHIRE_RING = INITIAL_PRODUCTS[16]
 # Настоящие украшения магазина: их не трогает удаление демо-товаров.
 _REAL_PRODUCT_NAMES = [p["name"] for p in INITIAL_PRODUCTS if p["category"] != "СЕРТИФИКАТЫ"]
 
@@ -396,6 +467,10 @@ _NEW_PRODUCTS = [
     (_TURQUOISE_SET, UPLOAD_ROOT / ".turquoise_set_v1_done"),
     (_PEARL_TURQUOISE, UPLOAD_ROOT / ".pearl_turquoise_necklace_v1_done"),
     (_EARRINGS_EMERALD, UPLOAD_ROOT / ".earrings_emerald_stud_v1_done"),
+    (_CHOKER_GREEN, UPLOAD_ROOT / ".spinel_choker_green_v1_done"),
+    (_CHOKER_BLUE, UPLOAD_ROOT / ".spinel_choker_blue_v1_done"),
+    (_AGATE_SET, UPLOAD_ROOT / ".bordeaux_agate_set_v1_done"),
+    (_SAPPHIRE_RING, UPLOAD_ROOT / ".sapphire_ring_v1_done"),
 ]
 
 
@@ -433,11 +508,14 @@ async def _add_new_products(db: AsyncSession) -> None:
                 category=item["category"],
                 collection=item["collection"],
                 material=item["material"],
+                size=item.get("size"),
+                extra_details=item.get("extra_details"),
                 description=item["description"],
                 image=item["image"],
                 in_stock=True,
             )
             product.images = item["images"]
+            product.options = item.get("options") or []
             db.add(product)
             await db.commit()
             logger.info(f"Добавлен товар «{item['name']}»")
@@ -561,11 +639,13 @@ async def seed_data(db: AsyncSession):
                 length=p.get("length"),
                 size=p.get("size"),
                 weight=p.get("weight"),
+                extra_details=p.get("extra_details"),
                 description=p["description"],
                 image=p["image"],
                 in_stock=True,
             )
             product_obj.images = p.get("images") or [p["image"]]
+            product_obj.options = p.get("options") or []
             db.add(product_obj)
         await db.commit()
         logger.info(

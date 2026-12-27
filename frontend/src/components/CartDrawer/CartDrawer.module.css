@@ -287,3 +287,11 @@
     transition-duration: 1ms;
   }
 }
+
+.option {
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--warm-gray);
+}

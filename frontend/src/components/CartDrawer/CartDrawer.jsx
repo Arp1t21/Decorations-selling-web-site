@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { X, Minus, Plus } from 'lucide-react';
-import { useCart } from '../../context/CartContext';
+import { useCart, cartItemKey, cartItemPrice } from '../../context/CartContext';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
 import { formatPrice } from '../../utils/format';
 import styles from './CartDrawer.module.css';
@@ -81,10 +81,12 @@ function CartDrawer() {
             </div>
 
             <ul className={styles.items}>
-              {cartItems.map(({ product, quantity }) => {
+              {cartItems.map((item) => {
+                const { product, quantity, option } = item;
+                const key = cartItemKey(item);
                 const img = (Array.isArray(product.images) && product.images[0]) || product.image;
                 return (
-                  <li key={product.id} className={styles.item}>
+                  <li key={key} className={styles.item}>
                     <Link to={`/product/${product.id}`} className={styles.thumb} onClick={closeCart}>
                       <img
                         src={cardSrc(img) || FALLBACK_JEWELRY_IMAGE}
@@ -97,12 +99,13 @@ function CartDrawer() {
                       <Link to={`/product/${product.id}`} className={styles.name} onClick={closeCart}>
                         {product.name}
                       </Link>
-                      <span className={styles.price}>{formatPrice(product.price)}</span>
+                      {option && <span className={styles.option}>{option.label}</span>}
+                      <span className={styles.price}>{formatPrice(cartItemPrice(item))}</span>
                       <div className={styles.row}>
                         <div className={styles.qty}>
                           <button
                             type="button"
-                            onClick={() => updateQuantity(product.id, quantity - 1)}
+                            onClick={() => updateQuantity(key, quantity - 1)}
                             aria-label="Уменьшить количество"
                           >
                             <Minus size={13} strokeWidth={1.25} />
@@ -110,13 +113,13 @@ function CartDrawer() {
                           <span>{quantity}</span>
                           <button
                             type="button"
-                            onClick={() => updateQuantity(product.id, quantity + 1)}
+                            onClick={() => updateQuantity(key, quantity + 1)}
                             aria-label="Увеличить количество"
                           >
                             <Plus size={13} strokeWidth={1.25} />
                           </button>
                         </div>
-                        <button type="button" className={styles.remove} onClick={() => removeFromCart(product.id)}>
+                        <button type="button" className={styles.remove} onClick={() => removeFromCart(key)}>
                           Удалить
                         </button>
                       </div>

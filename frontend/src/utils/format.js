@@ -49,3 +49,13 @@ export const ORDER_STATUS_META = {
 export function getOrderStatusLabel(status) {
   return ORDER_STATUS_META[status]?.label || status || '—';
 }
+
+// Цена для карточек каталога: у товара с вариантами — «от» самой низкой
+export function formatProductPrice(product) {
+  const options = Array.isArray(product?.options) ? product.options : [];
+  if (options.length > 1) {
+    const min = Math.min(...options.map((o) => Number(o.price)).filter(Number.isFinite));
+    if (Number.isFinite(min)) return `от ${formatPrice(min)}`;
+  }
+  return formatPrice(product?.price);
+}

@@ -138,6 +138,11 @@ class TokenData(BaseModel):
 
 # --- Схемы товаров ---
 
+class ProductOption(BaseModel):
+    label: str = Field(..., min_length=1, max_length=80)
+    price: int = Field(..., gt=0)
+
+
 class ProductBase(BaseModel):
     name: str = Field(..., min_length=2, max_length=200)
     price: int = Field(..., gt=0)
@@ -155,6 +160,7 @@ class ProductBase(BaseModel):
     extra_details: Optional[str] = None
     old_price: Optional[int] = Field(default=None, gt=0)
     discount_percent: Optional[int] = Field(default=None, ge=0, le=99)
+    options: Optional[List[ProductOption]] = Field(default_factory=list, max_length=8)
 
 
 class ProductCreate(ProductBase):
@@ -186,6 +192,7 @@ class ProductUpdate(BaseModel):
     extra_details: Optional[str] = None
     old_price: Optional[int] = Field(default=None, gt=0)
     discount_percent: Optional[int] = Field(default=None, ge=0, le=99)
+    options: Optional[List[ProductOption]] = Field(default=None, max_length=8)
 
     @field_validator("image")
     @classmethod
@@ -204,6 +211,7 @@ class ProductResponse(ProductBase):
     id: int
     image: str
     images: List[str] = Field(default_factory=list)
+    options: List[ProductOption] = Field(default_factory=list)
     expected_date: Optional[str] = None
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
@@ -223,6 +231,8 @@ class OrderItem(BaseModel):
     name: Optional[str] = None
     price: Optional[int] = None
     quantity: int = Field(..., ge=1, le=100)
+    # Выбранный вариант товара («Комплект», «Серьги»…); цена берётся из каталога
+    option: Optional[str] = Field(default=None, max_length=80)
 
 
 class OrderCreate(BaseModel):

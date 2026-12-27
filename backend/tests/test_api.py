@@ -972,5 +972,30 @@ class AruStoneApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("Колье из граната × 1", media[0]["caption"])
         self.assertNotIn("ARU-1", calls[0][1]["text"].split("WhatsApp")[-1])
 
+    async def test_product_options_priced_by_catalog(self):
+        _, _, raw_list = await asgi_request(self.app, "GET", "/api/products")
+        products = json.loads(raw_list)
+        choker = next(p for p in products if p["name"] == "Чокер из чёрной шпинели с зелёной подвеской")
+        self.assertEqual([o["label"] for o in choker["options"]], ["Комплект", "Чокер", "Серьги", "Подвеска"])
+        ring = next(p for p in products if p["name"] == "Кольцо с сапфиром")
+        self.assertEqual(ring["category"], "КОЛЬЦА")
+        self.assertEqual(ring["options"], [])
+
+        base = {"customer_name": "Айгерим Садыкова", "customer_phone": "+7 701 234 56 78",
+                "payment_method": "kaspi_link", "delivery_address": "Астана"}
+        # клиент прислал заниженную цену — сервер берёт цену варианта из каталога
+        st, _, raw = await asgi_request(self.app, "POST", "/api/orders", json_body=dict(base, items=[
+            {"product_id": choker["id"], "price": 1, "quantity": 2, "option": "Серьги"},
+            {"product_id": choker["id"], "price": 1, "quantity": 1, "option": "Комплект"},
+            {"product_id": ring["id"], "quantity": 1},
+        ]))
+        self.assertEqual(st, 201, raw)
+        order = json.loads(raw)
+        self.assertEqual(order["total_amount"], 2 * 40000 + 110000 + 280000)
+
+        st, _, raw = await asgi_request(self.app, "POST", "/api/orders", json_body=dict(base, items=[
+            {"product_id": choker["id"], "quantity": 1, "option": "Браслет"}]))
+        self.assertEqual(st, 400, raw)
+
 if __name__ == "__main__":
     unittest.main()

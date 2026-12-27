@@ -534,3 +534,13 @@
     animation: none;
   }
 }
+
+/* Выбранный вариант товара: «Комплект», «Серьги»… */
+.itemOption {
+  display: block;
+  margin: -0.15rem 0 0.35rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--warm-gray);
+}

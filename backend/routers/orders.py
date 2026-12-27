@@ -105,37 +105,46 @@ async def create_order_and_payment_session(
     result = await db.execute(select(Product).where(Product.id.in_(product_ids)))
     products_db = {p.id: p for p in result.scalars().all()}
 
-    # Объединяем дублирующиеся product_id, чтобы проверить наличие и корректно посчитать итог
-    merged_quantities: dict[int, int] = {}
+    # Объединяем одинаковые позиции (товар + вариант), чтобы проверить наличие и посчитать итог
+    merged_quantities: dict[tuple[int, str], int] = {}
     for item in order_data.items:
         if item.product_id not in products_db:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Товар с ID {item.product_id} не найден в каталоге",
             )
-        merged_quantities[item.product_id] = merged_quantities.get(item.product_id, 0) + item.quantity
+        option = (item.option or "").strip()
+        if option and products_db[item.product_id].option_price(option) is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Вариант «{option}» для товара «{products_db[item.product_id].name}» больше недоступен — обновите корзину",
+            )
+        key = (item.product_id, option)
+        merged_quantities[key] = merged_quantities.get(key, 0) + item.quantity
 
     verified_items = []
     total_amount = 0
-    for product_id, qty in merged_quantities.items():
+    for (product_id, option), qty in merged_quantities.items():
         db_product = products_db[product_id]
         if not db_product.in_stock:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Товар «{db_product.name}» сейчас отсутствует в наличии",
             )
-        total_amount += db_product.price * qty
+        price = db_product.option_price(option) if option else db_product.price
+        total_amount += price * qty
         verified_items.append(
             {
                 "product_id": db_product.id,
-                "name": db_product.name,
-                "price": db_product.price,
+                "name": f"{db_product.name} — {option}" if option else db_product.name,
+                "price": price,
                 "quantity": qty,
+                **({"option": option} if option else {}),
             }
         )
 
     items_serialized = json.dumps(verified_items, ensure_ascii=False)
-    item_images = {pid: products_db[pid].image for pid in merged_quantities}
+    item_images = {pid: products_db[pid].image for pid, _ in merged_quantities}
     user_id = current_user.id if current_user else None
 
     new_order: Optional[Order] = None

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useCart } from '../../context/CartContext';
+import { useCart, cartItemKey, cartItemPrice } from '../../context/CartContext';
 import { fetchProducts } from '../../services/api';
 import { Trash2, Plus, Minus, ShoppingBag, ShieldCheck } from 'lucide-react';
 import CheckoutSteps from '../CheckoutPage/CheckoutSteps';
@@ -52,8 +52,8 @@ const CartPage = () => {
           <h1 className={styles.title}>Ваша корзина</h1>
           <div className={styles.cartLayout}>
             <div className={styles.itemsList}>
-              {cartItems.map(({ product, quantity }) => (
-                <div key={product.id} className={styles.cartItem}>
+              {cartItems.map((item) => { const { product, quantity, option } = item; const key = cartItemKey(item); const unit = cartItemPrice(item); return (
+                <div key={key} className={styles.cartItem}>
                   <Link to={`/product/${product.id}`} className={styles.itemImageLink}>
                     <img
               loading="lazy"
@@ -70,7 +70,8 @@ const CartPage = () => {
                     <Link to={`/product/${product.id}`} className={styles.itemNameLink}>
                       <h3 className={styles.itemName}>{product.name}</h3>
                     </Link>
-                    <div className={styles.itemPrice}>{formatPrice(product.price)}</div>
+                    {option && <div className={styles.itemOption}>{option.label}</div>}
+                    <div className={styles.itemPrice}>{formatPrice(unit)}</div>
                     {product.in_stock === false && (
                       <div style={{ color: '#b91c1c', fontSize: '0.78rem', marginTop: '0.25rem' }}>
                         Временно нет в наличии — удалите позицию для оформления заказа
@@ -81,7 +82,7 @@ const CartPage = () => {
                       <button
                         type="button"
                         className={styles.qtyBtn}
-                        onClick={() => updateQuantity(product.id, quantity - 1)}
+                        onClick={() => updateQuantity(key, quantity - 1)}
                         aria-label="Уменьшить"
                       >
                         <Minus size={13} />
@@ -90,7 +91,7 @@ const CartPage = () => {
                       <button
                         type="button"
                         className={styles.qtyBtn}
-                        onClick={() => updateQuantity(product.id, quantity + 1)}
+                        onClick={() => updateQuantity(key, quantity + 1)}
                         aria-label="Увеличить"
                       >
                         <Plus size={13} />
@@ -100,12 +101,12 @@ const CartPage = () => {
 
                   <div className={styles.itemSubtotal}>
                     <div className={styles.subtotalPrice}>
-                      {formatPrice(product.price * quantity)}
+                      {formatPrice(unit * quantity)}
                     </div>
                     <button
                       type="button"
                       className={styles.removeBtn}
-                      onClick={() => removeFromCart(product.id)}
+                      onClick={() => removeFromCart(key)}
                       title="Удалить из корзины"
                       aria-label="Удалить"
                     >
@@ -113,7 +114,7 @@ const CartPage = () => {
                     </button>
                   </div>
                 </div>
-              ))}
+              ); })}
             </div>
 
             <div className={styles.summary}>

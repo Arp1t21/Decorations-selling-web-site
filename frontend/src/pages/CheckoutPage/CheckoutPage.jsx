@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { Check, Minus, Plus } from 'lucide-react';
-import { useCart } from '../../context/CartContext';
+import { useCart, cartItemKey, cartItemPrice } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { createOrder } from '../../services/api';
 import { formatPrice } from '../../utils/format';
@@ -132,11 +132,12 @@ export default function CheckoutPage() {
         customer_name: form.name.trim(),
         customer_phone: form.phone.trim(),
         delivery_address: (form.comment.trim() ? `${address}. Комментарий: ${form.comment.trim()}` : address).slice(0, 500),
-        items: cartItems.map(({ product, quantity }) => ({
-          product_id: product.id,
-          name: product.name,
-          price: product.price,
-          quantity,
+        items: cartItems.map((it) => ({
+          product_id: it.product.id,
+          name: it.product.name,
+          price: cartItemPrice(it),
+          quantity: it.quantity,
+          ...(it.option ? { option: it.option.label } : {}),
         })),
         payment_method: 'kaspi_link',
         delivery_method: isAstana ? 'courier' : 'kazakhstan',
@@ -277,8 +278,8 @@ export default function CheckoutPage() {
             Ваш заказ <span className={styles.count}>· {count}</span>
           </h2>
           <ul className={styles.items}>
-            {cartItems.map(({ product, quantity }) => (
-              <li key={product.id} className={styles.item}>
+            {cartItems.map((item) => { const { product, quantity, option } = item; const key = cartItemKey(item); const unit = cartItemPrice(item); return (
+              <li key={key} className={styles.item}>
                 <img
                   src={product.image ? cardSrc(product.image) : FALLBACK_JEWELRY_IMAGE}
                   alt=""
@@ -288,11 +289,12 @@ export default function CheckoutPage() {
                 />
                 <div className={styles.itemInfo}>
                   <span className={styles.itemName}>{product.name}</span>
+                  {option && <span className={styles.itemOption}>{option.label}</span>}
                   <div className={styles.qty}>
                     <button
                       type="button"
                       onClick={() =>
-                        quantity > 1 ? updateQuantity(product.id, quantity - 1) : removeFromCart(product.id)
+                        quantity > 1 ? updateQuantity(key, quantity - 1) : removeFromCart(key)
                       }
                       aria-label={quantity > 1 ? `Уменьшить: ${product.name}` : `Удалить: ${product.name}`}
                     >
@@ -301,7 +303,7 @@ export default function CheckoutPage() {
                     <span aria-live="polite">{quantity}</span>
                     <button
                       type="button"
-                      onClick={() => updateQuantity(product.id, quantity + 1)}
+                      onClick={() => updateQuantity(key, quantity + 1)}
                       aria-label={`Увеличить: ${product.name}`}
                     >
                       <Plus size={12} aria-hidden="true" />
@@ -309,9 +311,9 @@ export default function CheckoutPage() {
                   </div>
                   {product.in_stock === false && <span className={styles.outOfStock}>Нет в наличии</span>}
                 </div>
-                <span className={styles.itemSum}>{formatPrice(product.price * quantity)}</span>
+                <span className={styles.itemSum}>{formatPrice(unit * quantity)}</span>
               </li>
-            ))}
+            ); })}
           </ul>
 
           <div className={`${styles.row} ${styles.total}`}>

@@ -5,7 +5,7 @@ import { useCart } from '../../context/CartContext';
 import { fetchProducts } from '../../services/api';
 import { Heart, Trash2, ShoppingBag, Check } from 'lucide-react';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
-import { formatPrice } from '../../utils/format';
+import { formatProductPrice } from '../../utils/format';
 import styles from './FavoritesPage.module.css';
 
 function pluralizeItems(count) {
@@ -34,7 +34,7 @@ const FavoritesPage = () => {
 
   const handleAddFavoriteToCart = (product) => {
     if (product.in_stock === false) return;
-    if (addToCart(product, 1)) {
+    if (addToCart(product, 1, Array.isArray(product.options) && product.options.length ? product.options[0] : null)) {
       if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
       setAddedId(product.id);
       addedTimerRef.current = setTimeout(() => {
@@ -92,7 +92,7 @@ const FavoritesPage = () => {
                 <Link to={`/product/${product.id}`} className={styles.nameLink}>
                   <h3 className={styles.name}>{product.name}</h3>
                 </Link>
-                <div className={styles.price}>{formatPrice(product.price)}</div>
+                <div className={styles.price}>{formatProductPrice(product)}</div>
 
                 <div className={styles.actions}>
                   <button

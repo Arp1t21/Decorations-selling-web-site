@@ -35,6 +35,21 @@ import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallb
 import { formatPrice, formatExpectedDate } from '../../utils/format';
 import styles from './ProductPage.module.css';
 
+// Варианты покупки в форме редактирования: «Комплект — 110000» по строке
+const optionsToText = (options) =>
+  (Array.isArray(options) ? options : []).map((o) => `${o.label} — ${o.price}`).join('\n');
+const textToOptions = (text) =>
+  String(text || '')
+    .split('\n')
+    .map((line) => {
+      const m = line.trim().match(/^(.+?)\s*[—–:-]\s*([\d\s.,]+)\s*(₸|тг)?$/i);
+      if (!m) return null;
+      const price = Number(m[2].replace(/[^\d]/g, ''));
+      return m[1].trim() && price > 0 ? { label: m[1].trim().slice(0, 80), price } : null;
+    })
+    .filter(Boolean)
+    .slice(0, 8);
+
 const ProductPage = () => {
   const { id } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -68,6 +83,8 @@ const ProductPage = () => {
   const [editLength, setEditLength] = useState('');
   const [editSize, setEditSize] = useState('');
   const [editExtraDetails, setEditExtraDetails] = useState('');
+  const [editOptions, setEditOptions] = useState('');
+  const [optionLabel, setOptionLabel] = useState(null);
   const [editOldPrice, setEditOldPrice] = useState('');
   const [editDiscountPercent, setEditDiscountPercent] = useState('');
 
@@ -153,6 +170,7 @@ const ProductPage = () => {
       setEditLength(product.length || '');
       setEditSize(product.size || '');
       setEditExtraDetails(product.extra_details || '');
+      setEditOptions(optionsToText(product.options));
       setEditOldPrice(product.old_price ? String(product.old_price) : '');
       setEditDiscountPercent(product.discount_percent ? String(product.discount_percent) : '');
     }
@@ -171,6 +189,11 @@ const ProductPage = () => {
     };
   }, [product]);
 
+  // Другой товар — снова первый вариант (обычно «Комплект»)
+  useEffect(() => {
+    setOptionLabel(null);
+  }, [product?.id]);
+
   // Синхронизация флага edit из URL строго при наличии прав администратора
   useEffect(() => {
     setIsEditing(Boolean(isEditFromUrl && isAdmin));
@@ -181,6 +204,10 @@ const ProductPage = () => {
 
   const fav = product ? isFavorite(product.id) : false;
   const isOutOfStock = product ? (product.in_stock === false) : false;
+  const productOptions = Array.isArray(product?.options) ? product.options : [];
+  const selectedOption =
+    productOptions.find((o) => o.label === optionLabel) || productOptions[0] || null;
+  const displayPrice = selectedOption ? selectedOption.price : product?.price;
   const hasProductDiscount = Boolean(
     (product?.old_price && product?.old_price > product?.price) || 
     (product?.discount_percent && product?.discount_percent > 0)
@@ -208,7 +235,7 @@ const ProductPage = () => {
 
   const handleAddToCart = () => {
     if (isOutOfStock) return;
-    if (addToCart(product, quantity)) {
+    if (addToCart(product, quantity, selectedOption)) {
       setAdded(true);
       setTimeout(() => setAdded(false), 2000);
       openCart();
@@ -242,6 +269,7 @@ const ProductPage = () => {
     setEditLength(product.length || '');
     setEditSize(product.size || '');
     setEditExtraDetails(product.extra_details || '');
+      setEditOptions(optionsToText(product.options));
     setEditOldPrice(product.old_price ? String(product.old_price) : '');
     setEditDiscountPercent(product.discount_percent ? String(product.discount_percent) : '');
     setFeedbackMessage({ type: '', text: '' });
@@ -433,6 +461,7 @@ const ProductPage = () => {
         length: editLength.trim() || null,
         size: editSize.trim() || null,
         extra_details: editExtraDetails.trim() || null,
+        options: textToOptions(editOptions),
         old_price: numOldPrice,
         discount_percent: numDiscount,
       };
@@ -916,6 +945,18 @@ const ProductPage = () => {
                     placeholder="Напр.: Замок: карабин с фирменной гравировкой"
                   />
                 </div>
+                <div className={styles.editSubGroupFull}>
+                  <label className={styles.editLabelSmall}>
+                    Варианты покупки — по одному в строке «Название — цена» (пусто — без вариантов):
+                  </label>
+                  <textarea
+                    value={editOptions}
+                    onChange={(e) => setEditOptions(e.target.value)}
+                    className={styles.inlineTextInput}
+                    rows={4}
+                    placeholder={'Комплект — 110000\nЧокер — 55000\nСерьги — 40000'}
+                  />
+                </div>
               </div>
 
               {/* Наличие и дата появления (Требование 2) */}
@@ -1004,10 +1045,10 @@ const ProductPage = () => {
 
               {/* Цена (со скидкой, если она есть) */}
               <div className={styles.priceContainer}>
-                <span className={`${styles.price} ${hasProductDiscount ? styles.priceWithDiscount : ''}`}>
-                  {formatPrice(product.price)}
+                <span className={`${styles.price} ${hasProductDiscount && !selectedOption ? styles.priceWithDiscount : ''}`}>
+                  {formatPrice(displayPrice)}
                 </span>
-                {hasProductDiscount && product.old_price && (
+                {hasProductDiscount && !selectedOption && product.old_price && (
                   <span className={styles.discountMetaInline}>
                     <span className={styles.oldPrice}>{formatPrice(product.old_price)}</span>
                     <span className={styles.discountBadge}>−{productDiscountPercent}%</span>
@@ -1016,6 +1057,27 @@ const ProductPage = () => {
               </div>
 
               {product.material && <p className={styles.materialLine}>{product.material}</p>}
+
+              {productOptions.length > 1 && !isOutOfStock && (
+                <div className={styles.options} role="radiogroup" aria-label="Что купить">
+                  {productOptions.map((opt) => {
+                    const active = selectedOption?.label === opt.label;
+                    return (
+                      <button
+                        key={opt.label}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        className={`${styles.option} ${active ? styles.optionActive : ''}`}
+                        onClick={() => setOptionLabel(opt.label)}
+                      >
+                        <span className={styles.optionLabel}>{opt.label}</span>
+                        <span className={styles.optionPrice}>{formatPrice(opt.price)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
               <p className={styles.description}>
                 {product.description ||
@@ -1275,8 +1337,11 @@ const ProductPage = () => {
       {!canEdit && !isOutOfStock && (
         <div className={`${styles.stickyBuy} ${showStickyBuy ? styles.stickyBuyVisible : ''}`} aria-hidden={!showStickyBuy}>
           <div className={styles.stickyInfo}>
-            <span className={styles.stickyName}>{product.name}</span>
-            <span className={styles.stickyPrice}>{formatPrice(product.price)}</span>
+            <span className={styles.stickyName}>
+              {product.name}
+              {selectedOption ? ` · ${selectedOption.label}` : ''}
+            </span>
+            <span className={styles.stickyPrice}>{formatPrice(displayPrice)}</span>
           </div>
           <button
             type="button"

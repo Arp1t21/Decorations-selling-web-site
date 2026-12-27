@@ -3,6 +3,15 @@ import { createContext, useContext, useState, useEffect, useCallback, useMemo } 
 const CartContext = createContext();
 const CART_STORAGE_KEY = 'aru_cart';
 
+// Позиция корзины = товар + выбранный вариант («Комплект», «Серьги»…).
+export const cartItemKey = (item) => `${item.product.id}::${item.option?.label || ''}`;
+export const cartItemPrice = (item) => {
+  const price = Number(item.option ? item.option.price : item.product?.price);
+  return Number.isFinite(price) ? price : 0;
+};
+const findOption = (product, label) =>
+  (Array.isArray(product?.options) ? product.options : []).find((o) => o.label === label) || null;
+
 function readStoredCart() {
   try {
     const raw = localStorage.getItem(CART_STORAGE_KEY);
@@ -25,6 +34,10 @@ function readStoredCart() {
       })
       .map((item) => ({
         ...item,
+        option:
+          item.option && typeof item.option.label === 'string' && Number.isFinite(Number(item.option.price))
+            ? { label: item.option.label, price: Math.round(Number(item.option.price)) }
+            : null,
         product: {
           ...item.product,
           price: Math.round(Number(item.product.price)),
@@ -51,41 +64,44 @@ export function CartProvider({ children }) {
     }
   }, [cartItems]);
 
-  const addToCart = useCallback((product, quantity = 1) => {
+  const addToCart = useCallback((product, quantity = 1, option = null) => {
     if (!product || product.in_stock === false) {
       return false;
     }
     const delta = Math.max(1, Math.min(100, Number(quantity) || 1));
+    const chosen = option ? { label: option.label, price: option.price } : null;
+    const key = `${product.id}::${chosen?.label || ''}`;
 
     setCartItems((prev) => {
-      const existing = prev.find((item) => item.product.id === product.id);
+      const existing = prev.find((item) => cartItemKey(item) === key);
       if (existing) {
         return prev.map((item) =>
-          item.product.id === product.id
-            ? { ...item, product, quantity: Math.min(100, item.quantity + delta) }
+          cartItemKey(item) === key
+            ? { ...item, product, option: chosen, quantity: Math.min(100, item.quantity + delta) }
             : item
         );
       }
-      return [...prev, { product, quantity: delta }];
+      return [...prev, { product, option: chosen, quantity: delta }];
     });
     return true;
   }, []);
 
-  const removeFromCart = useCallback((productId) => {
-    setCartItems((prev) => prev.filter((item) => item.product.id !== productId));
+  // key — значение cartItemKey(item); для старых вызовов допускается и id товара
+  const matches = (item, key) => cartItemKey(item) === key || (!item.option && item.product.id === key);
+
+  const removeFromCart = useCallback((key) => {
+    setCartItems((prev) => prev.filter((item) => !matches(item, key)));
   }, []);
 
-  const updateQuantity = useCallback((productId, quantity) => {
+  const updateQuantity = useCallback((key, quantity) => {
     const qty = Number(quantity);
     if (!Number.isFinite(qty) || qty <= 0) {
-      setCartItems((prev) => prev.filter((item) => item.product.id !== productId));
+      setCartItems((prev) => prev.filter((item) => !matches(item, key)));
       return;
     }
     const clamped = Math.min(100, Math.round(qty));
     setCartItems((prev) =>
-      prev.map((item) =>
-        item.product.id === productId ? { ...item, quantity: clamped } : item
-      )
+      prev.map((item) => (matches(item, key) ? { ...item, quantity: clamped } : item))
     );
   }, []);
 
@@ -101,6 +117,17 @@ export function CartProvider({ children }) {
             changed = true;
             return null;
           }
+          if (item.option) {
+            const freshOption = findOption(fresh, item.option.label);
+            if (!freshOption) {
+              changed = true;
+              return null;
+            }
+            if (freshOption.price !== item.option.price) {
+              changed = true;
+              return { ...item, product: fresh, option: { ...freshOption } };
+            }
+          }
           if (
             fresh.price !== item.product.price ||
             fresh.old_price !== item.product.old_price ||
@@ -110,6 +137,7 @@ export function CartProvider({ children }) {
             fresh.name !== item.product.name ||
             fresh.collection !== item.product.collection ||
             fresh.image !== item.product.image ||
+            JSON.stringify(fresh.options || []) !== JSON.stringify(item.product.options || []) ||
             JSON.stringify(fresh.images || []) !== JSON.stringify(item.product.images || [])
           ) {
             changed = true;
@@ -128,7 +156,7 @@ export function CartProvider({ children }) {
 
   const getCartTotal = useCallback(() => {
     return cartItems.reduce((total, item) => {
-      const unitPrice = Number(item.product?.price);
+      const unitPrice = cartItemPrice(item);
       const qty = Number(item.quantity);
       if (!Number.isFinite(unitPrice) || !Number.isFinite(qty)) return total;
       return total + unitPrice * qty;

@@ -4,7 +4,7 @@ import { Heart, Pencil } from 'lucide-react';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useAuth } from '../../context/AuthContext';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
-import { formatPrice, formatExpectedDate } from '../../utils/format';
+import { formatPrice, formatProductPrice, formatExpectedDate } from '../../utils/format';
 import styles from './CatalogCard.module.css';
 
 // Для собственных фото товаров (папка /products/) рядом лежит облегчённая копия
@@ -114,7 +114,7 @@ function CatalogCard({ product, variant }) {
         <h3 className={styles.name}>{product.name}</h3>
         <div className={styles.priceRow}>
           <span className={`${styles.price} ${hasDiscount ? styles.priceSale : ''}`}>
-            {formatPrice(product.price)}
+            {formatProductPrice(product)}
           </span>
           {hasDiscount && <span className={styles.oldPrice}>{formatPrice(product.old_price)}</span>}
         </div>

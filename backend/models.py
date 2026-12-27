@@ -41,6 +41,8 @@ class Product(Base):
     length = Column(String(100), nullable=True)
     size = Column(String(100), nullable=True)
     extra_details = Column(Text, nullable=True)
+    # Варианты покупки со своей ценой, например «Комплект», «Чокер», «Серьги»: JSON [{label, price}]
+    options_json = Column(Text, nullable=True)
     old_price = Column(Integer, nullable=True)
     discount_percent = Column(Integer, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -68,6 +70,49 @@ class Product(Base):
             cleaned = value.strip()
             self.images_json = json.dumps([cleaned], ensure_ascii=False)
             self.image = cleaned
+
+    @property
+    def options(self):
+        if not self.options_json:
+            return []
+        try:
+            data = json.loads(self.options_json)
+        except Exception:
+            return []
+        if not isinstance(data, list):
+            return []
+        clean = []
+        for opt in data:
+            if isinstance(opt, dict) and str(opt.get("label", "")).strip() and isinstance(opt.get("price"), int) and opt["price"] > 0:
+                clean.append({"label": str(opt["label"]).strip(), "price": opt["price"]})
+        return clean
+
+    @options.setter
+    def options(self, value):
+        clean = []
+        seen = set()
+        for opt in value or []:
+            if hasattr(opt, "model_dump"):
+                opt = opt.model_dump()
+            if not isinstance(opt, dict):
+                continue
+            label = str(opt.get("label", "")).strip()
+            try:
+                price = int(opt.get("price"))
+            except (TypeError, ValueError):
+                continue
+            if not label or price <= 0 or label.lower() in seen:
+                continue
+            seen.add(label.lower())
+            clean.append({"label": label, "price": price})
+        self.options_json = json.dumps(clean[:8], ensure_ascii=False) if clean else None
+
+    def option_price(self, label):
+        """Цена варианта по названию или None, если такого варианта нет."""
+        for opt in self.options:
+            if opt["label"] == label:
+                return opt["price"]
+        return None
 
     def __repr__(self):
         return f"<Product {self.name} ({self.price} ₸)>"

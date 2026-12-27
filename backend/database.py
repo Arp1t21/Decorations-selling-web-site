@@ -97,6 +97,7 @@ async def _apply_schema_and_migrations(target_engine) -> None:
             ("extra_details", "TEXT"),
             ("old_price", "INTEGER"),
             ("discount_percent", "INTEGER"),
+            ("options_json", "TEXT"),
         ]:
             await _ensure_column(conn, "products", col, col_type)
 
