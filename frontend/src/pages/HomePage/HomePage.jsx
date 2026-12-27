@@ -47,10 +47,18 @@ const HomePage = () => {
         <h2 id="about-aru" className={styles.manifestoText} data-reveal style={{ '--reveal-delay': '120ms' }}>
           Украшения, <em>к которым возвращаются.</em>
         </h2>
-        <p className={styles.manifestoLead} data-reveal style={{ '--reveal-delay': '200ms' }}>
-          Ручная работа малым тиражом. Камни безупречного сияния и премиальная фурнитура. Повторить изделие
-          можно лишь по вашему личному заказу.
-        </p>
+        <div className={styles.manifestoLines}>
+          <p data-reveal style={{ '--reveal-delay': '200ms' }}>
+            Каждое изделие рождается в нашей мастерской — вручную, бусина за бусиной.
+          </p>
+          <p data-reveal style={{ '--reveal-delay': '260ms' }}>
+            Мы выбираем камни с безупречным сиянием и благородную фурнитуру, чтобы украшение
+            раскрывало вашу красоту — тихо и уверенно.
+          </p>
+          <p data-reveal style={{ '--reveal-delay': '320ms' }}>
+            Тираж всегда мал: повторить изделие можно лишь по вашему личному заказу.
+          </p>
+        </div>
 
         <ul className={styles.facts}>
           <li data-reveal>
@@ -68,7 +76,7 @@ const HomePage = () => {
         </ul>
 
         <p className={styles.manifestoSign} data-reveal>
-          Носите с удовольствием.
+          Носите с удовольствием и наполняйтесь женской энергией.
         </p>
       </section>
 

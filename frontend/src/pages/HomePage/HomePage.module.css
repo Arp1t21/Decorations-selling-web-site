@@ -175,6 +175,31 @@
   background: var(--gold);
 }
 
+/* Короткие строки с воздухом между ними */
+.manifestoLines {
+  max-width: 660px;
+  margin: 2.4rem auto 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.22rem, 1.5vw, 1.42rem);
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.005em;
+  color: var(--espresso-soft);
+  text-wrap: balance;
+}
+
+.manifestoLines p + p {
+  margin-top: 1.4rem;
+}
+
+@media (max-width: 700px) {
+  .manifestoLines {
+    margin-left: 0;
+    margin-right: 0;
+    text-wrap: pretty;
+  }
+}
+
 /* Три факта о бренде */
 .facts {
   list-style: none;
