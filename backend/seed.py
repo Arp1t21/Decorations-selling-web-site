@@ -585,6 +585,10 @@ INITIAL_PRODUCTS = [
         "image": "/products/lavender-set-1.jpg",
         "images": [
             "/products/lavender-set-1.jpg",
+            "/products/lavender-set-2.jpg",
+            "/products/lavender-set-3.jpg",
+            "/products/lavender-set-4.jpg",
+            "/products/lavender-set-earrings.jpg",
         ],
     },
     {
@@ -597,6 +601,21 @@ INITIAL_PRODUCTS = [
         "image": "/products/lavender-sun-necklace-1.jpg",
         "images": [
             "/products/lavender-sun-necklace-1.jpg",
+        ],
+    },
+    {
+        "name": "Комплект с кружевным агатом: колье и браслет",
+        "price": 150000,
+        "category": "КОМПЛЕКТЫ",
+        "collection": "БАЗОВАЯ",
+        "material": None,
+        "description": "Колье на гибкой цепочке-«змейке» с крупными гранёными кубиками камня в тёплых песочных, медовых и розоватых разводах, с квадратными разделителями и фактурным кубом со сверкающим камнем. В пару — браслет из таких же кубиков с гладкими трубочками-разделителями.",
+        "image": "/products/crazy-agate-set-1.jpg",
+        "images": [
+            "/products/crazy-agate-set-1.jpg",
+            "/products/crazy-agate-set-3.jpg",
+            "/products/crazy-agate-set-2.jpg",
+            "/products/crazy-agate-set-4.jpg",
         ],
     },
 ]
@@ -703,7 +722,7 @@ _PREHNITE_SET = INITIAL_PRODUCTS[17]
 _ROSE_QUARTZ_SET = INITIAL_PRODUCTS[18]
 _EMERALD_AMETHYST_SET = INITIAL_PRODUCTS[19]
 _PLACEHOLDER_PRODUCTS = INITIAL_PRODUCTS[20:28]  # цены и описания уточняются у владельца
-_BATCH_DEC27B = [p for p in INITIAL_PRODUCTS if p["name"] in ['Слейв-браслет с авантюрином и бирюзой', 'Многослойный комплект в оттенках зелёного с кианитом, изумрудами, пренитом и нефритом', 'Браслет из изумруда', 'Двойная цепочка с изумрудом', 'Серьги-кисти с изумрудом', 'Классический комплект-трансформер с нефритом', 'Комплект из сиреневых камней', 'Колье из сиреневых камней с подвеской-солнцем']]
+_BATCH_DEC27B = [p for p in INITIAL_PRODUCTS if p["name"] in ['Слейв-браслет с авантюрином и бирюзой', 'Многослойный комплект в оттенках зелёного с кианитом, изумрудами, пренитом и нефритом', 'Браслет из изумруда', 'Двойная цепочка с изумрудом', 'Серьги-кисти с изумрудом', 'Классический комплект-трансформер с нефритом', 'Комплект из сиреневых камней', 'Колье из сиреневых камней с подвеской-солнцем', 'Комплект с кружевным агатом: колье и браслет']]
 # Настоящие украшения магазина: их не трогает удаление демо-товаров.
 _REAL_PRODUCT_NAMES = [p["name"] for p in INITIAL_PRODUCTS if p["category"] != "СЕРТИФИКАТЫ"]
 
@@ -1221,6 +1240,24 @@ async def _merge_nephrite_set(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
 
+_LAVENDER_PHOTOS_MARKER = UPLOAD_ROOT / ".lavender_photos_v1_done"
+
+
+async def _add_lavender_photos(db: AsyncSession) -> None:
+    if _LAVENDER_PHOTOS_MARKER.exists():
+        return
+    data = next(p for p in INITIAL_PRODUCTS if p["name"] == "Комплект из сиреневых камней")
+    for product in (await db.execute(select(Product).where(Product.name == data["name"]))).scalars().all():
+        images = list(product.images)
+        product.images = (images + [u for u in data["images"] if u not in images])[:10]
+    await db.commit()
+    try:
+        _LAVENDER_PHOTOS_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _LAVENDER_PHOTOS_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 _OPTION_PHOTOS_V2_MARKERS = {
     name: UPLOAD_ROOT / f".option_photos_v2_{i}_done"
     for i, name in enumerate([
@@ -1547,3 +1584,4 @@ async def seed_data(db: AsyncSession):
     await _apply_owner_details(db, _OWNER_DETAILS_V8, _OWNER_DETAILS_V8_MARKER)
     await _apply_green_set_prices(db)
     await _merge_nephrite_set(db)
+    await _add_lavender_photos(db)
