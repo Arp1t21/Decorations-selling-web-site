@@ -67,13 +67,20 @@ def whatsapp_link(phone: str, name: str = "", order_number: str = "") -> str:
         digits = "7" + digits
     if len(digits) < 11:
         return ""
-    first = (str(name).split() or [""])[0]
-    text = f"Здравствуйте{', ' + first if first else ''}! Это Aru Stone. Получили ваш заказ № {order_number} — подскажите, всё ли верно?"
-    return f"https://wa.me/{digits}?text={quote(text)}"
+    return f"https://wa.me/{digits}?text={quote('Здравствуйте!')}"
 
 
 def _money(value: int) -> str:
     return f"{int(value):,} ₸".replace(",", "\u00a0")
+
+
+def public_image(src: str | None) -> str:
+    """Полный адрес фото товара (крупная версия) — для Telegram."""
+    if not src:
+        return ""
+    if src.startswith("/products/") and src.endswith(".jpg"):
+        src = src[:-4] + "-lg.jpg"
+    return src if src.startswith("http") else _site_url() + src
 
 
 def _card_image(src: str | None) -> str:

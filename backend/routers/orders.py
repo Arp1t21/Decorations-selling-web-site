@@ -70,6 +70,14 @@ async def _notify_new_order(
             f"• {safe_name} × {item['quantity']} ({item['price']:,} ₸)".replace(",", " ")
         )
     await asyncio.to_thread(_send_telegram_sync, "\n".join(lines))
+    # Фото заказанных украшений отдельным сообщением
+    photos = [
+        (order_email.public_image(item.get("image")), f"{item.get('name', '')} × {item['quantity']}")
+        for item in items
+        if item.get("image")
+    ]
+    if photos:
+        await asyncio.to_thread(notify_settings.send_telegram_photos, photos)
 
 
 def _generate_order_number() -> str:
@@ -172,7 +180,7 @@ async def create_order_and_payment_session(
                 customer_name=order_data.customer_name,
                 customer_phone=order_data.customer_phone,
                 total_amount=total_amount,
-                items=verified_items,
+                items=[dict(it, image=item_images.get(it["product_id"])) for it in verified_items],
                 payment_method=order_data.payment_method,
                 delivery_address=order_data.delivery_address or "",
             )

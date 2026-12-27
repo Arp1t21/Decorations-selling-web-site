@@ -939,5 +939,38 @@ class AruStoneApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(json.loads(raw)["telegram"]["ready"])
         await asgi_request(self.app, "POST", "/api/admin/notifications/email", headers=h, json_body={"disconnect": True})
 
+    async def test_telegram_order_photos_and_plain_whatsapp_greeting(self):
+        from unittest import mock
+        from urllib.parse import unquote
+        from backend import notify_settings, order_email
+        from backend.routers import orders as orders_router
+
+        link = order_email.whatsapp_link("8 701 234 56 78", "Садыкова Айгерим", "ARU-1")
+        self.assertTrue(link.startswith("https://wa.me/77012345678?text="))
+        text = unquote(link.split("text=")[1])
+        self.assertEqual(text, "Здравствуйте!")
+
+        calls = []
+        os.environ["TELEGRAM_BOT_TOKEN"] = "1:x"
+        os.environ["TELEGRAM_CHAT_ID"] = "-100"
+        try:
+            with mock.patch.object(notify_settings, "_telegram_call",
+                                   side_effect=lambda m, p=None, token=None: calls.append((m, p)) or {"ok": True}):
+                await orders_router._notify_new_order(
+                    order_number="ARU-1", customer_name="Айгерим", customer_phone="+77012345678",
+                    total_amount=450000, payment_method="kaspi_link", delivery_address="Астана",
+                    items=[{"name": "Колье из граната", "price": 250000, "quantity": 1, "image": "/products/garnet-necklace-1.jpg"},
+                           {"name": "Колье с гранатовой каплей", "price": 200000, "quantity": 1, "image": "/products/garnet-drop-necklace-1.jpg"}],
+                )
+        finally:
+            os.environ.pop("TELEGRAM_BOT_TOKEN", None)
+            os.environ.pop("TELEGRAM_CHAT_ID", None)
+        methods = [m for m, _ in calls]
+        self.assertEqual(methods, ["sendMessage", "sendMediaGroup"])
+        media = calls[1][1]["media"]
+        self.assertEqual(media[0]["media"], "https://aru-stone.kz/products/garnet-necklace-1-lg.jpg")
+        self.assertIn("Колье из граната × 1", media[0]["caption"])
+        self.assertNotIn("ARU-1", calls[0][1]["text"].split("WhatsApp")[-1])
+
 if __name__ == "__main__":
     unittest.main()

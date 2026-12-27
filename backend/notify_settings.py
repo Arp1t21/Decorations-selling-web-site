@@ -109,6 +109,24 @@ def send_telegram(text: str) -> tuple[bool, str]:
     return True, ""
 
 
+def send_telegram_photos(photos: list[tuple[str, str]]) -> None:
+    """Фото товаров: одно — sendPhoto, несколько — альбомом (до 10). Ошибки только в лог."""
+    if not telegram_ready() or not photos:
+        return
+    chat_id = get("telegram_chat_id")
+    try:
+        if len(photos) == 1:
+            url, caption = photos[0]
+            res = _telegram_call("sendPhoto", {"chat_id": chat_id, "photo": url, "caption": caption[:1000]})
+        else:
+            media = [{"type": "photo", "media": url, "caption": caption[:1000]} for url, caption in photos[:10]]
+            res = _telegram_call("sendMediaGroup", {"chat_id": chat_id, "media": media})
+        if not res.get("ok"):
+            logger.warning(f"Telegram не принял фото заказа: {res.get('description')}")
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        logger.warning(f"Не удалось отправить фото заказа в Telegram: {exc}")
+
+
 def check_token(token: str) -> tuple[bool, str]:
     """Проверяет ключ бота. Возвращает (ok, имя бота или ошибка)."""
     try:
