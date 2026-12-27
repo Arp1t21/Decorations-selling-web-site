@@ -9,7 +9,8 @@ const lgSrc = (src) =>
   typeof src === 'string' && /^\/products\/[^/]+\.jpg$/.test(src) ? src.replace(/\.jpg$/, '-lg.jpg') : src;
 
 // Галерея товара.
-// Компьютер: все фото крупно друг под другом (как в каталогах ювелирных домов).
+// Компьютер: одно крупное фото во весь экран и лента миниатюр слева — фото меняются
+// плавной сменой, без прокрутки страницы; при наведении — лупа, по клику — полный экран.
 // Телефон: лента со «щелчком» на каждом кадре и тонкими индикаторами.
 // Нажатие открывает полноэкранный просмотр в полном разрешении.
 // focusSrc — фото выбранного варианта («Серьги», «Подвеска»…): оно встаёт первым.
@@ -28,6 +29,48 @@ function ProductGallery({ images, name, outOfStock = false, contain = false, foc
   const [active, setActive] = useState(0);
   const [zoom, setZoom] = useState(null); // индекс фото в полноэкранном просмотре
   const trackRef = useRef(null);
+  // Компьютер: выбранное фото и лупа под курсором
+  const [current, setCurrent] = useState(0);
+  const [lens, setLens] = useState(null); // {x, y} в процентах, null — лупа выключена
+  const thumbsRef = useRef(null);
+  const count = gallery.length;
+  const go = useCallback((d) => setCurrent((c) => (c + d + count) % count), [count]);
+
+  useEffect(() => {
+    if (current >= count) setCurrent(0);
+  }, [count, current]);
+
+  // активная миниатюра всегда в поле видимости
+  useEffect(() => {
+    const el = thumbsRef.current?.children[current];
+    el?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [current]);
+
+  const onStageKey = (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      go(1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      go(-1);
+    } else if (e.key === 'Enter') {
+      setZoom(current);
+    }
+  };
+
+  const onStageMove = (e) => {
+    if (contain) return;
+    // над стрелками лупа не нужна — их должно быть видно
+    if (e.target.closest && e.target.closest('button')) {
+      if (lens) setLens(null);
+      return;
+    }
+    const r = e.currentTarget.getBoundingClientRect();
+    setLens({
+      x: Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100)),
+      y: Math.min(100, Math.max(0, ((e.clientY - r.top) / r.height) * 100)),
+    });
+  };
 
   const onScroll = (e) => {
     const el = e.currentTarget;
@@ -48,11 +91,13 @@ function ProductGallery({ images, name, outOfStock = false, contain = false, foc
     firstFocus.current = focusSrc;
     setSwapped(true);
     setActive(0);
+    setCurrent(0);
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const track = trackRef.current;
     if (track && track.scrollLeft > 0) track.scrollTo({ left: 0, behavior: reduce ? 'auto' : 'smooth' });
     const frame = track?.firstElementChild;
-    if (frame) {
+    // на компьютере лента скрыта (фото и так на виду) — прокручиваем только на телефоне
+    if (frame && track.offsetParent !== null) {
       const r = frame.getBoundingClientRect();
       if (r.bottom < window.innerHeight * 0.45) {
         window.scrollTo({ top: window.scrollY + r.top - 72, behavior: reduce ? 'auto' : 'smooth' });
@@ -78,6 +123,101 @@ function ProductGallery({ images, name, outOfStock = false, contain = false, foc
 
   return (
     <div className={`${styles.gallery} ${contain ? styles.contain : ''}`} ref={rootRef}>
+      {/* Компьютер: миниатюры + крупное фото */}
+      <div className={styles.desk}>
+        {count > 1 && (
+          <div className={styles.thumbs} ref={thumbsRef} role="tablist" aria-label="Фото изделия">
+            {gallery.map((src, i) => (
+              <button
+                key={`t-${src}-${i}`}
+                type="button"
+                role="tab"
+                aria-selected={i === current}
+                aria-label={`Фото ${i + 1}`}
+                className={`${styles.thumb} ${i === current ? styles.thumbActive : ''}`}
+                onClick={() => setCurrent(i)}
+                onMouseEnter={() => setCurrent(i)}
+              >
+                <img
+                  src={typeof src === 'string' && /^\/products\/[^/]+\.jpg$/.test(src) ? src.replace(/\.jpg$/, '-card.jpg') : src}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                  onError={handleImageError()}
+                />
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div
+          className={`${styles.stage} ${lens ? styles.stageZoom : ''}`}
+          tabIndex={0}
+          role="group"
+          aria-roledescription="галерея"
+          aria-label={`${name}: фото ${current + 1} из ${count}`}
+          onKeyDown={onStageKey}
+          onMouseMove={onStageMove}
+          onMouseLeave={() => setLens(null)}
+          onClick={() => setZoom(current)}
+        >
+          {gallery.map((src, i) => (
+            <img
+              key={`s-${src}-${i}`}
+              src={lgSrc(src)}
+              srcSet={productSrcSet(src)}
+              sizes="(max-width: 900px) 100vw, 50vw"
+              alt={i === 0 ? name : `${name} — фото ${i + 1}`}
+              className={`${styles.stageImage} ${i === current ? styles.stageImageOn : ''} ${
+                outOfStock ? styles.muted : ''
+              }`}
+              style={
+                i === current && lens
+                  ? { transformOrigin: `${lens.x}% ${lens.y}%` }
+                  : undefined
+              }
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchPriority={i === 0 ? 'high' : 'auto'}
+              decoding="async"
+              draggable="false"
+              aria-hidden={i !== current}
+              onError={handleImageError()}
+            />
+          ))}
+
+          {count > 1 && (
+            <>
+              <button
+                type="button"
+                className={`${styles.stageArrow} ${styles.stagePrev}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  go(-1);
+                }}
+                aria-label="Предыдущее фото"
+              >
+                <ChevronLeft size={22} strokeWidth={1} />
+              </button>
+              <button
+                type="button"
+                className={`${styles.stageArrow} ${styles.stageNext}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  go(1);
+                }}
+                aria-label="Следующее фото"
+              >
+                <ChevronRight size={22} strokeWidth={1} />
+              </button>
+              <span className={styles.stageCount} aria-hidden="true">
+                {String(current + 1).padStart(2, '0')} <i>/</i> {String(count).padStart(2, '0')}
+              </span>
+            </>
+          )}
+        </div>
+      </div>
+
       <div className={styles.track} ref={trackRef} onScroll={gallery.length > 1 ? onScroll : undefined}>
         {gallery.map((src, i) => (
           <button

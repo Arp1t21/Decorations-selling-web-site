@@ -2162,3 +2162,10 @@
   font-size: 1.05rem;
   color: var(--espresso);
 }
+
+/* Компьютер: колонка с фото тянется на всю высоту, чтобы фото оставалось на экране при прокрутке описания */
+@media (min-width: 901px) {
+  .imageCol {
+    align-self: stretch;
+  }
+}

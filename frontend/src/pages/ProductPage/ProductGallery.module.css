@@ -262,3 +262,236 @@
     animation: none;
   }
 }
+
+/* ══ Компьютер: крупное фото + миниатюры (≥ 901 px) ═══════════════ */
+.desk {
+  display: none;
+}
+
+@media (min-width: 901px) {
+  .gallery {
+    position: sticky;
+    top: calc(var(--site-header-h, 84px) + 1.5rem);
+  }
+
+  .track {
+    display: none;
+  }
+
+  .desk {
+    --thumb-w: 68px;
+    --stage-h: calc(100svh - var(--site-header-h, 84px) - 3.5rem);
+    display: grid;
+    grid-template-columns: var(--thumb-w) auto;
+    gap: 1.1rem;
+    align-items: start;
+    justify-content: center;
+    container-type: inline-size;
+  }
+
+  .desk:not(:has(.thumbs)) {
+    grid-template-columns: auto;
+  }
+
+  .thumbs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    max-height: var(--stage-h);
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: 1px;
+  }
+
+  .thumbs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .thumb {
+    position: relative;
+    flex: 0 0 auto;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    padding: 0;
+    border: 0;
+    background: var(--ivory-deep);
+    overflow: hidden;
+    cursor: pointer;
+    opacity: 0.5;
+    transition: opacity 260ms var(--ease-out);
+  }
+
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .thumb::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 0 1px var(--espresso);
+    opacity: 0;
+    transition: opacity 260ms var(--ease-out);
+  }
+
+  .thumb:hover,
+  .thumbActive {
+    opacity: 1;
+  }
+
+  .thumbActive::after {
+    opacity: 1;
+  }
+
+  .thumb:focus-visible {
+    outline: 1px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  /* Крупное фото: 3:4, целиком помещается в экран */
+  .stage {
+    position: relative;
+    width: min(calc(100cqw - var(--thumb-w) - 1.1rem), calc(var(--stage-h) * 0.75));
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: var(--ivory-deep);
+    cursor: zoom-in;
+    outline: none;
+  }
+
+  .stage:focus-visible {
+    box-shadow: 0 0 0 1px var(--gold);
+  }
+
+  .stageImage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(1.02);
+    user-select: none;
+    -webkit-user-select: none;
+    transition:
+      opacity 650ms var(--ease-out),
+      transform 900ms var(--ease-out);
+  }
+
+  .stageImageOn {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Лупа: фото плавно приближается к точке под курсором */
+  .stageZoom .stageImageOn {
+    transform: scale(2.1);
+    transition:
+      opacity 650ms var(--ease-out),
+      transform 500ms var(--ease-out);
+  }
+
+  .stageArrow {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    margin-top: -23px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(247, 245, 240, 0.86);
+    backdrop-filter: blur(6px);
+    color: var(--espresso);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 260ms var(--ease-out), transform 160ms var(--ease-out);
+  }
+
+  .stagePrev {
+    left: 1rem;
+    transform: translateX(-6px);
+  }
+
+  .stageNext {
+    right: 1rem;
+    transform: translateX(6px);
+  }
+
+  .stage:hover .stageArrow,
+  .stage:focus-visible .stageArrow {
+    opacity: 1;
+    transform: none;
+  }
+
+  .stageZoom:hover .stageArrow {
+    opacity: 0;
+  }
+
+  .stageArrow:active {
+    transform: scale(0.92);
+  }
+
+  .stageCount,
+  .stageHint {
+    position: absolute;
+    z-index: 2;
+    bottom: 1rem;
+    font-size: 0.64rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--espresso-soft);
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+    transition: opacity 260ms var(--ease-out);
+  }
+
+  .stageCount {
+    right: 1.1rem;
+  }
+
+  .stageCount i {
+    font-style: normal;
+    color: var(--warm-gray);
+    margin: 0 0.15em;
+  }
+
+  .stageHint {
+    left: 1.1rem;
+    opacity: 0;
+  }
+
+
+  .stageZoom .stageHint,
+  .stageZoom .stageCount {
+    opacity: 0;
+  }
+
+  .contain .stage {
+    background: var(--champagne);
+    cursor: pointer;
+  }
+
+  .contain .stageImage {
+    object-fit: contain;
+    padding: 12%;
+    filter: drop-shadow(0 24px 32px rgba(33, 28, 24, 0.16));
+  }
+
+  .badge {
+    left: calc(var(--thumb-w, 0px) + 2.1rem);
+  }
+}
+
+@media (min-width: 901px) and (prefers-reduced-motion: reduce) {
+  .stageImage,
+  .stageZoom .stageImageOn {
+    transition: opacity 200ms linear;
+    transform: none;
+  }
+}
