@@ -56,21 +56,21 @@ const HomePage = () => {
         <ul className={styles.facts}>
           <li data-reveal>
             <span className={styles.factNum}>10 лет</span>
-            <span>ручной работы и авторских коллекций</span>
+            <span>создаём авторские украшения</span>
           </li>
           <li data-reveal style={{ '--reveal-delay': '90ms' }}>
-            <span className={styles.factNum}>4 года</span>
-            <span>наши коллекции представлял шоу‑рум Динары Сатжан</span>
+            <span className={styles.factNum}>Малый тираж</span>
+            <span>повтор — только по вашему заказу</span>
           </li>
           <li data-reveal style={{ '--reveal-delay': '180ms' }}>
-            <span className={styles.factNum}>8 лет</span>
-            <span>создаём украшения для выходов Майи Бекбаевой</span>
+            <span className={styles.factNum}>Под ваш образ</span>
+            <span>комплекты для вечерних выходов</span>
           </li>
         </ul>
 
         <p className={styles.manifestoLead} data-reveal>
-          Наши изделия носят Айгуль Мукей и другие известные женщины. Для вечерних образов и выступлений мы
-          собираем авторские комплекты под костюм — чтобы каждый выход был безупречным.
+          К нам возвращаются, когда нужно выглядеть безупречно. Для вечерних образов, торжеств и выступлений
+          мы собираем авторские комплекты под костюм — чтобы каждый выход стал по-настоящему вашим.
         </p>
         <p className={styles.manifestoSign} data-reveal>
           Носите с удовольствием и наполняйтесь женской энергией.
