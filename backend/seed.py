@@ -584,7 +584,7 @@ INITIAL_PRODUCTS = [
         "description": "Нежность, классика и благородное сияние. Утончённый сет ручной работы из редчайшего природного танзанита в ювелирной огранке (2 мм). Миниатюрные камни создают эффект невесомой сиреневой дымки, а при попадании света вспыхивают освежающими переливами лавандовых и фиалковых оттенков.\n\n• Чокер-трансформер: деликатная нить с изящными акцентами и съёмной подвеской-солнцем — носите как роскошный акцент или как лаконичную классику.\n• Серьги-конго со съёмными подвесками: два образа в одном — эффектные кольца из танзанита или минималистичная база на каждый день.\n• Кольцо на эластичной нити: подстраивается под каждое ваше движение, не сковывая пальцы — невесомое и практически неощутимое, но притягивающее взгляды тонким мерцанием.\n• Изящный браслет: тонкие линии и ювелирная точность, подчёркивающие хрупкость запястья.\n\nБезупречная элегантность для тех, кто выбирает редкие минералы, абсолютный комфорт и эксклюзивную ручную работу. Носите с удовольствием!",
         "options": [
             {"label": "Комплект", "price": 380000, "image": "/products/lavender-set-1.jpg"},
-            {"label": "Чокер с подвеской-солнцем", "price": 160000, "image": "/products/lavender-sun-necklace-1.jpg", "category": "КОЛЬЕ", "title": "Чокер-трансформер из танзанита с подвеской-солнцем"},
+            {"label": "Чокер с подвеской-солнцем", "price": 160000, "image": "/products/tanzanite-sun-1.jpg", "category": "КОЛЬЕ", "title": "Чокер-трансформер из танзанита с подвеской-солнцем"},
             {"label": "Серьги", "price": 60000, "image": "/products/lavender-set-earrings.jpg", "category": "СЕРЬГИ", "title": "Серьги-конго из танзанита"},
             {"label": "Кольцо", "price": 70000, "image": "/products/tanzanite-ring.jpg", "category": "КОЛЬЦА", "title": "Кольцо из танзанита"},
             {"label": "Браслет", "price": 90000, "image": "/products/tanzanite-bracelet.jpg", "category": "БРАСЛЕТЫ", "title": "Браслет из танзанита"},
@@ -592,11 +592,13 @@ INITIAL_PRODUCTS = [
         "image": "/products/lavender-set-1.jpg",
         "images": [
             "/products/lavender-set-1.jpg",
-            "/products/lavender-sun-necklace-1.jpg",
-            "/products/lavender-set-2.jpg",
+            "/products/tanzanite-sun-1.jpg",
+            "/products/tanzanite-sun-2.jpg",
+            "/products/tanzanite-set-glove-2.jpg",
             "/products/lavender-set-3.jpg",
-            "/products/lavender-set-4.jpg",
+            "/products/lavender-set-2.jpg",
             "/products/lavender-set-earrings.jpg",
+            "/products/tanzanite-set-full.jpg",
             "/products/tanzanite-ring.jpg",
             "/products/tanzanite-bracelet.jpg",
         ],
@@ -1383,6 +1385,27 @@ _MORE_PHOTOS_V3_MARKER = UPLOAD_ROOT / ".more_photos_v3_done"
 _MORE_PHOTOS_V4_MARKER = UPLOAD_ROOT / ".more_photos_v4_done"
 
 
+_TANZANITE_PHOTOS_V2_MARKER = UPLOAD_ROOT / ".tanzanite_photos_v2_done"
+
+
+async def _update_tanzanite_photos(db: AsyncSession) -> None:
+    """Новая съёмка комплекта из танзанита (2953–2971) вместо прежних кадров."""
+    if _TANZANITE_PHOTOS_V2_MARKER.exists():
+        return
+    data = next(p for p in INITIAL_PRODUCTS if p["name"] == "Комплект из танзанита")
+    for product in (await db.execute(select(Product).where(Product.name == data["name"]))).scalars().all():
+        product.images = data["images"]
+        product.image = data["image"]
+        product.options = data["options"]
+        product.description = data["description"]
+    await db.commit()
+    try:
+        _TANZANITE_PHOTOS_V2_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _TANZANITE_PHOTOS_V2_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 async def _add_more_photos_v4(db: AsyncSession) -> None:
     if _MORE_PHOTOS_V4_MARKER.exists():
         return
@@ -1775,3 +1798,4 @@ async def seed_data(db: AsyncSession):
     await _apply_owner_details(db, _OWNER_DETAILS_V9, _OWNER_DETAILS_V9_MARKER)
     await _merge_tanzanite_set(db)
     await _add_more_photos_v4(db)
+    await _update_tanzanite_photos(db)
