@@ -555,29 +555,23 @@ INITIAL_PRODUCTS = [
         ],
     },
     {
-        "name": "Колье с зелёными гранёными камнями",
-        "price": 150000,
-        "category": "КОЛЬЕ",
+        "name": "Классический комплект-трансформер с нефритом",
+        "price": 235000,
+        "category": "КОМПЛЕКТЫ",
         "collection": "БАЗОВАЯ",
-        "material": None,
-        "description": "Колье-«игрек» на тонкой цепочке с бусинами-шариками и крупными гранёными камнями глубокого зелёного оттенка. В центре — подвеска из трёх таких же камней на держателе с мелкими камнями.",
+        "material": "Натуральный нефрит",
+        "description": "Утончённая игра природных оттенков и формы. Натуральный нефрит в необычной огранке «рис» завораживает глубоким зелёным цветом, мягко переходящим в благородный оливковый.\n\nВ комплект входят:\n• Классическое колье со съёмной подвеской, которое легко трансформируется в изящное колье-галстук;\n• Миниатюрные серьги-конго с подвесками из двух бусин нефрита в форме «рис».\n\nСтильный конструктор в вашей шкатулке: носите колье как сдержанную базу или добавляйте подвеску для эффектного вертикального акцента. Ручная работа для ценителей вневременной классики.",
+        "options": [
+            {"label": "Комплект", "price": 235000, "image": "/products/green-oval-necklace-1.jpg"},
+            {"label": "Колье", "price": 150000, "image": "/products/green-oval-necklace-2.jpg", "category": "КОЛЬЕ", "title": "Колье-трансформер с нефритом"},
+            {"label": "Серьги", "price": 85000, "image": "/products/green-oval-earrings-1.jpg", "category": "СЕРЬГИ", "title": "Серьги-конго с нефритом"},
+        ],
         "image": "/products/green-oval-necklace-1.jpg",
         "images": [
             "/products/green-oval-necklace-1.jpg",
             "/products/green-oval-necklace-2.jpg",
             "/products/green-oval-necklace-3.jpg",
             "/products/green-oval-necklace-4.jpg",
-        ],
-    },
-    {
-        "name": "Серьги с зелёными гранёными камнями",
-        "price": 150000,
-        "category": "СЕРЬГИ",
-        "collection": "БАЗОВАЯ",
-        "material": None,
-        "description": "Серьги-кольца на английском замке с подвеской из двух крупных гранёных камней глубокого зелёного оттенка — в пару к колье с такими же камнями.",
-        "image": "/products/green-oval-earrings-1.jpg",
-        "images": [
             "/products/green-oval-earrings-1.jpg",
         ],
     },
@@ -709,7 +703,7 @@ _PREHNITE_SET = INITIAL_PRODUCTS[17]
 _ROSE_QUARTZ_SET = INITIAL_PRODUCTS[18]
 _EMERALD_AMETHYST_SET = INITIAL_PRODUCTS[19]
 _PLACEHOLDER_PRODUCTS = INITIAL_PRODUCTS[20:28]  # цены и описания уточняются у владельца
-_BATCH_DEC27B = [p for p in INITIAL_PRODUCTS if p["name"] in ['Слейв-браслет с авантюрином и бирюзой', 'Многослойный комплект в оттенках зелёного с кианитом, изумрудами, пренитом и нефритом', 'Браслет из изумруда', 'Двойная цепочка с изумрудом', 'Серьги-кисти с изумрудом', 'Колье с зелёными гранёными камнями', 'Серьги с зелёными гранёными камнями', 'Комплект из сиреневых камней', 'Колье из сиреневых камней с подвеской-солнцем']]
+_BATCH_DEC27B = [p for p in INITIAL_PRODUCTS if p["name"] in ['Слейв-браслет с авантюрином и бирюзой', 'Многослойный комплект в оттенках зелёного с кианитом, изумрудами, пренитом и нефритом', 'Браслет из изумруда', 'Двойная цепочка с изумрудом', 'Серьги-кисти с изумрудом', 'Классический комплект-трансформер с нефритом', 'Комплект из сиреневых камней', 'Колье из сиреневых камней с подвеской-солнцем']]
 # Настоящие украшения магазина: их не трогает удаление демо-товаров.
 _REAL_PRODUCT_NAMES = [p["name"] for p in INITIAL_PRODUCTS if p["category"] != "СЕРТИФИКАТЫ"]
 
@@ -1198,6 +1192,35 @@ async def _apply_green_set_prices(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
 
+# Колье и серьги с зелёными камнями — это комплект-трансформер с нефритом (данные владельца)
+_NEPHRITE_SET_MARKER = UPLOAD_ROOT / ".nephrite_set_v1_done"
+
+
+async def _merge_nephrite_set(db: AsyncSession) -> None:
+    if _NEPHRITE_SET_MARKER.exists():
+        return
+    data = next(p for p in INITIAL_PRODUCTS if p["name"] == "Классический комплект-трансформер с нефритом")
+    for product in (await db.execute(select(Product).where(Product.name == "Колье с зелёными гранёными камнями"))).scalars().all():
+        product.name = data["name"]
+        product.price = data["price"]
+        product.category = data["category"]
+        product.material = data["material"]
+        product.description = data["description"]
+        product.images = data["images"]
+        product.image = data["image"]
+        product.options = data["options"]
+        product.old_price = None
+        product.discount_percent = None
+    for product in (await db.execute(select(Product).where(Product.name == "Серьги с зелёными гранёными камнями"))).scalars().all():
+        await db.delete(product)
+    await db.commit()
+    try:
+        _NEPHRITE_SET_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _NEPHRITE_SET_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 _OPTION_PHOTOS_V2_MARKERS = {
     name: UPLOAD_ROOT / f".option_photos_v2_{i}_done"
     for i, name in enumerate([
@@ -1523,3 +1546,4 @@ async def seed_data(db: AsyncSession):
     await _apply_owner_details(db, _OWNER_DETAILS_V7, _OWNER_DETAILS_V7_MARKER)
     await _apply_owner_details(db, _OWNER_DETAILS_V8, _OWNER_DETAILS_V8_MARKER)
     await _apply_green_set_prices(db)
+    await _merge_nephrite_set(db)
