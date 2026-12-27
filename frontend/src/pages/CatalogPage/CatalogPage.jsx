@@ -247,6 +247,13 @@ const CatalogPage = () => {
   const editorial =
     !loading && !searchQuery && categoryQuery !== 'СЕРТИФИКАТЫ' && filteredProducts.length >= 5;
   const spread = editorial ? filteredProducts.slice(0, 5) : [];
+  // Фото во вставке «Мастерство» — из этого же раздела: в «Серьгах» не должно оказаться колье.
+  // Берём второй снимок изделия (первый уже стоит в карточке); изделия из комплектов пропускаем.
+  const interludeImage = (() => {
+    if (categoryQuery === 'Все') return INTERLUDE_IMAGE;
+    const pick = filteredProducts.find((p) => !p.setOption && Array.isArray(p.images) && p.images.length > 1);
+    return pick ? pick.images[1] : null;
+  })();
   const rest = editorial ? filteredProducts.slice(5) : filteredProducts;
   const currentSort = SORTS.find((s) => s.value === sortOrder) || SORTS[0];
 
@@ -395,17 +402,17 @@ const CatalogPage = () => {
             </div>
           )}
 
-          {editorial && rest.length > 0 && (
+          {editorial && rest.length > 0 && interludeImage && (
             <section className={styles.interlude} aria-label="Мастерство">
               <ProductFigure
-                image={INTERLUDE_IMAGE}
+                image={interludeImage}
                 ratio="4 / 5"
                 sizes="(max-width: 767px) 100vw, 50vw"
               />
               <div className={styles.interludeText}>
                 <span className="eyebrow" data-reveal>Мастерство</span>
                 <p className={styles.interludeQuote} data-reveal>
-                  Каждое колье собирается вручную — <em>бусина за бусиной</em>, пока камни не займут свои места.
+                  Каждое украшение собирается вручную — <em>бусина за бусиной</em>, пока камни не займут свои места.
                 </p>
                 <div data-reveal>
                   <Link to="/about" className="link-line">О бренде</Link>

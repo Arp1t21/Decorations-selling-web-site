@@ -1471,6 +1471,44 @@ async def _restore_botswana_set(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
 
+# Длинные колье и цепочки — это сотуары: переносим в «Сотуары» и называем по-новому.
+_OWNER_V11_MARKER = UPLOAD_ROOT / ".owner_details_v11_done"
+_OWNER_V11 = {
+    "Колье из граната с горным хрусталём": {
+        "name": "Сотуар из граната с горным хрусталём",
+        "description": "Длинный сотуар из гранёного граната глубокого винного оттенка с подвеской из крупного горного хрусталя. Держатель подвески украшен мелкими камнями. Собрано вручную.",
+    },
+    "Длинное колье из коралла": {
+        "name": "Сотуар из коралла",
+        "description": "Длинная нить из круглых бусин коралла насыщенного красного цвета. Сотуар можно носить в несколько рядов или завязать свободным узлом, как на фото. Собрано вручную.",
+    },
+    "Двойная цепочка с изумрудом": {
+        "name": "Двойной сотуар с изумрудом",
+        "description": "Две тонкие цепочки с бусинами-шариками и вставками из гранёных кубиков изумруда. Лёгкий сотуар на каждый день. Особенно красиво смотрится вместе с колье из изумруда.",
+    },
+    "Двойная цепочка с гранатом": {"name": "Двойной сотуар с гранатом"},
+    "Колье с бирюзой": {"name": "Сотуар с бирюзой"},
+    "Колье с гранатовой каплей": {"name": "Сотуар с гранатовой каплей"},
+    "Длинное колье с жемчугом и бирюзой": {"name": "Сотуар с жемчугом и бирюзой"},
+}
+
+
+async def _apply_owner_v11(db: AsyncSession) -> None:
+    if _OWNER_V11_MARKER.exists():
+        return
+    for name, data in _OWNER_V11.items():
+        for product in (await db.execute(select(Product).where(Product.name == name))).scalars().all():
+            product.category = "СОТУАРЫ"
+            for key, value in data.items():
+                setattr(product, key, value)
+    await db.commit()
+    try:
+        _OWNER_V11_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _OWNER_V11_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 async def _apply_owner_v10(db: AsyncSession) -> None:
     if _OWNER_V10_MARKER.exists():
         return
@@ -1927,3 +1965,4 @@ async def seed_data(db: AsyncSession):
     await _add_more_photos_v5(db)
     await _apply_owner_v10(db)
     await _restore_botswana_set(db)
+    await _apply_owner_v11(db)

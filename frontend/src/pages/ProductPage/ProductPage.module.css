@@ -1573,12 +1573,37 @@
 }
 
 .description {
-  max-width: 46ch;
-  margin: 1.75rem 0 2.25rem;
-  font-size: 0.92rem;
-  line-height: 1.85;
+  max-width: 34rem;
+  margin: 1.9rem 0 2.4rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.12rem, 1.25vw, 1.24rem);
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.005em;
   color: var(--espresso-soft);
+  text-wrap: pretty;
   animation: pp-rise 900ms var(--ease-out) 320ms backwards;
+}
+
+/* абзац после каждого предложения — текст дышит, как на главной */
+.description p + p {
+  margin-top: 0.95rem;
+}
+
+/* пункты состава комплекта: тонкая линия вместо точки */
+.description .descBullet {
+  position: relative;
+  padding-left: 1.6rem;
+}
+
+.description .descBullet::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.82em;
+  width: 0.9rem;
+  height: 1px;
+  background: var(--gold);
 }
 
 .outOfStockNoticeCard {

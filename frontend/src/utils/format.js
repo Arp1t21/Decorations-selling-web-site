@@ -62,3 +62,19 @@ export function formatProductPrice(product) {
   }
   return formatPrice(product?.price);
 }
+
+// Описание изделия → абзацы: каждая строка и каждое предложение с новой строки,
+// пункты списка («• …») — отдельными строками со своим знаком.
+export const descriptionParagraphs = (text) =>
+  String(text || '')
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .flatMap((line) => {
+      if (/^[•·\-–—]\s*/.test(line)) return [{ bullet: true, text: line.replace(/^[•·\-–—]\s*/, '') }];
+      return line
+        .split(/(?<=[.!?…])\s+(?=[«"A-ZА-ЯЁ])/)
+        .map((t) => t.trim())
+        .filter(Boolean)
+        .map((t) => ({ bullet: false, text: t }));
+    });

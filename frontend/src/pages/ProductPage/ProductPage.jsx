@@ -33,7 +33,7 @@ import ProductGallery from './ProductGallery';
 import { wearWith } from '../../utils/useStorefront';
 import { categoryTitle } from '../../utils/useStorefront';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
-import { formatPrice, formatExpectedDate } from '../../utils/format';
+import { formatPrice, formatExpectedDate, descriptionParagraphs } from '../../utils/format';
 import styles from './ProductPage.module.css';
 
 // Варианты покупки в форме редактирования: «Комплект — 110000» по строке
@@ -1152,10 +1152,15 @@ const ProductPage = () => {
                 </>
               )}
 
-              <p className={styles.description}>
-                {product.description ||
-                  'Украшение ручной работы из натуральных камней.'}
-              </p>
+              <div className={styles.description}>
+                {descriptionParagraphs(product.description || 'Украшение ручной работы из натуральных камней.').map(
+                  (para, i) => (
+                    <p key={i} className={para.bullet ? styles.descBullet : undefined}>
+                      {para.text}
+                    </p>
+                  )
+                )}
+              </div>
 
               {/* Нет в наличии — дата поступления */}
               {isOutOfStock && (
