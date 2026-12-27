@@ -126,7 +126,13 @@ function ProductGallery({ images, name, outOfStock = false, contain = false, foc
       {/* Компьютер: миниатюры + крупное фото */}
       <div className={styles.desk}>
         {count > 1 && (
-          <div className={styles.thumbs} ref={thumbsRef} role="tablist" aria-label="Фото изделия">
+          <div
+            className={styles.thumbs}
+            ref={thumbsRef}
+            role="tablist"
+            aria-label="Фото изделия"
+            style={{ '--n': count }}
+          >
             {gallery.map((src, i) => (
               <button
                 key={`t-${src}-${i}`}
@@ -136,7 +142,6 @@ function ProductGallery({ images, name, outOfStock = false, contain = false, foc
                 aria-label={`Фото ${i + 1}`}
                 className={`${styles.thumb} ${i === current ? styles.thumbActive : ''}`}
                 onClick={() => setCurrent(i)}
-                onMouseEnter={() => setCurrent(i)}
               >
                 <img
                   src={typeof src === 'string' && /^\/products\/[^/]+\.jpg$/.test(src) ? src.replace(/\.jpg$/, '-card.jpg') : src}

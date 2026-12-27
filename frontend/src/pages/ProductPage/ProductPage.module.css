@@ -2169,3 +2169,11 @@
     align-self: stretch;
   }
 }
+
+/* Компьютер: прокручивается только описание, фото остаётся на месте */
+@media (min-width: 901px) {
+  .infoCol {
+    position: static;
+    padding-bottom: 2rem;
+  }
+}

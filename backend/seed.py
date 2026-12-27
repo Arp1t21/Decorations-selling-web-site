@@ -604,12 +604,12 @@ INITIAL_PRODUCTS = [
         ],
     },
     {
-        "name": "Комплект с кружевным агатом: колье и браслет",
+        "name": "Комплект с агатом Ботсвана",
         "price": 150000,
         "category": "КОМПЛЕКТЫ",
         "collection": "БАЗОВАЯ",
-        "material": None,
-        "description": "Колье на гибкой цепочке-«змейке» с крупными гранёными кубиками камня в тёплых песочных, медовых и розоватых разводах, с квадратными разделителями и фактурным кубом со сверкающим камнем. В пару — браслет из таких же кубиков с гладкими трубочками-разделителями.",
+        "material": "Агат Ботсвана, фианит",
+        "description": "Изящность и игра геометрии. Эксклюзивный сет ручной работы из редкого агата Ботсвана. Природные переливы песочных и дымчатых оттенков в огранке «куб» создают безупречную гармонию цвета и формы.\n\nВ комплект входят:\n• Стильное колье, завораживающее игрой геометрии, с выразительным акцентом — фактурным кубом с сияющим фианитом;\n• Браслет в едином дизайне с изящными вставками и акцентным кубом;\n• Серьги-конго со съёмными подвесками — два образа в одном, от лаконичной классики до эффектного вечернего акцента.\n\nУтончённая роскошь и стиль в каждой детали. Носите с удовольствием!",
         "image": "/products/crazy-agate-set-1.jpg",
         "images": [
             "/products/crazy-agate-set-1.jpg",
@@ -775,7 +775,7 @@ _PREHNITE_SET = INITIAL_PRODUCTS[17]
 _ROSE_QUARTZ_SET = INITIAL_PRODUCTS[18]
 _EMERALD_AMETHYST_SET = INITIAL_PRODUCTS[19]
 _PLACEHOLDER_PRODUCTS = INITIAL_PRODUCTS[20:28]  # цены и описания уточняются у владельца
-_BATCH_DEC27B = [p for p in INITIAL_PRODUCTS if p["name"] in ['Слейв-браслет с авантюрином и бирюзой', 'Многослойный комплект в оттенках зелёного с кианитом, изумрудами, пренитом и нефритом', 'Браслет из изумруда', 'Двойная цепочка с изумрудом', 'Серьги-кисти с изумрудом', 'Классический комплект-трансформер с нефритом', 'Комплект из сиреневых камней', 'Колье из сиреневых камней с подвеской-солнцем', 'Комплект с кружевным агатом: колье и браслет', 'Комплект из аметиста: колье, сотуар и подвеска-сердце', 'Комплект с бирюзой и малахитом: колье и сотуар', 'Колье из гранёного малахита']]
+_BATCH_DEC27B = [p for p in INITIAL_PRODUCTS if p["name"] in ['Слейв-браслет с авантюрином и бирюзой', 'Многослойный комплект в оттенках зелёного с кианитом, изумрудами, пренитом и нефритом', 'Браслет из изумруда', 'Двойная цепочка с изумрудом', 'Серьги-кисти с изумрудом', 'Классический комплект-трансформер с нефритом', 'Комплект из сиреневых камней', 'Колье из сиреневых камней с подвеской-солнцем', 'Комплект с агатом Ботсвана', 'Комплект из аметиста: колье, сотуар и подвеска-сердце', 'Комплект с бирюзой и малахитом: колье и сотуар', 'Колье из гранёного малахита']]
 # Настоящие украшения магазина: их не трогает удаление демо-товаров.
 _REAL_PRODUCT_NAMES = [p["name"] for p in INITIAL_PRODUCTS if p["category"] != "СЕРТИФИКАТЫ"]
 
@@ -1243,6 +1243,8 @@ async def _add_emerald_photos(db: AsyncSession) -> None:
 _OWNER_DETAILS_V7_MARKER = UPLOAD_ROOT / ".owner_details_v7_done"
 _OWNER_DETAILS_V7 = {"Браслет на руку с кистью": "Слейв-браслет с авантюрином и бирюзой"}
 _OWNER_DETAILS_V8_MARKER = UPLOAD_ROOT / ".owner_details_v8_done"
+_OWNER_DETAILS_V9_MARKER = UPLOAD_ROOT / ".owner_details_v9_done"
+_OWNER_DETAILS_V9 = {"Комплект с кружевным агатом: колье и браслет": "Комплект с агатом Ботсвана"}
 _OWNER_DETAILS_V8 = {"Многослойный сет в зелёных тонах": "Многослойный комплект в оттенках зелёного с кианитом, изумрудами, пренитом и нефритом"}
 # Цены изделий зелёного многослойного комплекта от владельца
 _GREEN_SET_PRICES_MARKER = UPLOAD_ROOT / ".green_set_prices_v1_done"
@@ -1317,8 +1319,9 @@ _AGATE_PHOTOS_MARKER = UPLOAD_ROOT / ".crazy_agate_photos_v1_done"
 async def _add_agate_photos(db: AsyncSession) -> None:
     if _AGATE_PHOTOS_MARKER.exists():
         return
-    data = next(p for p in INITIAL_PRODUCTS if p["name"] == "Комплект с кружевным агатом: колье и браслет")
-    for product in (await db.execute(select(Product).where(Product.name == data["name"]))).scalars().all():
+    data = next(p for p in INITIAL_PRODUCTS if p["name"] == "Комплект с агатом Ботсвана")
+    names = [data["name"], "Комплект с кружевным агатом: колье и браслет"]
+    for product in (await db.execute(select(Product).where(Product.name.in_(names)))).scalars().all():
         images = list(product.images)
         product.images = (images + [u for u in data["images"] if u not in images])[:10]
     await db.commit()
@@ -1677,3 +1680,4 @@ async def seed_data(db: AsyncSession):
     await _add_lavender_photos(db)
     await _add_agate_photos(db)
     await _add_more_photos_v3(db)
+    await _apply_owner_details(db, _OWNER_DETAILS_V9, _OWNER_DETAILS_V9_MARKER)

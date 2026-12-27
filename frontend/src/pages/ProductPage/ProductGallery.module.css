@@ -280,7 +280,8 @@
 
   .desk {
     --thumb-w: 68px;
-    --stage-h: calc(100svh - var(--site-header-h, 84px) - 3.5rem);
+    --stage-h: max(420px, calc(100svh - var(--site-header-h, 84px) - 8.5rem));
+    --stage-w: min(calc(100cqw - var(--thumb-w) - 1.1rem), calc(var(--stage-h) * 0.75));
     display: grid;
     grid-template-columns: var(--thumb-w) auto;
     gap: 1.1rem;
@@ -293,13 +294,16 @@
     grid-template-columns: auto;
   }
 
+  /* Все миниатюры помещаются по высоте фото — без прокрутки */
   .thumbs {
+    --gap: 0.6rem;
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
-    max-height: var(--stage-h);
-    overflow-y: auto;
-    scrollbar-width: none;
+    align-items: center;
+    gap: var(--gap);
+    height: var(--stage-h);
+    max-height: calc(var(--stage-w) * 4 / 3);
+    overflow: hidden;
     padding: 1px;
   }
 
@@ -310,7 +314,7 @@
   .thumb {
     position: relative;
     flex: 0 0 auto;
-    width: 100%;
+    width: min(100%, calc((min(var(--stage-h), var(--stage-w) * 4 / 3) - (var(--n) - 1) * var(--gap)) / var(--n) * 0.75));
     aspect-ratio: 3 / 4;
     padding: 0;
     border: 0;
@@ -354,7 +358,7 @@
   /* Крупное фото: 3:4, целиком помещается в экран */
   .stage {
     position: relative;
-    width: min(calc(100cqw - var(--thumb-w) - 1.1rem), calc(var(--stage-h) * 0.75));
+    width: var(--stage-w);
     aspect-ratio: 3 / 4;
     overflow: hidden;
     background: var(--ivory-deep);
