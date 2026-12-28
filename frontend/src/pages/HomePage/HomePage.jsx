@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import CatalogCard from '../../components/CatalogCard/CatalogCard';
 import ProductFigure from '../../components/ProductFigure/ProductFigure';
+import LineReveal from '../../components/LineReveal/LineReveal';
 import { useStorefrontProducts, newArrivals } from '../../utils/useStorefront';
 import aruStoneLogo from '../../assets/aru-stone-logo.svg';
 import styles from './HomePage.module.css';
@@ -44,9 +45,12 @@ const HomePage = () => {
       {/* ── О нас: коротко, как у ювелирных домов ── */}
       <section className={styles.manifesto} aria-labelledby="about-aru">
         <span className="eyebrow" data-reveal>Aru Stone · десять лет</span>
-        <h2 id="about-aru" className={styles.manifestoText} data-reveal style={{ '--reveal-delay': '120ms' }}>
-          Украшения, <em>к которым возвращаются.</em>
-        </h2>
+        <LineReveal
+          id="about-aru"
+          className={styles.manifestoText}
+          delay={120}
+          lines={['Украшения,', <em key="e">к которым возвращаются.</em>]}
+        />
         <div className={styles.manifestoLines}>
           <p data-reveal style={{ '--reveal-delay': '200ms' }}>
             Каждое изделие рождается в нашей мастерской — вручную, бусина за бусиной.
@@ -110,20 +114,19 @@ const HomePage = () => {
             image={CRAFT_IMAGE}
             className={styles.craftMain}
             sizes="(max-width: 900px) 60vw, 32vw"
+            parallax
           />
           <ProductFigure
             image={CRAFT_IMAGE_SMALL}
             className={styles.craftSmall}
             sizes="(max-width: 900px) 40vw, 20vw"
+            parallax
           />
         </div>
 
         <div className={styles.craftText}>
           <span className="eyebrow" data-reveal>Мастерство</span>
-          <h2 className={styles.craftTitle} data-reveal>
-            Каждая бусина —<br />
-            на своём месте
-          </h2>
+          <LineReveal className={styles.craftTitle} lines={['Каждая бусина —', 'на своём месте']} />
           <p className={styles.craftLead} data-reveal>
             Мы подбираем камни по оттенку и огранке, чередуем их с бусинами-разделителями и собираем
             нить вручную. Поэтому каждое украшение немного неповторимо — как сам камень.
@@ -183,11 +186,7 @@ const HomePage = () => {
         </div>
         <div className={styles.giftText}>
           <span className="eyebrow" data-reveal>Подарок</span>
-          <h2 className={styles.giftTitle} data-reveal>
-            Подарочный
-            <br />
-            сертификат
-          </h2>
+          <LineReveal className={styles.giftTitle} lines={['Подарочный', 'сертификат']} />
           <p className={styles.giftLead} data-reveal>
             Когда хочется подарить украшение, но выбор лучше оставить за ней. Номиналом от 25 000 до
             200 000 ₸, в фирменном конверте.

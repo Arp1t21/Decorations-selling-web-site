@@ -461,6 +461,7 @@ const CatalogPage = () => {
               <ProductFigure
                 image={interludeImage}
                 ratio="4 / 5"
+                parallax
                 sizes="(max-width: 767px) 100vw, 50vw"
               />
               <div className={styles.interludeText}>

@@ -79,3 +79,21 @@
     font-size: 0.98rem;
   }
 }
+
+/* Обёртка для параллакса: фото чуть крупнее рамки и медленно смещается при прокрутке */
+.parallax {
+  position: absolute;
+  inset: 0;
+}
+
+.parallax[data-parallax] {
+  inset: -7% 0;
+  transform: translate3d(0, var(--py, 0px), 0);
+  will-change: transform;
+}
+
+.parallax img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

@@ -5,6 +5,7 @@ import { useFavorites } from '../../context/FavoritesContext';
 import { useAuth } from '../../context/AuthContext';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
 import { formatPrice, formatProductPrice, formatExpectedDate } from '../../utils/format';
+import { startHeroFlight } from '../../utils/heroFlight';
 import styles from './CatalogCard.module.css';
 
 // Для собственных фото товаров (папка /products/) рядом лежит облегчённая копия
@@ -55,11 +56,21 @@ function CatalogCard({ product, variant }) {
 
   return (
     <article
+      data-reveal-card=""
       className={`${styles.card} ${multiple ? styles.hasSecond : ''} ${
         variant === 'feature' ? styles.feature : ''
       } ${product.category === 'СЕРТИФИКАТЫ' ? styles.certificate : ''}`}
     >
-      <Link to={url} className={styles.media} aria-label={product.name}>
+      <Link
+        to={url}
+        className={`${styles.media} reveal-media`}
+        aria-label={product.name}
+        onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+          const imgs = e.currentTarget.querySelectorAll('img');
+          startHeroFlight(imgs[Math.min(slide, imgs.length - 1)] || imgs[0]);
+        }}
+      >
         <div className={styles.track} onScroll={multiple ? onTrackScroll : undefined}>
           {gallery.map((src, i) => (
             <div className={styles.slide} key={`${src}-${i}`}>

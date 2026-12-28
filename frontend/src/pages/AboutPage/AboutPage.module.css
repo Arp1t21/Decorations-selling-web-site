@@ -23,7 +23,7 @@
   font-weight: 300;
   line-height: 1.04;
   letter-spacing: -0.025em;
-  animation: about-rise 1100ms var(--ease-out) 150ms backwards;
+
 }
 
 .heroTitle em {
