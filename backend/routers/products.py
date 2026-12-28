@@ -1,7 +1,10 @@
 from pathlib import Path
 from typing import List, Optional, Set, Tuple
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+import time
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from pydantic import TypeAdapter
 from sqlalchemy import or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
@@ -14,6 +17,17 @@ from ..models import Product, User
 from ..schemas import ProductCreate, ProductResponse, ProductUpdate
 
 router = APIRouter(prefix="/api/products", tags=["Товары"])
+
+# Каталог открывает каждый посетитель на каждой странице, а меняется он редко.
+# Готовый ответ держим в памяти; любое изменение товара из админки сбрасывает его сразу,
+# а на всякий случай он обновляется не реже чем раз в 30 секунд.
+_LIST_TTL = 30.0
+_list_cache: dict[tuple, tuple[float, bytes]] = {}
+_list_adapter = TypeAdapter(List[ProductResponse])
+
+
+def invalidate_products_cache() -> None:
+    _list_cache.clear()
 
 DEFAULT_FALLBACK_IMAGE = (
     "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&h=700&fit=crop"
@@ -157,9 +171,19 @@ async def list_products(
     else:
         query = query.order_by(Product.id.desc())
 
-    query = query.offset(offset).limit(limit)
-    result = await db.execute(query)
-    return result.scalars().all()
+    key = (category, collection, search, in_stock, sort, limit, offset)
+    hit = _list_cache.get(key)
+    now = time.monotonic()
+    if hit and now - hit[0] < _LIST_TTL:
+        body = hit[1]
+    else:
+        query = query.offset(offset).limit(limit)
+        result = await db.execute(query)
+        body = _list_adapter.dump_json(_list_adapter.validate_python(result.scalars().all(), from_attributes=True))
+        if len(_list_cache) > 200:
+            _list_cache.clear()
+        _list_cache[key] = (now, body)
+    return Response(content=body, media_type="application/json")
 
 
 @router.get("/{product_id}", response_model=ProductResponse)
@@ -215,6 +239,7 @@ async def create_new_product(
 
     db.add(new_product)
     await db.commit()
+    invalidate_products_cache()
     await db.refresh(new_product)
 
     logger.info(
@@ -292,6 +317,7 @@ async def update_product_params(
     product.discount_percent = discount_percent
 
     await db.commit()
+    invalidate_products_cache()
     await db.refresh(product)
 
     removed_local_urls = previous_local_urls - _collect_local_product_urls(product)
@@ -326,6 +352,7 @@ async def remove_product(
 
     await db.delete(product)
     await db.commit()
+    invalidate_products_cache()
     await _cleanup_orphan_product_files(db, candidate_urls)
 
     logger.info(
