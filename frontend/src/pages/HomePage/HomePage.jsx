@@ -9,8 +9,6 @@ import styles from './HomePage.module.css';
 const CRAFT_IMAGE = '/products/amethyst-necklace-2.jpg';
 const CRAFT_IMAGE_SMALL = '/products/emerald-necklace-2.jpg';
 const GIFT_IMAGE = '/certificates/certificate-100000.jpg';
-// Первый экран — коллекция «Шаңырақ», визитная карточка бренда
-const HERO_IMAGE = '/products/bordeaux-tassel-set-1';
 
 const HomePage = () => {
   const { products, loaded } = useStorefrontProducts();
@@ -19,29 +17,12 @@ const HomePage = () => {
   const fresh = newArrivals(products, 8);
   const firstRow = fresh.slice(0, 4);
   const freshIds = new Set(fresh.slice(0, 4).map((p) => p.id));
-  const heroProduct = products.find((p) => p.name.includes('Шаңырақ'));
-  const heroLink = heroProduct ? `/product/${heroProduct.id}` : '/catalog?category=КОМПЛЕКТЫ';
   const secondRow = jewelry.filter((p) => !freshIds.has(p.id)).slice(4, 8);
 
   return (
     <div className={styles.page}>
-      {/* ── Первый экран: знак бренда и главное украшение — коллекция «Шаңырақ» ── */}
+      {/* ── Первый экран: знак бренда на шампанском фоне ── */}
       <section className={styles.hero}>
-        <Link to={heroLink} className={styles.heroMedia} aria-label="Коллекция «Шаңырақ»">
-          <img
-            src={`${HERO_IMAGE}-lg.jpg`}
-            srcSet={`${HERO_IMAGE}-card.jpg 900w, ${HERO_IMAGE}-lg.jpg 1500w`}
-            sizes="(max-width: 900px) 100vw, 50vw"
-            alt="Комплект из граната — коллекция «Шаңырақ»"
-            width="1500"
-            height="2000"
-            fetchPriority="high"
-            decoding="async"
-          />
-          <span className={styles.heroCaption}>
-            Коллекция <em>«Шаңырақ»</em>
-          </span>
-        </Link>
         <div className={styles.heroInner}>
           <h1 className={styles.heroLogo}>
             <img src={aruStoneLogo} alt="Aru Stone — украшения ручной работы в Астане" width="1235" height="209" fetchPriority="high" />
