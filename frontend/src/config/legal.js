@@ -17,7 +17,7 @@ export const SELLER = {
 };
 
 // Дата текущей редакции документов
-export const LEGAL_EDITION = '22 декабря 2026 года';
+export const LEGAL_EDITION = '28 декабря 2026 года';
 
 // «Оферта … (кого?)» и «Оператором является … (кто?)»
 export const sellerGenitive = () =>

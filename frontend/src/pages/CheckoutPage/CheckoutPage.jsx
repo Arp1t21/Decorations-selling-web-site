@@ -326,7 +326,8 @@ export default function CheckoutPage() {
             <input id="co-agree" type="checkbox" checked={form.agree} onChange={set('agree')} {...invalid('agree')} />
             <span>
               Принимаю условия <Link to="/terms">публичной оферты</Link> и даю согласие на обработку персональных
-              данных согласно <Link to="/privacy">политике конфиденциальности</Link>
+              данных согласно <Link to="/privacy">политике конфиденциальности</Link>, в том числе на передачу
+              данных заказа через WhatsApp, Telegram и электронную почту для его обработки
             </span>
           </label>
           {errors.agree && (
