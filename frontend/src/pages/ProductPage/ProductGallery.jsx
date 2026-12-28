@@ -174,7 +174,6 @@ function ProductGallery({ images, name, outOfStock = false, contain = false, foc
               srcSet={productSrcSet(src)}
               sizes="(max-width: 900px) 100vw, 50vw"
               alt={i === 0 ? name : `${name} — фото ${i + 1}`}
-              data-hero-target={i === current ? '' : undefined}
               className={`${styles.stageImage} ${i === current ? styles.stageImageOn : ''} ${
                 outOfStock ? styles.muted : ''
               }`}
@@ -238,7 +237,6 @@ function ProductGallery({ images, name, outOfStock = false, contain = false, foc
               srcSet={productSrcSet(src)}
               sizes="(max-width: 900px) 100vw, 56vw"
               alt={i === 0 ? name : `${name} — фото ${i + 1}`}
-              data-hero-target={i === 0 ? '' : undefined}
               className={`${styles.image} ${outOfStock ? styles.muted : ''} ${
                 i === 0 && swapped ? styles.swapIn : ''
               }`}

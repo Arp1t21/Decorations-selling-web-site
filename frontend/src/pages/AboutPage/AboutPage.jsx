@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import LineReveal from '../../components/LineReveal/LineReveal';
 import styles from './AboutPage.module.css';
 
 const AboutPage = () => {
@@ -8,12 +7,11 @@ const AboutPage = () => {
       <section className={styles.hero}>
         <div className={styles.heroText}>
           <span className="eyebrow">О бренде</span>
-          <LineReveal
-            as="h1"
-            className={styles.heroTitle}
-            delay={150}
-            lines={['Создано вручную,', <em key="e">вдохновлено природой</em>]}
-          />
+          <h1 className={styles.heroTitle}>
+            Создано вручную,
+            <br />
+            <em>вдохновлено природой</em>
+          </h1>
         </div>
       </section>
 
@@ -49,7 +47,9 @@ const AboutPage = () => {
       </section>
 
       <section className={styles.cta}>
-        <LineReveal className={styles.ctaTitle} lines={['Найдите своё украшение']} />
+        <h2 className={styles.ctaTitle} data-reveal>
+          Найдите своё украшение
+        </h2>
         <div data-reveal>
           <Link to="/catalog" className="btn">
             Смотреть коллекцию

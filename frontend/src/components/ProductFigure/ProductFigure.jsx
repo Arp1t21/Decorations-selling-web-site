@@ -6,7 +6,7 @@ import styles from './ProductFigure.module.css';
 // Редакционное фото изделия. Снимок всегда представляет именно своё изделие:
 // подпись — его название и цена, нажатие ведёт на его страницу.
 // Если изделия больше нет в каталоге, фото не показывается.
-function ProductFigure({ image, sizes = '50vw', ratio = '3 / 4', eager = false, caption = true, className = '', parallax = false }) {
+function ProductFigure({ image, sizes = '50vw', ratio = '3 / 4', eager = false, caption = true, className = '' }) {
   const { products, loaded } = useStorefrontProducts();
   const product = products.find(
     (p) => p.image === image || (Array.isArray(p.images) && p.images.includes(image))
@@ -25,7 +25,6 @@ function ProductFigure({ image, sizes = '50vw', ratio = '3 / 4', eager = false, 
     <figure className={`${styles.figure} ${className}`}>
       <Link to={`/product/${product.id}`} className={styles.link} aria-label={product.name}>
         <div className={styles.frame} style={{ aspectRatio: ratio }}>
-          <div className={styles.parallax} data-parallax={parallax ? '' : undefined}>
           <img
             src={/^\/products\/[^/]+\.jpg$/.test(image) ? image.replace(/\.jpg$/, '-lg.jpg') : image}
             srcSet={productSrcSet(image)}
@@ -35,7 +34,6 @@ function ProductFigure({ image, sizes = '50vw', ratio = '3 / 4', eager = false, 
             decoding="async"
             data-reveal={eager ? undefined : 'image'}
           />
-          </div>
         </div>
         {caption && (
           <figcaption className={styles.caption}>
