@@ -1622,6 +1622,52 @@ _OWNER_V15 = {
 }
 
 
+# Новое изделие от владельца (4673): серьги-конго с халцедоном, авантюрином и бирюзой.
+_NEW_V16_MARKER = UPLOAD_ROOT / ".new_product_v16_done"
+_NEW_V16 = {
+    "name": "Серьги-конго с халцедоном, авантюрином и бирюзой",
+    "price": 150000,
+    "category": "СЕРЬГИ",
+    "collection": "БАЗОВАЯ",
+    "material": "Халцедон, авантюрин, бирюза, фианиты",
+    "description": "Халцедон, авантюрин и бирюза: роскошь и магия цвета. Эффектные авторские серьги ручной работы, созданные притягивать восхищённые взгляды.\n"
+                   "• Сияющая основа: элегантные серьги-конго с инкрустацией дополнены выразительной подвеской — ярким небесно-голубым халцедоном в ювелирной огранке и ореоле искрящихся фианитов.\n"
+                   "• Роскошная кисть: изящная шапочка с фианитами удерживает нити глубокого тёмного авантюрина («ночи Каира»), кончики которых словно обмакнули в сочную бирюзу.\n"
+                   "Контраст тёмного мерцающего камня и яркой бирюзы придаёт украшению королевский шарм, визуально вытягивает силуэт шеи и делает образ по-настоящему эксклюзивным. Носите с удовольствием!",
+    "images": ["/products/chalcedony-tassel-earrings-1.jpg", "/products/chalcedony-tassel-earrings-2.jpg"],
+}
+
+
+async def _add_new_v16(db: AsyncSession) -> None:
+    if _NEW_V16_MARKER.exists():
+        return
+    data = _NEW_V16
+    if (await db.execute(select(Product).where(Product.name == data["name"]))).scalars().first() is None:
+        product = Product(
+            name=data["name"],
+            price=data["price"],
+            category=data["category"],
+            collection=data["collection"],
+            material=data["material"],
+            description=data["description"],
+            image=data["images"][0],
+            in_stock=True,
+        )
+        product.images = data["images"]
+        db.add(product)
+    # тот же кадр показывает и слейв-браслет — добавляем его в галерею браслета
+    for bracelet in (await db.execute(select(Product).where(Product.name == "Слейв-браслет с авантюрином и бирюзой"))).scalars().all():
+        imgs = list(bracelet.images)
+        if "/products/chalcedony-tassel-earrings-2.jpg" not in imgs:
+            bracelet.images = (imgs + ["/products/chalcedony-tassel-earrings-2.jpg"])[:10]
+    await db.commit()
+    try:
+        _NEW_V16_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _NEW_V16_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 async def _apply_owner_v15(db: AsyncSession) -> None:
     if _OWNER_V15_MARKER.exists():
         return
@@ -2208,3 +2254,4 @@ async def seed_data(db: AsyncSession):
     await _merge_emerald_set(db)
     await _apply_owner_v14(db)
     await _apply_owner_v15(db)
+    await _add_new_v16(db)

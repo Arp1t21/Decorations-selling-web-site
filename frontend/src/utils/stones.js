@@ -17,6 +17,8 @@ export const STONES = [
   { key: 'кварц', title: 'Розовый кварц', stems: ['кварц'] },
   { key: 'хрусталь', title: 'Горный хрусталь', stems: ['хрустал'] },
   { key: 'изумруд', title: 'Изумруд', stems: ['изумруд'] },
+  { key: 'халцедон', title: 'Халцедон', stems: ['халцедон'] },
+  { key: 'авантюрин', title: 'Авантюрин', stems: ['авантюрин'] },
 ];
 
 export const normalizeText = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е');
