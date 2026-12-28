@@ -1,6 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ShoppingBag, Heart, User, X, ShieldCheck, ArrowRight } from 'lucide-react';
+import { ShoppingBag, Heart, User, X, ShieldCheck, ArrowRight, Search } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useAuth } from '../../context/AuthContext';
@@ -205,6 +205,9 @@ function Header() {
                 <ShieldCheck size={19} strokeWidth={1.25} />
               </Link>
             )}
+            <Link to="/catalog?search=1" className={styles.iconLink} aria-label="Поиск" title="Поиск">
+              <Search size={19} strokeWidth={1.25} />
+            </Link>
             <Link
               to="/favorites"
               className={`${styles.iconLink} ${styles.desktopOnly}`}

@@ -126,6 +126,22 @@ const CatalogPage = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Иконка поиска в шапке ведёт сюда с ?search=1: открываем поле, ставим курсор и показываем его
+  const searchRequested = searchParams.get('search') === '1';
+  useEffect(() => {
+    if (!searchRequested) return;
+    setSearchOpen(true);
+    setParams({ search: null });
+    requestAnimationFrame(() => {
+      const input = searchInputRef.current;
+      if (!input) return;
+      input.focus({ preventScroll: true });
+      const top = input.getBoundingClientRect().top + window.scrollY - 160;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchRequested]);
+
   useEffect(() => {
     if (searchOpen) searchInputRef.current?.focus({ preventScroll: true });
   }, [searchOpen]);
