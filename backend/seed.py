@@ -1655,6 +1655,44 @@ _NEW_V17 = {
 }
 
 
+# 28.12: четыре нити из комплектов — это колье, а не сотуары; в карточке — общий кадр,
+# где изделие видно целиком. «Трёхрядное колье из бирюзы» → «трёхъярусное».
+_OWNER_V18_MARKER = UPLOAD_ROOT / ".owner_details_v18_done"
+_NECKLACES_V18 = {
+    "Сотуар из африканского изумруда": ("Колье из африканского изумруда", "/products/emerald-amethyst-set-full-a.jpg"),
+    "Сотуар из гранёного аметиста": ("Колье из гранёного аметиста", "/products/emerald-amethyst-set-full-b.jpg"),
+    "Сотуар из розового кварца": ("Колье из розового кварца", "/products/rose-quartz-crystal-set-2.jpg"),
+    "Сотуар из горного хрусталя": ("Колье из горного хрусталя", "/products/rose-quartz-crystal-set-full-b.jpg"),
+}
+
+
+async def _apply_owner_v18(db: AsyncSession) -> None:
+    if _OWNER_V18_MARKER.exists():
+        return
+    for product in (await db.execute(select(Product))).scalars().all():
+        opts = []
+        changed = False
+        for o in product.options:
+            if o.get("title") in _NECKLACES_V18:
+                title, card = _NECKLACES_V18[o["title"]]
+                o = dict(o, category="КОЛЬЕ", title=title, card=card)
+                changed = True
+            elif o.get("title") == "Трёхрядное колье из бирюзы с кистью":
+                o = dict(o, title="Трёхъярусное колье из бирюзы с кистью")
+                changed = True
+            opts.append(o)
+        if changed:
+            product.options = opts
+        if product.description and "Трёхрядное колье из гранёной бирюзы" in product.description:
+            product.description = product.description.replace("Трёхрядное колье из гранёной бирюзы", "Трёхъярусное колье из гранёной бирюзы")
+    await db.commit()
+    try:
+        _OWNER_V18_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _OWNER_V18_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 async def _add_new_v17(db: AsyncSession) -> None:
     if _NEW_V17_MARKER.exists():
         return
@@ -2292,3 +2330,4 @@ async def seed_data(db: AsyncSession):
     await _apply_owner_v15(db)
     await _add_new_v16(db)
     await _add_new_v17(db)
+    await _apply_owner_v18(db)
