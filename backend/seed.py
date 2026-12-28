@@ -1638,6 +1638,42 @@ _NEW_V16 = {
 }
 
 
+# Новое изделие от владельца (2294): жемчужный сотуар со съёмной кистью из халцедона, 300 000.
+_NEW_V17_MARKER = UPLOAD_ROOT / ".new_product_v17_done"
+_NEW_V17 = {
+    "name": "Жемчужный сотуар со съёмной кистью из халцедона",
+    "price": 300000,
+    "category": "СОТУАРЫ",
+    "collection": "БАЗОВАЯ",
+    "material": "Натуральный жемчуг, зелёный халцедон",
+    "description": "Утончённый удлинённый сотуар ручной работы, построенный на живой игре форм и фактур. В основе украшения — ритмичное сочетание натурального жемчуга двух размеров: миниатюрные жемчужины деликатно чередуются с более крупными, создавая плавную динамику и благородный перламутровый перелив.\n"
+                   "Главный акцент композиции — пышная съёмная кисточка из насыщенного зелёного халцедона, закреплённая в ажурной шапочке. Благодаря удобному замку сотуар легко трансформируется под ваш образ и настроение:\n"
+                   "• С кисточкой — становится эффектной вертикалью, визуально вытягивающей силуэт и добавляющей наряду статуса.\n"
+                   "• Без подвески — превращается в лаконичную жемчужную нить, которую можно носить в один длинный ряд или обернуть вокруг шеи в два яруса.\n"
+                   "Создано в единственном экземпляре для тех, кто ценит индивидуальность и безупречную ручную работу.",
+    "images": ["/products/pearl-chalcedony-sautoir-1.jpg", "/products/pearl-chalcedony-sautoir-2.jpg"],
+}
+
+
+async def _add_new_v17(db: AsyncSession) -> None:
+    if _NEW_V17_MARKER.exists():
+        return
+    data = _NEW_V17
+    if (await db.execute(select(Product).where(Product.name == data["name"]))).scalars().first() is None:
+        product = Product(
+            name=data["name"], price=data["price"], category=data["category"], collection=data["collection"],
+            material=data["material"], description=data["description"], image=data["images"][0], in_stock=True,
+        )
+        product.images = data["images"]
+        db.add(product)
+    await db.commit()
+    try:
+        _NEW_V17_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _NEW_V17_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 async def _add_new_v16(db: AsyncSession) -> None:
     if _NEW_V16_MARKER.exists():
         return
@@ -2255,3 +2291,4 @@ async def seed_data(db: AsyncSession):
     await _apply_owner_v14(db)
     await _apply_owner_v15(db)
     await _add_new_v16(db)
+    await _add_new_v17(db)
