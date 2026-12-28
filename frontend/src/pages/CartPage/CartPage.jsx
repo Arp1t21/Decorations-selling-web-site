@@ -5,7 +5,7 @@ import { fetchProducts } from '../../services/api';
 import { Trash2, Plus, Minus, ShoppingBag, ShieldCheck } from 'lucide-react';
 import CheckoutSteps from '../CheckoutPage/CheckoutSteps';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
-import { formatPrice } from '../../utils/format';
+import { formatPrice, isOneOfAKind } from '../../utils/format';
 import styles from './CartPage.module.css';
 
 const CartPage = () => {
@@ -81,6 +81,9 @@ const CartPage = () => {
                       </div>
                     )}
 
+                    {isOneOfAKind(product) ? (
+                      <span className={styles.unique}>Единственный экземпляр</span>
+                    ) : (
                     <div className={styles.quantityControls}>
                       <button
                         type="button"
@@ -100,6 +103,7 @@ const CartPage = () => {
                         <Plus size={13} />
                       </button>
                     </div>
+                    )}
                   </div>
 
                   <div className={styles.itemSubtotal}>

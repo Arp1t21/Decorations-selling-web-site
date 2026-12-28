@@ -9,6 +9,8 @@ import styles from './HomePage.module.css';
 const CRAFT_IMAGE = '/products/amethyst-necklace-2.jpg';
 const CRAFT_IMAGE_SMALL = '/products/emerald-necklace-2.jpg';
 const GIFT_IMAGE = '/certificates/certificate-100000.jpg';
+// Первый экран — коллекция «Шаңырақ», визитная карточка бренда
+const HERO_IMAGE = '/products/bordeaux-tassel-set-1';
 
 const HomePage = () => {
   const { products, loaded } = useStorefrontProducts();
@@ -17,18 +19,35 @@ const HomePage = () => {
   const fresh = newArrivals(products, 8);
   const firstRow = fresh.slice(0, 4);
   const freshIds = new Set(fresh.slice(0, 4).map((p) => p.id));
+  const heroProduct = products.find((p) => p.name.includes('Шаңырақ'));
+  const heroLink = heroProduct ? `/product/${heroProduct.id}` : '/catalog?category=КОМПЛЕКТЫ';
   const secondRow = jewelry.filter((p) => !freshIds.has(p.id)).slice(4, 8);
 
   return (
     <div className={styles.page}>
-      {/* ── Первый экран: знак бренда на шампанском фоне ── */}
+      {/* ── Первый экран: знак бренда и главное украшение — коллекция «Шаңырақ» ── */}
       <section className={styles.hero}>
+        <Link to={heroLink} className={styles.heroMedia} aria-label="Коллекция «Шаңырақ»">
+          <img
+            src={`${HERO_IMAGE}-lg.jpg`}
+            srcSet={`${HERO_IMAGE}-card.jpg 900w, ${HERO_IMAGE}-lg.jpg 1500w`}
+            sizes="(max-width: 900px) 100vw, 50vw"
+            alt="Комплект из граната — коллекция «Шаңырақ»"
+            width="1500"
+            height="2000"
+            fetchPriority="high"
+            decoding="async"
+          />
+          <span className={styles.heroCaption}>
+            Коллекция <em>«Шаңырақ»</em>
+          </span>
+        </Link>
         <div className={styles.heroInner}>
           <h1 className={styles.heroLogo}>
             <img src={aruStoneLogo} alt="Aru Stone — украшения ручной работы в Астане" width="1235" height="209" fetchPriority="high" />
           </h1>
           <span className={styles.heroRule} aria-hidden="true" />
-          <p className={styles.heroLead}>Украшения ручной работы из натуральных камней</p>
+          <p className={styles.heroLead}>Украшения ручной работы из камней и жемчуга</p>
           <div className={styles.heroActions}>
             <Link to="/catalog" className="btn">
               Смотреть коллекцию
@@ -126,7 +145,7 @@ const HomePage = () => {
           </h2>
           <p className={styles.craftLead} data-reveal>
             Мы подбираем камни по оттенку и огранке, чередуем их с бусинами-разделителями и собираем
-            нить вручную. Поэтому двух одинаковых украшений у нас не бывает.
+            нить вручную. Поэтому каждое украшение немного неповторимо — как сам камень.
           </p>
           <ul className={styles.craftList}>
             <li data-reveal>
@@ -208,10 +227,10 @@ const HomePage = () => {
             Украшения ручной работы в Астане
           </h2>
           <p>
-            Aru Stone — мастерская украшений из натуральных камней. Каждое{' '}
+            Aru Stone — мастерская украшений из камней и жемчуга. Каждое{' '}
             <Link to="/catalog?category=КОЛЬЕ">колье</Link> мы собираем вручную: гранат, изумруд, бирюза,
             аметист, коралл, чёрная шпинель и жемчуг. В коллекции есть и{' '}
-            <Link to="/catalog?category=СЕРЬГИ">серьги</Link> с натуральными камнями.
+            <Link to="/catalog?category=СЕРЬГИ">серьги</Link> в том же стиле.
           </p>
           <p>
             Украшения можно посмотреть и примерить в нашем шоуруме в Астане — проспект Сарыарка, 4. По Астане доставляем курьером —

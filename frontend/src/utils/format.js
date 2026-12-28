@@ -78,3 +78,7 @@ export const descriptionParagraphs = (text) =>
         .filter(Boolean)
         .map((t) => ({ bullet: false, text: t }));
     });
+
+// Изделие «в единственном экземпляре» — купить можно только одно (владелец пишет это в описании)
+export const isOneOfAKind = (product) => /единственн\S*\s+экземпляр/i.test(String(product?.description || ''));
+export const maxQuantity = (product) => (isOneOfAKind(product) ? 1 : 100);

@@ -10,7 +10,7 @@ function Footer() {
           <div className={styles.brand}>
             <p className={styles.wordmark}>Aru Stone</p>
             <p className={styles.lead}>
-              Украшения ручной работы из натуральных камней. Каждое изделие собирается вручную в Астане.
+              Украшения ручной работы из камней и жемчуга. Каждое изделие собирается вручную в Астане.
             </p>
           </div>
 

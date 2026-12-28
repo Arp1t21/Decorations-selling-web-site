@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { X, Minus, Plus } from 'lucide-react';
 import { useCart, cartItemKey, cartItemPrice } from '../../context/CartContext';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
-import { formatPrice } from '../../utils/format';
+import { formatPrice, isOneOfAKind } from '../../utils/format';
 import styles from './CartDrawer.module.css';
 
 const FREE_DELIVERY_FROM = 50000;
@@ -105,6 +105,9 @@ function CartDrawer() {
                         {formatPrice(cartItemPrice(item))}
                       </span>
                       <div className={styles.row}>
+                        {isOneOfAKind(product) ? (
+                          <span className={styles.unique}>Единственный экземпляр</span>
+                        ) : (
                         <div className={styles.qty}>
                           <button
                             type="button"
@@ -122,6 +125,7 @@ function CartDrawer() {
                             <Plus size={13} strokeWidth={1.25} />
                           </button>
                         </div>
+                        )}
                         <button type="button" className={styles.remove} onClick={() => removeFromCart(key)}>
                           Удалить
                         </button>

@@ -1,3 +1,4 @@
+import re
 import asyncio
 from datetime import datetime, timezone
 import html
@@ -126,6 +127,11 @@ async def create_order_and_payment_session(
     total_amount = 0
     for (product_id, option), qty in merged_quantities.items():
         db_product = products_db[product_id]
+        if qty > 1 and re.search(r"единственн\S*\s+экземпляр", db_product.description or "", re.IGNORECASE):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"«{db_product.name}» — единственный экземпляр, можно заказать только один",
+            )
         if not db_product.in_stock:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,

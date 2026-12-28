@@ -514,3 +514,10 @@
   text-transform: uppercase;
   color: var(--warm-gray);
 }
+
+.unique {
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--warm-gray);
+}

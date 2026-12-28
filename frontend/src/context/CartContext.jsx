@@ -1,3 +1,4 @@
+import { maxQuantity } from '../utils/format';
 import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 
 const CartContext = createContext();
@@ -46,7 +47,7 @@ function readStoredCart() {
           ...item.product,
           price: Math.round(Number(item.product.price)),
         },
-        quantity: Math.min(100, Math.max(1, Math.round(Number(item.quantity)))),
+        quantity: Math.min(maxQuantity(item.product), Math.max(1, Math.round(Number(item.quantity)))),
       }));
   } catch {
     return [];
@@ -72,7 +73,8 @@ export function CartProvider({ children }) {
     if (!product || product.in_stock === false) {
       return false;
     }
-    const delta = Math.max(1, Math.min(100, Number(quantity) || 1));
+    const limit = maxQuantity(product);
+    const delta = Math.max(1, Math.min(limit, Number(quantity) || 1));
     const chosen = option
       ? { label: option.label, price: option.price, ...(option.price_from ? { price_from: true } : {}) }
       : null;
@@ -83,7 +85,7 @@ export function CartProvider({ children }) {
       if (existing) {
         return prev.map((item) =>
           cartItemKey(item) === key
-            ? { ...item, product, option: chosen, quantity: Math.min(100, item.quantity + delta) }
+            ? { ...item, product, option: chosen, quantity: Math.min(limit, item.quantity + delta) }
             : item
         );
       }
@@ -105,9 +107,10 @@ export function CartProvider({ children }) {
       setCartItems((prev) => prev.filter((item) => !matches(item, key)));
       return;
     }
-    const clamped = Math.min(100, Math.round(qty));
     setCartItems((prev) =>
-      prev.map((item) => (matches(item, key) ? { ...item, quantity: clamped } : item))
+      prev.map((item) =>
+        matches(item, key) ? { ...item, quantity: Math.min(maxQuantity(item.product), Math.round(qty)) } : item
+      )
     );
   }, []);
 

@@ -33,7 +33,7 @@ import ProductGallery from './ProductGallery';
 import { wearWith } from '../../utils/useStorefront';
 import { categoryTitle } from '../../utils/useStorefront';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
-import { formatPrice, formatExpectedDate, descriptionParagraphs } from '../../utils/format';
+import { formatPrice, formatExpectedDate, descriptionParagraphs, isOneOfAKind } from '../../utils/format';
 import styles from './ProductPage.module.css';
 
 // Варианты покупки в форме редактирования: «Комплект — 110000» по строке
@@ -1191,7 +1191,7 @@ const ProductPage = () => {
               )}
 
               <div className={styles.actions} ref={buyRef}>
-                {!isOutOfStock && (
+                {!isOutOfStock && !isOneOfAKind(product) && (
                   <div className={styles.qtySelector} aria-label="Количество">
                     <button
                       type="button"
