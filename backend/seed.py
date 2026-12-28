@@ -613,12 +613,9 @@ INITIAL_PRODUCTS = [
         "image": "/products/crazy-agate-set-1.jpg",
         "images": [
             "/products/crazy-agate-set-1.jpg",
-            "/products/crazy-agate-set-7.jpg",
-            "/products/crazy-agate-set-3.jpg",
             "/products/crazy-agate-set-2.jpg",
+            "/products/crazy-agate-set-7.jpg",
             "/products/crazy-agate-set-4.jpg",
-            "/products/crazy-agate-set-5.jpg",
-            "/products/crazy-agate-set-6.jpg",
         ],
     },
     {
@@ -1666,6 +1663,25 @@ _NECKLACES_V18 = {
 }
 
 
+# 28.12: в комплекте Ботсвана — два разных кадра колье на шее и два кадра браслета в руке.
+_AGATE_PHOTOS_V19_MARKER = UPLOAD_ROOT / ".agate_photos_v19_done"
+
+
+async def _agate_photos_v19(db: AsyncSession) -> None:
+    if _AGATE_PHOTOS_V19_MARKER.exists():
+        return
+    data = next(p for p in INITIAL_PRODUCTS if p["name"] == "Комплект с агатом Ботсвана")
+    for product in (await db.execute(select(Product).where(Product.name == data["name"]))).scalars().all():
+        product.images = data["images"]
+        product.image = data["images"][0]
+    await db.commit()
+    try:
+        _AGATE_PHOTOS_V19_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _AGATE_PHOTOS_V19_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 async def _apply_owner_v18(db: AsyncSession) -> None:
     if _OWNER_V18_MARKER.exists():
         return
@@ -2331,3 +2347,4 @@ async def seed_data(db: AsyncSession):
     await _add_new_v16(db)
     await _add_new_v17(db)
     await _apply_owner_v18(db)
+    await _agate_photos_v19(db)
