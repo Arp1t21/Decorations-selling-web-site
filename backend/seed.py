@@ -2681,6 +2681,34 @@ async def _add_new_v25(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
 
+# Правка владельца от 30.12.2026 (вечер): зелёные нити в многослойном комплекте — фианит, а не кианит
+_ZIRCONIA_V26_MARKER = UPLOAD_ROOT / ".zirconia_v26_done"
+_GREEN_SET_OLD_NAME = "Многослойный комплект в оттенках зелёного с кианитом, изумрудами, пренитом и нефритом"
+_GREEN_SET_NAME = "Многослойный комплект в оттенках зелёного с фианитами, изумрудами, пренитом и нефритом"
+
+
+async def _zirconia_v26(db: AsyncSession) -> None:
+    if _ZIRCONIA_V26_MARKER.exists():
+        return
+    product = (
+        await db.execute(select(Product).where(Product.name.in_([_GREEN_SET_OLD_NAME, _GREEN_SET_NAME])))
+    ).scalars().first()
+    if product is not None:
+        product.name = _GREEN_SET_NAME
+        product.material = (product.material or "").replace("Кианит", "Фианит").replace("кианит", "фианит") or None
+        product.description = (product.description or "").replace("Кианит", "Фианит").replace("кианит", "фианит") or None
+        product.options = [
+            {k: v.replace("кианита", "фианита") if k in ("label", "title") and v else v for k, v in o.items()}
+            for o in product.options
+        ]
+    await db.commit()
+    try:
+        _ZIRCONIA_V26_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _ZIRCONIA_V26_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 _URL_REPLACEMENTS = {
     "https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop",
     "https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop",
@@ -2822,3 +2850,4 @@ async def seed_data(db: AsyncSession):
     await _kyanite_v23(db)
     await _crystal_hearts_photo_v24(db)
     await _add_new_v25(db)
+    await _zirconia_v26(db)
