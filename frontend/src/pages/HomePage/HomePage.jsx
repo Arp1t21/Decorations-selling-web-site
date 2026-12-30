@@ -113,7 +113,7 @@ const HomePage = () => {
             Выберите свой камень
           </h2>
           <Link to="/catalog" className="link-line">
-            Все камни
+            Весь каталог
           </Link>
         </header>
         <StonePicker stones={stones} loading={!loaded} layout="wall" />

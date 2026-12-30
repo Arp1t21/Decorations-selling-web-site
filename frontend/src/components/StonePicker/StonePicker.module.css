@@ -63,17 +63,25 @@
   flex: 0 0 5.75rem;
 }
 
+/* Все камни сразу; неполный последний ряд стоит по центру */
+.open,
+.wall {
+  --cols: 4;
+  --gap-x: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.1rem var(--gap-x);
+}
+
 .open {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr));
-  gap: 1.5rem 0.75rem;
   padding: 0.5rem var(--gutter);
 }
 
-.wall {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 2.25rem 1.25rem;
+.open > li,
+.wall > li {
+  flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap-x)) / var(--cols));
+  min-width: 0;
 }
 
 .item {
@@ -181,34 +189,46 @@
   .row > .on:nth-child(n + 13) {
     order: -1;
   }
+}
 
+@media (min-width: 640px) {
+  .open,
+  .wall {
+    --cols: 7;
+    --gap-x: 0.75rem;
+    row-gap: 1.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
   .open {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+    --cols: 13;
   }
-}
 
-.wall > li:nth-child(n + 17) {
-  display: none;
-}
-
-@media (max-width: 1023px) {
   .wall {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    --cols: 9;
+    --gap-x: 1.25rem;
+    row-gap: 2.25rem;
   }
 }
 
-@media (max-width: 767px) {
-  .wall {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.75rem 1rem;
+@media (max-width: 639px) {
+  .open .photo,
+  .wall .photo {
+    max-width: 4.25rem;
   }
 
-  .wall > li:nth-child(n + 13) {
-    display: none;
-  }
-
+  .open .name,
   .wall .name {
-    font-size: 1.1rem;
+    margin-top: 0.5rem;
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .open .name,
+  .wall .name {
+    font-size: 0.86rem;
   }
 }
 
