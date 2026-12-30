@@ -46,7 +46,7 @@ const HomePage = () => {
             <img src={aruStoneLogo} alt="Aru Stone — украшения ручной работы в Астане" width="1235" height="209" fetchPriority="high" />
           </h1>
           <span className={styles.heroRule} aria-hidden="true" />
-          <p className={styles.heroLead}>Украшения ручной работы из камней и жемчуга</p>
+          <p className={styles.heroLead}>Украшения ручной работы</p>
           <div className={styles.heroActions}>
             <Link to="/catalog" className="btn">
               Смотреть коллекцию

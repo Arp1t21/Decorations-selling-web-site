@@ -278,7 +278,7 @@ INITIAL_PRODUCTS = [
             {"label": "Колье из розового кварца", "price": 85000, "image": "/products/rose-quartz-crystal-set-full-a.jpg", "title": "Колье из розового кварца", "card": "/products/rose-quartz-crystal-set-quartz-v2.jpg"},
             {"label": "Колье из горного хрусталя", "price": 65000, "image": "/products/rose-quartz-crystal-set-full-b.jpg", "title": "Колье из горного хрусталя", "card": "/products/rose-quartz-crystal-set-crystal-v2.jpg"},
             {"label": "Серьги", "price": 45000, "image": "/products/rose-quartz-crystal-set-earrings.jpg", "category": "СЕРЬГИ", "title": "Серьги-пусеты с сердцами из горного хрусталя"},
-            {"label": "Браслет", "price": 95000, "image": "/products/rose-quartz-crystal-set-bracelet.jpg", "category": "БРАСЛЕТЫ", "title": "Трёхрядный браслет"},
+            {"label": "Браслет", "price": 95000, "image": "/products/rose-quartz-crystal-set-bracelet.jpg", "category": "БРАСЛЕТЫ", "title": "Трёхрядный браслет из горного хрусталя"},
         ],
         "image": "/products/rose-quartz-crystal-set-1.jpg",
         "images": [
@@ -2571,6 +2571,30 @@ async def _crystal_bracelet_cover(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
 
+# У браслета из комплекта с розовым кварцем в названии не был указан камень,
+# поэтому он не попадал ни к одному камню в каталоге
+_CRYSTAL_SET_BRACELET_MARKER = UPLOAD_ROOT / ".crystal_set_bracelet_title_v1_done"
+
+
+async def _crystal_set_bracelet_title(db: AsyncSession) -> None:
+    if _CRYSTAL_SET_BRACELET_MARKER.exists():
+        return
+    product = (
+        await db.execute(select(Product).where(Product.name == "Комплект из розового кварца и горного хрусталя"))
+    ).scalars().first()
+    if product is not None:
+        product.options = [
+            dict(o, title="Трёхрядный браслет из горного хрусталя") if o.get("title") == "Трёхрядный браслет" else o
+            for o in product.options
+        ]
+    await db.commit()
+    try:
+        _CRYSTAL_SET_BRACELET_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _CRYSTAL_SET_BRACELET_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 _URL_REPLACEMENTS = {
     "https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop",
     "https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop",
@@ -2708,3 +2732,4 @@ async def seed_data(db: AsyncSession):
     await _prehnite_price_v21(db)
     await _owner_v22(db)
     await _crystal_bracelet_cover(db)
+    await _crystal_set_bracelet_title(db)
