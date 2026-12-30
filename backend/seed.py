@@ -2490,6 +2490,26 @@ async def _add_new_v20(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
 
+_PREHNITE_PRICE_V21_MARKER = UPLOAD_ROOT / ".prehnite_price_v21_done"
+
+
+async def _prehnite_price_v21(db: AsyncSession) -> None:
+    """Цена владельца от 30.12.2026: комплект из пренита с подвеской-сердцем — 170 000 ₸."""
+    if _PREHNITE_PRICE_V21_MARKER.exists():
+        return
+    product = (
+        await db.execute(select(Product).where(Product.name == "Комплект из пренита с подвеской-сердцем"))
+    ).scalars().first()
+    if product is not None:
+        product.price = 170000
+    await db.commit()
+    try:
+        _PREHNITE_PRICE_V21_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _PREHNITE_PRICE_V21_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 _URL_REPLACEMENTS = {
     "https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop",
     "https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop",
@@ -2624,3 +2644,4 @@ async def seed_data(db: AsyncSession):
     await _apply_owner_v18(db)
     await _agate_photos_v19(db)
     await _add_new_v20(db)
+    await _prehnite_price_v21(db)
