@@ -7,9 +7,10 @@
   position: relative;
   display: grid;
   place-items: center;
-  min-height: calc(100svh - var(--site-header-h, 84px) - 34px);
-  max-height: 960px;
-  padding: 5rem var(--gutter) 6rem;
+  /* первый экран чуть ниже окна: разделы под ним выглядывают сразу */
+  min-height: calc(76svh - var(--site-header-h, 84px));
+  max-height: 760px;
+  padding: 4rem var(--gutter) 5rem;
   background: var(--champagne);
   text-align: center;
   overflow: hidden;
@@ -256,6 +257,104 @@
 }
 
 /* ═══ Коллекция ══════════════════════════════════ */
+/* ═══ Разделы ═════════════════════════════════════ */
+.sections {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: clamp(2.25rem, 5vw, 4.5rem) var(--gutter) 0;
+}
+
+.sections .sectionTitle {
+  margin: 0;
+}
+
+.sectionGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(2rem, 3.5vw, 3rem) clamp(1rem, 2vw, 1.75rem);
+  margin: clamp(1.25rem, 2.5vw, 2.25rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sectionCard {
+  display: block;
+  color: var(--espresso);
+  text-decoration: none;
+}
+
+.sectionPhoto {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--ivory-deep);
+}
+
+.sectionPhoto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms var(--ease-out);
+}
+
+.sectionPhotoContain {
+  padding: 8%;
+}
+
+.sectionPhotoContain img {
+  object-fit: contain;
+}
+
+.sectionName {
+  display: block;
+  margin-top: 0.8rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  line-height: 1.1;
+}
+
+.sectionHint {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 1rem;
+  color: var(--espresso-soft);
+}
+
+.sectionCard:active .sectionPhoto {
+  opacity: 0.85;
+}
+
+.sectionCard:focus-visible {
+  outline: 1px solid var(--espresso);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sectionCard:hover .sectionPhoto img {
+    transform: scale(1.03);
+  }
+}
+
+@media (max-width: 767px) {
+  .sectionGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.6rem 0.9rem;
+  }
+}
+
+/* Камни: строка идёт от края до края экрана, поля внутри неё */
+.stones {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding-bottom: var(--section-y);
+}
+
+.stonesHead {
+  padding: 0 var(--gutter);
+  margin-bottom: 1.25rem;
+}
+
 .collection {
   max-width: var(--page-max);
   margin: 0 auto;
@@ -516,6 +615,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sectionCard:hover .sectionPhoto img {
+    transform: none;
+  }
+
   .heroEyebrow,
   .heroLogo img,
   .heroRule,

@@ -43,7 +43,7 @@ export const hasStone = (p, key) => {
 };
 
 // Изображение огранённого камня для кружка выбора (3D-рендер, свой для каждого камня)
-export const stoneImage = (stone) => `/products/gems/${stone.image}.jpg`;
+export const stoneImage = (stone) => `/products/gem/${stone.image}.jpg`;
 
 // Камни, которые есть среди изделий, и сколько изделий с каждым; сначала те, где выбор больше
 export const stonesWithCounts = (products) =>

@@ -83,3 +83,12 @@ export const descriptionParagraphs = (text) =>
 // Изделие «в единственном экземпляре» — купить можно только одно (владелец пишет это в описании)
 export const isOneOfAKind = (product) => /единственн\S*\s+экземпляр/i.test(String(product?.description || ''));
 export const maxQuantity = (product) => (isOneOfAKind(product) ? 1 : 100);
+
+// «1 изделие», «3 изделия», «12 изделий»
+export const pluralGoods = (n) => {
+  const m10 = n % 10;
+  const m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return `${n} изделие`;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return `${n} изделия`;
+  return `${n} изделий`;
+};

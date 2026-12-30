@@ -6,6 +6,7 @@ import { fetchProducts } from '../../services/api';
 import { categories, collections } from '../../data/products';
 import CatalogCard from '../../components/CatalogCard/CatalogCard';
 import FilterDrawer from './FilterDrawer';
+import { pluralGoods } from '../../utils/format';
 import StonePicker from '../../components/StonePicker/StonePicker';
 import { STONES, hasStone, normalizeText, stoneFromQuery, stonesWithCounts } from '../../utils/stones';
 import ProductFigure from '../../components/ProductFigure/ProductFigure';
@@ -22,14 +23,6 @@ const CATEGORY_OPTIONS = ['Все', ...categories];
 
 const categoryLabel = (cat) =>
   cat === 'Все' ? 'Все украшения' : cat.charAt(0) + cat.slice(1).toLowerCase();
-
-const pluralGoods = (n) => {
-  const m10 = n % 10;
-  const m100 = n % 100;
-  if (m10 === 1 && m100 !== 11) return `${n} изделие`;
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return `${n} изделия`;
-  return `${n} изделий`;
-};
 
 // Заголовок и подзаголовок раздела
 const HEADINGS = {
@@ -353,12 +346,19 @@ const CatalogPage = () => {
       </header>
 
       {categoryQuery !== 'СЕРТИФИКАТЫ' && (
-        <StonePicker
-          stones={availableStones}
-          loading={loading}
-          selected={selectedStones}
-          onPick={pickStone}
-        />
+        <section className={styles.stones} aria-labelledby="stone-picker-title">
+          <div className={styles.stonesHead}>
+            <h2 id="stone-picker-title" className={styles.stonesTitle}>
+              Выберите камень
+            </h2>
+            {selectedStones.length > 0 && (
+              <button type="button" className={styles.groupLink} onClick={() => pickStone(null)}>
+                Сбросить
+              </button>
+            )}
+          </div>
+          <StonePicker stones={availableStones} loading={loading} selected={selectedStones} onPick={pickStone} />
+        </section>
       )}
 
       <div className={styles.toolbarWrap}>

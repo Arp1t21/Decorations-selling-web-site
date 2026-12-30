@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
 import CatalogCard from '../../components/CatalogCard/CatalogCard';
 import ProductFigure from '../../components/ProductFigure/ProductFigure';
+import { pluralGoods } from '../../utils/format';
 import StonePicker from '../../components/StonePicker/StonePicker';
 import { stonesWithCounts } from '../../utils/stones';
-import { useStorefrontProducts, newArrivals } from '../../utils/useStorefront';
+import { useStorefrontProducts, newArrivals, withSetItems, categoryTitle } from '../../utils/useStorefront';
 import aruStoneLogo from '../../assets/aru-stone-logo.svg';
 import styles from './HomePage.module.css';
 
@@ -11,6 +12,18 @@ import styles from './HomePage.module.css';
 const CRAFT_IMAGE = '/products/amethyst-necklace-2.jpg';
 const CRAFT_IMAGE_SMALL = '/products/emerald-necklace-2.jpg';
 const GIFT_IMAGE = '/certificates/certificate-100000.jpg';
+
+// Разделы магазина на главной: фото — собственные изделия из этих разделов
+const SECTIONS = [
+  { category: 'КОМПЛЕКТЫ', image: '/products/emerald-amethyst-set-1-card.jpg', focus: '50% 40%' },
+  { category: 'КОЛЬЕ', image: '/products/amethyst-heart-necklace-1-card.jpg', focus: '50% 85%' },
+  { category: 'СОТУАРЫ', image: '/products/tourmaline-sautoir-1-card.jpg', focus: '50% 70%' },
+  { category: 'СЕРЬГИ', image: '/products/turquoise-tassel-earrings-1-card.jpg', focus: '50% 55%' },
+  { category: 'БРАСЛЕТЫ', image: '/products/garnet-star-bracelet-1-card.jpg', focus: '50% 45%' },
+  { category: 'КОЛЬЦА', image: '/products/amethyst-sapphire-ring-1-card.jpg', focus: '50% 50%' },
+  { category: 'ПОДВЕСКИ', image: '/products/prehnite-heart-set-3-card.jpg', focus: '50% 90%' },
+  { category: 'СЕРТИФИКАТЫ', image: '/certificates/certificate-100000.jpg', focus: '50% 50%', contain: true },
+];
 
 const HomePage = () => {
   const { products, loaded } = useStorefrontProducts();
@@ -20,6 +33,8 @@ const HomePage = () => {
   const firstRow = fresh.slice(0, 4);
   const freshIds = new Set(fresh.slice(0, 4).map((p) => p.id));
   const stones = stonesWithCounts(jewelry);
+  const everyItem = withSetItems(products);
+  const countIn = (category) => everyItem.filter((p) => p.category === category).length;
   const secondRow = jewelry.filter((p) => !freshIds.has(p.id)).slice(4, 8);
 
   return (
@@ -42,6 +57,26 @@ const HomePage = () => {
           </div>
         </div>
         <span className={styles.scrollCue} aria-hidden="true" />
+      </section>
+
+      {/* ── Разделы: сразу видно, что есть в магазине ── */}
+      <section className={styles.sections} aria-labelledby="sections-title">
+        <h2 id="sections-title" className={styles.sectionTitle}>
+          Разделы
+        </h2>
+        <ul className={styles.sectionGrid}>
+          {SECTIONS.filter((sec) => !loaded || countIn(sec.category) > 0).map((sec) => (
+            <li key={sec.category}>
+              <Link to={`/catalog?category=${encodeURIComponent(sec.category)}`} className={styles.sectionCard}>
+                <span className={`${styles.sectionPhoto} ${sec.contain ? styles.sectionPhotoContain : ''}`}>
+                  <img src={sec.image} alt="" loading="lazy" decoding="async" style={{ objectPosition: sec.focus }} />
+                </span>
+                <span className={styles.sectionName}>{categoryTitle(sec.category)}</span>
+                <span className={styles.sectionHint}>{loaded ? pluralGoods(countIn(sec.category)) : '\u00a0'}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* ── О нас: коротко, как у ювелирных домов ── */}
@@ -107,8 +142,8 @@ const HomePage = () => {
       </section>
 
       {/* ── Выбор по камню ── */}
-      <section className={styles.collection} aria-labelledby="stones-title">
-        <header className={styles.sectionHead}>
+      <section className={styles.stones} aria-labelledby="stones-title">
+        <header className={`${styles.sectionHead} ${styles.stonesHead}`}>
           <h2 id="stones-title" className={styles.sectionTitle}>
             Выберите свой камень
           </h2>
@@ -116,7 +151,7 @@ const HomePage = () => {
             Весь каталог
           </Link>
         </header>
-        <StonePicker stones={stones} loading={!loaded} layout="wall" />
+        <StonePicker stones={stones} loading={!loaded} />
       </section>
 
       {/* ── Мастерство ── */}
