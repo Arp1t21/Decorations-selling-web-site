@@ -2620,6 +2620,28 @@ async def _kyanite_v23(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
 
+# Серьги с хрустальными сердцами: кадр без соседних нитей изумруда и аметиста
+_CRYSTAL_HEARTS_PHOTO_V24_MARKER = UPLOAD_ROOT / ".crystal_hearts_photo_v24_done"
+
+
+async def _crystal_hearts_photo_v24(db: AsyncSession) -> None:
+    if _CRYSTAL_HEARTS_PHOTO_V24_MARKER.exists():
+        return
+    product = (
+        await db.execute(select(Product).where(Product.name == "Комплект из изумруда и аметиста"))
+    ).scalars().first()
+    if product is not None:
+        old, new = "/products/emerald-amethyst-set-earrings.jpg", "/products/emerald-amethyst-set-earrings-v2.jpg"
+        product.options = [dict(o, image=new) if o.get("image") == old else o for o in product.options]
+        product.images = [new if u == old else u for u in product.images]
+    await db.commit()
+    try:
+        _CRYSTAL_HEARTS_PHOTO_V24_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _CRYSTAL_HEARTS_PHOTO_V24_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 _URL_REPLACEMENTS = {
     "https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop",
     "https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop",
@@ -2759,3 +2781,4 @@ async def seed_data(db: AsyncSession):
     await _crystal_bracelet_cover(db)
     await _crystal_set_bracelet_title(db)
     await _kyanite_v23(db)
+    await _crystal_hearts_photo_v24(db)
