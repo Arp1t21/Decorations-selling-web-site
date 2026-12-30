@@ -1,12 +1,13 @@
+import ipaddress
 import time
 from collections import defaultdict, deque
 from datetime import datetime, timedelta, timezone
 from typing import Callable, Optional
 
 import bcrypt
+import jwt
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
-from jose import JWTError, jwt
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -80,7 +81,7 @@ async def _resolve_user_from_token(
     """Decode JWT and load active user if token and version match."""
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-    except JWTError:
+    except jwt.InvalidTokenError:
         return None
 
     subject = payload.get("sub")
@@ -149,20 +150,75 @@ async def get_current_admin(
 def clear_rate_limits() -> None:
     """Clear in-memory rate-limit counters (intended for test isolation)."""
     _rate_limit_buckets.clear()
+    _login_failures.clear()
 
 
 def _extract_client_ip(request: Request) -> str:
-    forwarded_for = request.headers.get("x-forwarded-for")
-    if forwarded_for:
-        first_ip = forwarded_for.split(",")[0].strip()
-        if first_ip:
-            return first_ip
-    real_ip = request.headers.get("x-real-ip")
+    # X-Real-IP выставляет сам Nginx — это настоящий адрес посетителя.
+    real_ip = (request.headers.get("x-real-ip") or "").strip()
     if real_ip:
-        return real_ip.strip()
+        return real_ip
+    # Запасной вариант: последний адрес в цепочке добавлен нашим прокси
+    forwarded_for = (request.headers.get("x-forwarded-for") or "").strip()
+    if forwarded_for:
+        last_ip = forwarded_for.split(",")[-1].strip()
+        if last_ip:
+            return last_ip
     if request.client and request.client.host:
         return request.client.host
     return "unknown"
+
+
+# Если Docker не передал настоящий адрес, все посетители видны под адресом его шлюза.
+# Такой общий адрес не должен упираться в лимит одного человека.
+_DOCKER_NET = ipaddress.ip_network("172.16.0.0/12")
+_SHARED_IP_FACTOR = 10
+
+
+def _limit_for_ip(client_ip: str, max_requests: int) -> int:
+    try:
+        shared = ipaddress.ip_address(client_ip) in _DOCKER_NET
+    except ValueError:
+        shared = False
+    return max_requests * _SHARED_IP_FACTOR if shared else max_requests
+
+
+# Неудачные входы по логину: ограничивает подбор пароля к одному аккаунту с разных адресов
+_LOGIN_FAIL_WINDOW = 15 * 60
+_LOGIN_FAIL_MAX = 30
+_login_failures: dict[str, deque[float]] = defaultdict(deque)
+
+
+def _recent_login_failures(username: str) -> int:
+    bucket = _login_failures.get(username.lower())
+    if not bucket:
+        return 0
+    cutoff = time.monotonic() - _LOGIN_FAIL_WINDOW
+    while bucket and bucket[0] <= cutoff:
+        bucket.popleft()
+    if not bucket:
+        _login_failures.pop(username.lower(), None)
+        return 0
+    return len(bucket)
+
+
+def ensure_login_allowed(username: str) -> None:
+    if _recent_login_failures(username) >= _LOGIN_FAIL_MAX:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Слишком много неудачных попыток входа. Попробуйте через 15 минут.",
+        )
+
+
+def record_login_failure(username: str) -> None:
+    if len(_login_failures) > _MAX_RATE_LIMIT_KEYS:
+        for name in list(_login_failures):
+            _recent_login_failures(name)
+    _login_failures[username.lower()].append(time.monotonic())
+
+
+def reset_login_failures(username: str) -> None:
+    _login_failures.pop(username.lower(), None)
 
 
 def rate_limit(
@@ -182,7 +238,7 @@ def rate_limit(
         while bucket and bucket[0] <= cutoff:
             bucket.popleft()
 
-        if len(bucket) >= max_requests:
+        if len(bucket) >= _limit_for_ip(client_ip, max_requests):
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                 detail="Слишком много попыток. Пожалуйста, подождите немного и попробуйте снова.",

@@ -40,6 +40,11 @@ as_owner() {
 }
 git_() { as_owner git -c safe.directory="$APP_DIR" -C "$APP_DIR" "$@"; }
 
+# Раз в сутки — резервная копия базы. Сбой копии не мешает обновлению сайта.
+if [ -f "$APP_DIR/deploy/backup-db.sh" ]; then
+  bash "$APP_DIR/deploy/backup-db.sh" || log "ВНИМАНИЕ: резервная копия базы не создана"
+fi
+
 git_ fetch --quiet origin "$BRANCH"
 LOCAL="$(git_ rev-parse HEAD)"
 REMOTE="$(git_ rev-parse "origin/$BRANCH")"

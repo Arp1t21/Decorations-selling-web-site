@@ -9,9 +9,12 @@ from sqlalchemy.future import select
 
 from ..auth import (
     build_user_token,
+    ensure_login_allowed,
     get_current_user,
     get_password_hash,
     rate_limit,
+    record_login_failure,
+    reset_login_failures,
     verify_password,
 )
 from ..config import AVATARS_DIR, UPLOAD_ROOT
@@ -22,8 +25,8 @@ from ..schemas import Token, UserLogin, UserProfileUpdate, UserRegister, UserRes
 
 router = APIRouter(prefix="/api/auth", tags=["Аутентификация"])
 
-login_rate_limiter = rate_limit("auth_login", max_requests=15, window_seconds=60)
-register_rate_limiter = rate_limit("auth_register", max_requests=10, window_seconds=60)
+login_rate_limiter = rate_limit("auth_login", max_requests=10, window_seconds=300)
+register_rate_limiter = rate_limit("auth_register", max_requests=5, window_seconds=600)
 
 
 def _delete_old_avatar(avatar_url: Optional[str]) -> None:
@@ -112,10 +115,12 @@ async def login(credentials: UserLogin, db: AsyncSession = Depends(get_db)):
     Авторизация пользователя или администратора.
     Возвращает JWT-токен и данные профиля (включая флаг is_admin).
     """
+    ensure_login_allowed(credentials.username)
     result = await db.execute(select(User).where(User.username == credentials.username))
     user = result.scalars().first()
 
     if not user or not verify_password(credentials.password, user.hashed_password):
+        record_login_failure(credentials.username)
         logger.warning(
             f"Неудачная попытка входа с логином: '{credentials.username}'"
         )
@@ -125,6 +130,7 @@ async def login(credentials: UserLogin, db: AsyncSession = Depends(get_db)):
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+    reset_login_failures(credentials.username)
     access_token = build_user_token(user)
     role_name = "Администратор" if user.is_admin else "Покупатель"
     logger.info(f"{role_name} '{user.username}' успешно вошел в систему")

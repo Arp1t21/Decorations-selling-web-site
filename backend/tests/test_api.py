@@ -19,7 +19,8 @@ os.environ["ADMIN_USERNAME"] = "admin"
 os.environ["ADMIN_PASSWORD"] = "AdminStrongPass123!"
 os.environ["ADMIN_EMAIL"] = "admin@aru-stone.kz"
 
-from backend import auth, config, database, main as main_mod, seed  # noqa: E402
+from sqlalchemy import select  # noqa: E402
+from backend import auth, config, database, main as main_mod, models, seed  # noqa: E402
 from backend.routers import auth as auth_router, products as products_router, upload as upload_router  # noqa: E402
 
 
@@ -264,7 +265,7 @@ class AruStoneApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(json.loads(raw_me)["phone"], "+77015554433")
 
     async def test_login_rate_limiter_blocks_burst(self):
-        for idx in range(15):
+        for idx in range(10):
             status, _, _ = await asgi_request(
                 self.app,
                 "POST",
@@ -282,6 +283,43 @@ class AruStoneApiTests(unittest.IsolatedAsyncioTestCase):
             client_ip="10.20.30.40",
         )
         self.assertEqual(status_blocked, 429)
+
+    async def test_client_ip_comes_from_proxy(self):
+        from starlette.requests import Request
+
+        def ip(headers):
+            raw = [(k.encode(), v.encode()) for k, v in headers.items()]
+            return auth._extract_client_ip(
+                Request({"type": "http", "headers": raw, "client": ("172.18.0.5", 1)})
+            )
+
+        self.assertEqual(ip({"x-forwarded-for": "1.1.1.1, 8.8.8.8", "x-real-ip": "8.8.8.8"}), "8.8.8.8")
+        self.assertEqual(ip({"x-forwarded-for": "1.1.1.1, 8.8.8.8"}), "8.8.8.8")
+        self.assertEqual(ip({}), "172.18.0.5")
+        self.assertEqual(auth._limit_for_ip("172.18.0.1", 10), 100)
+        self.assertEqual(auth._limit_for_ip("8.8.8.8", 10), 10)
+
+    async def test_login_failures_limited_per_account(self):
+        for _ in range(auth._LOGIN_FAIL_MAX):
+            auth.record_login_failure("Admin")
+        body = {"username": "admin", "password": "AdminStrongPass123!"}
+        status, _, _ = await asgi_request(self.app, "POST", "/api/auth/login", json_body=body, client_ip="8.8.4.4")
+        self.assertEqual(status, 429)
+        auth.reset_login_failures("admin")
+        status, _, _ = await asgi_request(self.app, "POST", "/api/auth/login", json_body=body, client_ip="8.8.4.4")
+        self.assertEqual(status, 200)
+
+    async def test_order_creation_is_rate_limited(self):
+        async with database.AsyncSessionLocal() as session:
+            pid = (await session.execute(select(models.Product.id).where(models.Product.in_stock.is_(True)))).scalars().first()
+        body = {"customer_name": "Тест", "customer_phone": "+77010000000", "items": [{"product_id": pid, "quantity": 1}]}
+        codes = []
+        for _ in range(11):
+            status, _, _ = await asgi_request(self.app, "POST", "/api/orders", json_body=body, client_ip="8.8.8.8")
+            codes.append(status)
+        self.assertEqual(codes, [201] * 10 + [429])
+        status, _, _ = await asgi_request(self.app, "POST", "/api/orders", json_body=body, client_ip="9.9.9.9")
+        self.assertEqual(status, 201)
 
     async def test_upload_rejects_svg_and_corrupt_bytes_and_cleans_old_avatar(self):
         admin_session = await self._login("admin", "AdminStrongPass123!")

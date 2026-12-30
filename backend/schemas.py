@@ -263,7 +263,7 @@ class OrderCreate(BaseModel):
     customer_phone: str = Field(..., min_length=7, max_length=50)
     customer_email: Optional[str] = None
     delivery_address: Optional[str] = Field(default=None, max_length=500)
-    items: List[OrderItem] = Field(..., min_length=1)
+    items: List[OrderItem] = Field(..., min_length=1, max_length=50)
     payment_method: str = Field(default="card", max_length=50)
     # Подробности доставки — для письма и уведомления владельцу
     delivery_method: Optional[str] = Field(default=None, max_length=30)

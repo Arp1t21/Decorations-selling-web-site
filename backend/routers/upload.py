@@ -5,7 +5,7 @@ import uuid
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from ..auth import get_current_admin, get_current_user
+from ..auth import get_current_admin, get_current_user, rate_limit
 from ..config import AVATARS_DIR, UPLOAD_DIR
 from ..logger import logger
 from ..models import User
@@ -162,7 +162,11 @@ async def upload_product_photo(
     return FileUploadResponse(url=url_path, filename=filename)
 
 
-@router.post("/avatar", response_model=FileUploadResponse)
+@router.post(
+    "/avatar",
+    response_model=FileUploadResponse,
+    dependencies=[Depends(rate_limit("avatar_upload", max_requests=10, window_seconds=600))],
+)
 async def upload_user_avatar(
     file: UploadFile = File(...),
     current_user: User = Depends(get_current_user),

@@ -14,7 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
-from ..auth import get_current_admin, get_current_user, get_optional_current_user
+from ..auth import get_current_admin, get_current_user, get_optional_current_user, rate_limit
 from .. import notify_settings
 from ..database import get_db
 from ..logger import logger
@@ -29,6 +29,9 @@ from ..schemas import (
 )
 
 router = APIRouter(prefix="/api/orders", tags=["Заказы и оплата"])
+
+# Защита от потока поддельных заказов; обычному покупателю лимит не мешает
+order_rate_limiter = rate_limit("order_create", max_requests=10, window_seconds=600)
 
 
 def _send_telegram_sync(text: str) -> None:
@@ -86,7 +89,12 @@ def _generate_order_number() -> str:
     return f"ARU-{now_str}-{secrets.token_hex(3).upper()}"
 
 
-@router.post("", response_model=PaymentSessionResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=PaymentSessionResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(order_rate_limiter)],
+)
 async def create_order_and_payment_session(
     order_data: OrderCreate,
     current_user: Optional[User] = Depends(get_optional_current_user),
