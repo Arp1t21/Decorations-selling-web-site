@@ -12,7 +12,9 @@ export const STONES = [
   { key: 'аметист', image: 'amethyst', title: 'Аметист', stems: ['аметист'] },
   { key: 'нефрит', image: 'nephrite', title: 'Нефрит', stems: ['нефрит'] },
   { key: 'пренит', image: 'prehnite', title: 'Пренит', stems: ['пренит'] },
-  { key: 'фианит', image: 'zirconia', title: 'Фианит', stems: ['фианит'] },
+  // accentOnly: в составе это обычно мелкая вставка (комплект из агата с фианитами — это агат),
+  // поэтому состав не учитываем: см. hasStone
+  { key: 'фианит', image: 'zirconia', title: 'Фианит', stems: ['фианит'], accentOnly: true },
   { key: 'турквенит', image: 'turquenite', title: 'Турквенит', stems: ['турквенит'] },
   { key: 'кварц', image: 'rose-quartz', title: 'Розовый кварц', stems: ['кварц'] },
   { key: 'хрусталь', image: 'crystal', title: 'Горный хрусталь', stems: ['хрустал'] },
@@ -38,6 +40,13 @@ const stoneText = (p) => normalizeText(p.setOption ? p.name : `${p.name || ''} $
 export const hasStone = (p, key) => {
   const stone = STONES.find((s) => s.key === key);
   if (!stone) return false;
+  if (stone.accentOnly) {
+    // Камень назван в самом изделии («Сотуар из фианита», «Серьги с чёрными фианитами»)
+    // или в комплекте есть изделие, собранное из него
+    const named = (s) => stone.stems.some((st) => normalizeText(s).includes(st));
+    const madeOf = (s) => stone.stems.some((st) => normalizeText(s).includes(`из ${st}`));
+    return named(p.name) || (Array.isArray(p.options) ? p.options : []).some((o) => o.category && madeOf(o.title));
+  }
   const text = stoneText(p);
   return stone.stems.some((st) => text.includes(st));
 };

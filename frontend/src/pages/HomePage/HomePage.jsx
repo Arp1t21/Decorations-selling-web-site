@@ -32,7 +32,7 @@ const HomePage = () => {
   const fresh = newArrivals(products, 8);
   const firstRow = fresh.slice(0, 4);
   const freshIds = new Set(fresh.slice(0, 4).map((p) => p.id));
-  const stones = stonesWithCounts(jewelry);
+  const stones = stonesWithCounts(withSetItems(jewelry));
   const everyItem = withSetItems(products);
   const countIn = (category) => everyItem.filter((p) => p.category === category).length;
   const secondRow = jewelry.filter((p) => !freshIds.has(p.id)).slice(4, 8);

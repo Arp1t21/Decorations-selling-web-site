@@ -10,7 +10,7 @@ import { pluralGoods } from '../../utils/format';
 import StonePicker from '../../components/StonePicker/StonePicker';
 import { STONES, hasStone, normalizeText, stoneFromQuery, stonesWithCounts } from '../../utils/stones';
 import ProductFigure from '../../components/ProductFigure/ProductFigure';
-import { setItemsOf, newArrivals } from '../../utils/useStorefront';
+import { withSetItems, newArrivals } from '../../utils/useStorefront';
 import styles from './CatalogPage.module.css';
 
 const SORTS = [
@@ -177,36 +177,45 @@ const CatalogPage = () => {
     return Array.from(new Set([...collections, ...custom]));
   }, [productsList]);
 
+  // Со всеми изделиями из комплектов: на странице камня серьги из комплекта стоят в «Серьгах» и т.д.
+  const everyProduct = useMemo(() => withSetItems(productsList), [productsList]);
+  const byStone = selectedStones.length > 0;
+
   // Товары текущего раздела и поиска — от них считаются границы цены в фильтре
   const scopedProducts = useMemo(() => {
     let result = productsList;
     const q = searchQuery.trim().toLowerCase();
+    const queryStone = q ? stoneFromQuery(q) : null;
 
     if (categoryQuery === 'НОВИНКИ') {
       result = newArrivals(result);
     } else if (categoryQuery === 'Все') {
+      if (byStone || queryStone) result = everyProduct;
       // Сертификаты показываются только в своём разделе (и находятся через поиск)
       if (!q) result = result.filter((p) => p.category !== 'СЕРТИФИКАТЫ');
     } else {
       // В разделе — свои изделия и изделия из комплектов (колье из комплекта — в «Колье» и т.д.)
-      result = [...result, ...setItemsOf(result)].filter((p) => p.category === categoryQuery);
+      result = everyProduct.filter((p) => p.category === categoryQuery);
     }
 
     if (q) {
       // Название камня ищем по всем его формам («бирюза» найдёт «с бирюзой»), остальное — по тексту
-      const stone = stoneFromQuery(q);
       const nq = normalizeText(q);
       result = result.filter((p) =>
-        stone
-          ? hasStone(p, stone.key)
+        queryStone
+          ? hasStone(p, queryStone.key)
           : normalizeText([p.name, p.material, p.description, p.collection, p.category].filter(Boolean).join(' ')).includes(nq)
       );
     }
     return result;
-  }, [productsList, categoryQuery, searchQuery]);
+  }, [productsList, everyProduct, byStone, categoryQuery, searchQuery]);
 
   // Камни, которые есть в текущем разделе — только их предлагаем в фильтре
-  const availableStones = useMemo(() => stonesWithCounts(scopedProducts), [scopedProducts]);
+  // В «Все украшения» считаем вместе с изделиями из комплектов — столько и покажет страница камня
+  const availableStones = useMemo(
+    () => stonesWithCounts(categoryQuery === 'Все' && !searchQuery ? everyProduct : scopedProducts),
+    [everyProduct, scopedProducts, categoryQuery, searchQuery]
+  );
   const toggleStone = (key) => {
     const next = selectedStones.includes(key) ? selectedStones.filter((k) => k !== key) : [...selectedStones, key];
     setParams({ stone: next.join(',') });
@@ -290,7 +299,7 @@ const CatalogPage = () => {
   // Если выбран камень — только те разделы, где он есть (плюс открытый сейчас).
   const withStone = (list) =>
     selectedStones.length > 0 ? list.filter((p) => selectedStones.some((k) => hasStone(p, k))) : list;
-  const everyItem = withStone([...productsList, ...setItemsOf(productsList)]);
+  const everyItem = withStone(everyProduct);
   const presentCategories = CATEGORY_OPTIONS.filter(
     (c) =>
       c === 'Все' ||
