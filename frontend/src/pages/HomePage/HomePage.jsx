@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import CatalogCard from '../../components/CatalogCard/CatalogCard';
 import ProductFigure from '../../components/ProductFigure/ProductFigure';
+import StonePicker from '../../components/StonePicker/StonePicker';
+import { stonesWithCounts } from '../../utils/stones';
 import { useStorefrontProducts, newArrivals } from '../../utils/useStorefront';
 import aruStoneLogo from '../../assets/aru-stone-logo.svg';
 import styles from './HomePage.module.css';
@@ -17,6 +19,7 @@ const HomePage = () => {
   const fresh = newArrivals(products, 8);
   const firstRow = fresh.slice(0, 4);
   const freshIds = new Set(fresh.slice(0, 4).map((p) => p.id));
+  const stones = stonesWithCounts(jewelry);
   const secondRow = jewelry.filter((p) => !freshIds.has(p.id)).slice(4, 8);
 
   return (
@@ -101,6 +104,19 @@ const HomePage = () => {
                 </div>
               ))}
         </div>
+      </section>
+
+      {/* ── Выбор по камню ── */}
+      <section className={styles.collection} aria-labelledby="stones-title">
+        <header className={styles.sectionHead}>
+          <h2 id="stones-title" className={styles.sectionTitle}>
+            Выберите свой камень
+          </h2>
+          <Link to="/catalog" className="link-line">
+            Все камни
+          </Link>
+        </header>
+        <StonePicker stones={stones} loading={!loaded} layout="wall" />
       </section>
 
       {/* ── Мастерство ── */}

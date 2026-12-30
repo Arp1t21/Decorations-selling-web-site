@@ -5,7 +5,8 @@ import { fetchProducts } from '../../services/api';
 import { categories, collections } from '../../data/products';
 import CatalogCard from '../../components/CatalogCard/CatalogCard';
 import FilterDrawer from './FilterDrawer';
-import { STONES, hasStone, normalizeText, stoneFromQuery } from '../../utils/stones';
+import StonePicker from '../../components/StonePicker/StonePicker';
+import { STONES, hasStone, normalizeText, stoneFromQuery, stonesWithCounts } from '../../utils/stones';
 import ProductFigure from '../../components/ProductFigure/ProductFigure';
 import { setItemsOf, newArrivals } from '../../utils/useStorefront';
 import styles from './CatalogPage.module.css';
@@ -109,7 +110,16 @@ const CatalogPage = () => {
     };
   }, []);
 
+  // Выбран ровно один камень — страница становится его разделом: свой заголовок и описание
+  const activeStone = selectedStones.length === 1 ? STONES.find((s) => s.key === selectedStones[0]) : null;
+
   useEffect(() => {
+    if (activeStone) {
+      document.title = `${activeStone.title}${categoryQuery === 'Все' ? '' : `, ${categoryLabel(categoryQuery).toLowerCase()}`} — украшения ручной работы в Астане | Aru Stone`;
+      return () => {
+        document.title = 'Украшения ручной работы в Астане — Aru Stone';
+      };
+    }
     document.title =
       categoryQuery === 'СЕРТИФИКАТЫ'
         ? 'Подарочные сертификаты на украшения в Астане | Aru Stone'
@@ -117,7 +127,7 @@ const CatalogPage = () => {
     return () => {
       document.title = 'Украшения ручной работы в Астане — Aru Stone';
     };
-  }, [categoryQuery]);
+  }, [categoryQuery, activeStone]);
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 1200);
@@ -202,14 +212,19 @@ const CatalogPage = () => {
   }, [productsList, categoryQuery, searchQuery]);
 
   // Камни, которые есть в текущем разделе — только их предлагаем в фильтре
-  const availableStones = useMemo(
-    () => STONES.filter((st) => scopedProducts.some((p) => hasStone(p, st.key))),
-    [scopedProducts]
-  );
+  const availableStones = useMemo(() => stonesWithCounts(scopedProducts), [scopedProducts]);
   const toggleStone = (key) => {
     const next = selectedStones.includes(key) ? selectedStones.filter((k) => k !== key) : [...selectedStones, key];
     setParams({ stone: next.join(',') });
   };
+  // Кружки выбирают один камень; повторное нажатие или «Все камни» снимает выбор.
+  // Цена сбрасывается: у каждого камня свои границы.
+  const pickStone = (key) =>
+    setParams({
+      stone: key && !(selectedStones.length === 1 && selectedStones[0] === key) ? key : null,
+      price_min: null,
+      price_max: null,
+    });
 
   const priceBounds = useMemo(() => {
     if (scopedProducts.length === 0) return [0, 0];
@@ -267,14 +282,26 @@ const CatalogPage = () => {
     setParams({ q: null });
   };
 
-  const [title, lead] = HEADINGS[categoryQuery] || [
-    categoryLabel(categoryQuery),
-    'Украшения ручной работы. Каждое изделие собрано вручную в Астане.',
-  ];
+  const [title, lead] = activeStone
+    ? [
+        activeStone.title,
+        `${categoryQuery === 'Все' ? 'Все украшения' : categoryLabel(categoryQuery)} с этим камнем, собранные вручную в Астане.`,
+      ]
+    : HEADINGS[categoryQuery] || [
+        categoryLabel(categoryQuery),
+        'Украшения ручной работы. Каждое изделие собрано вручную в Астане.',
+      ];
 
-  // Разделы, в которых есть изделия — только они попадают в навигацию
+  // Разделы, в которых есть изделия — только они попадают в навигацию.
+  // Если выбран камень — только те разделы, где он есть (плюс открытый сейчас).
+  const withStone = (list) =>
+    selectedStones.length > 0 ? list.filter((p) => selectedStones.some((k) => hasStone(p, k))) : list;
+  const everyItem = withStone([...productsList, ...setItemsOf(productsList)]);
   const presentCategories = CATEGORY_OPTIONS.filter(
-    (c) => c === 'Все' || (c === 'НОВИНКИ' && productsList.length > 0) || productsList.some((p) => p.category === c) || setItemsOf(productsList).some((p) => p.category === c)
+    (c) =>
+      c === 'Все' ||
+      (c === categoryQuery && productsList.length > 0) ||
+      (c === 'НОВИНКИ' ? withStone(newArrivals(productsList)).length > 0 : everyItem.some((p) => p.category === c))
   );
 
   // Журнальная раскладка: крупное изделие + четыре рядом, вставка, остальные
@@ -284,7 +311,7 @@ const CatalogPage = () => {
   // Фото во вставке «Мастерство» — из этого же раздела: в «Серьгах» не должно оказаться колье.
   // Берём второй снимок изделия (первый уже стоит в карточке); изделия из комплектов пропускаем.
   const interludeImage = (() => {
-    if (categoryQuery === 'Все') return INTERLUDE_IMAGE;
+    if (categoryQuery === 'Все' && selectedStones.length === 0) return INTERLUDE_IMAGE;
     const pick = filteredProducts.find((p) => !p.setOption && Array.isArray(p.images) && p.images.length > 1);
     return pick ? pick.images[1] : null;
   })();
@@ -313,6 +340,15 @@ const CatalogPage = () => {
           </nav>
         )}
       </header>
+
+      {categoryQuery !== 'СЕРТИФИКАТЫ' && (
+        <StonePicker
+          stones={availableStones}
+          loading={loading}
+          selected={selectedStones}
+          onPick={pickStone}
+        />
+      )}
 
       <div className={styles.toolbarWrap}>
         <div className={styles.toolbar}>
@@ -405,26 +441,6 @@ const CatalogPage = () => {
             <button type="button" className={styles.searchClose} onClick={closeSearch} aria-label="Закрыть поиск">
               <X size={18} strokeWidth={1.5} />
             </button>
-          </div>
-        )}
-
-        {/* Быстрый выбор камня: под поиском или когда камень уже выбран */}
-        {(searchOpen || selectedStones.length > 0) && availableStones.length > 0 && (
-          <div className={styles.stoneRow} role="group" aria-label="Камень">
-            <span className={styles.stoneLabel}>Камень</span>
-            <div className={styles.stoneChips}>
-              {availableStones.map((st) => (
-                <button
-                  key={st.key}
-                  type="button"
-                  className={`${styles.stoneChip} ${selectedStones.includes(st.key) ? styles.stoneChipOn : ''}`}
-                  aria-pressed={selectedStones.includes(st.key)}
-                  onClick={() => toggleStone(st.key)}
-                >
-                  {st.title}
-                </button>
-              ))}
-            </div>
           </div>
         )}
       </div>

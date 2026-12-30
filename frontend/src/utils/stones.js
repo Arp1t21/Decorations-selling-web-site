@@ -1,31 +1,31 @@
 // Камни для поиска и фильтра каталога. У каждого — основа слова, чтобы находились все формы
 // («бирюза», «с бирюзой», «бирюзовый»). Буква «ё» приравнивается к «е».
 export const STONES = [
-  { key: 'жемчуг', title: 'Жемчуг', stems: ['жемчуг'] },
-  { key: 'гранат', title: 'Гранат', stems: ['гранат'] },
-  { key: 'бирюза', title: 'Бирюза', stems: ['бирюз'] },
-  { key: 'шпинель', title: 'Чёрная шпинель', stems: ['шпинел'] },
-  { key: 'коралл', title: 'Коралл', stems: ['коралл'] },
-  { key: 'танзанит', title: 'Танзанит', stems: ['танзанит'] },
-  { key: 'малахит', title: 'Малахит', stems: ['малахит'] },
-  { key: 'агат', title: 'Агат', stems: ['агат'] },
-  { key: 'аметист', title: 'Аметист', stems: ['аметист'] },
-  { key: 'нефрит', title: 'Нефрит', stems: ['нефрит'] },
-  { key: 'пренит', title: 'Пренит', stems: ['пренит'] },
-  { key: 'фианит', title: 'Фианит', stems: ['фианит'] },
-  { key: 'турквенит', title: 'Турквенит', stems: ['турквенит'] },
-  { key: 'кварц', title: 'Розовый кварц', stems: ['кварц'] },
-  { key: 'хрусталь', title: 'Горный хрусталь', stems: ['хрустал'] },
-  { key: 'изумруд', title: 'Изумруд', stems: ['изумруд'] },
-  { key: 'халцедон', title: 'Халцедон', stems: ['халцедон'] },
-  { key: 'авантюрин', title: 'Авантюрин', stems: ['авантюрин'] },
-  { key: 'лазурит', title: 'Лазурит', stems: ['лазурит'] },
-  { key: 'гематит', title: 'Гематит', stems: ['гематит'] },
-  { key: 'цитрин', title: 'Цитрин', stems: ['цитрин'] },
-  { key: 'циркон', title: 'Циркон', stems: ['циркон'] },
-  { key: 'сапфир', title: 'Сапфир', stems: ['сапфир'] },
-  { key: 'турмалин', title: 'Турмалин', stems: ['турмалин'] },
-  { key: 'рубин', title: 'Рубин', stems: ['рубин'] },
+  { key: 'жемчуг', image: 'pearl', title: 'Жемчуг', stems: ['жемчуг'] },
+  { key: 'гранат', image: 'garnet', title: 'Гранат', stems: ['гранат'] },
+  { key: 'бирюза', image: 'turquoise', title: 'Бирюза', stems: ['бирюз'] },
+  { key: 'шпинель', image: 'spinel', title: 'Чёрная шпинель', stems: ['шпинел'] },
+  { key: 'коралл', image: 'coral', title: 'Коралл', stems: ['коралл'] },
+  { key: 'танзанит', image: 'tanzanite', title: 'Танзанит', stems: ['танзанит'] },
+  { key: 'малахит', image: 'malachite', title: 'Малахит', stems: ['малахит'] },
+  { key: 'агат', image: 'agate', title: 'Агат', stems: ['агат'] },
+  { key: 'аметист', image: 'amethyst', title: 'Аметист', stems: ['аметист'] },
+  { key: 'нефрит', image: 'nephrite', title: 'Нефрит', stems: ['нефрит'] },
+  { key: 'пренит', image: 'prehnite', title: 'Пренит', stems: ['пренит'] },
+  { key: 'фианит', image: 'zirconia', title: 'Фианит', stems: ['фианит'] },
+  { key: 'турквенит', image: 'turquenite', title: 'Турквенит', stems: ['турквенит'] },
+  { key: 'кварц', image: 'rose-quartz', title: 'Розовый кварц', stems: ['кварц'] },
+  { key: 'хрусталь', image: 'crystal', title: 'Горный хрусталь', stems: ['хрустал'] },
+  { key: 'изумруд', image: 'emerald', title: 'Изумруд', stems: ['изумруд'] },
+  { key: 'халцедон', image: 'chalcedony', title: 'Халцедон', stems: ['халцедон'] },
+  { key: 'авантюрин', image: 'aventurine', title: 'Авантюрин', stems: ['авантюрин'] },
+  { key: 'лазурит', image: 'lapis', title: 'Лазурит', stems: ['лазурит'] },
+  { key: 'гематит', image: 'hematite', title: 'Гематит', stems: ['гематит'] },
+  { key: 'цитрин', image: 'citrine', title: 'Цитрин', stems: ['цитрин'] },
+  { key: 'циркон', image: 'zircon', title: 'Циркон', stems: ['циркон'] },
+  { key: 'сапфир', image: 'sapphire', title: 'Сапфир', stems: ['сапфир'] },
+  { key: 'турмалин', image: 'tourmaline', title: 'Турмалин', stems: ['турмалин'] },
+  { key: 'рубин', image: 'ruby', title: 'Рубин', stems: ['рубин'] },
 ];
 
 export const normalizeText = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е');
@@ -40,6 +40,15 @@ export const hasStone = (p, key) => {
   const text = stoneText(p);
   return stone.stems.some((st) => text.includes(st));
 };
+
+// Крупный план камня для кружка выбора (снят с собственных украшений магазина)
+export const stoneImage = (stone) => `/products/stones/${stone.image}.jpg`;
+
+// Камни, которые есть среди изделий, и сколько изделий с каждым; сначала те, где выбор больше
+export const stonesWithCounts = (products) =>
+  STONES.map((st) => ({ ...st, count: products.filter((p) => hasStone(p, st.key)).length }))
+    .filter((st) => st.count > 0)
+    .sort((a, b) => b.count - a.count);
 
 // Камень, который человек ввёл в поиск («бирюза», «черная шпинель», «хрусталь»…)
 export const stoneFromQuery = (q) => {
