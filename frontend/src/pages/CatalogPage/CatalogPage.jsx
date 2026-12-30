@@ -305,9 +305,19 @@ const CatalogPage = () => {
       (c === 'НОВИНКИ' ? withStone(newArrivals(productsList)).length > 0 : everyItem.some((p) => p.category === c))
   );
 
+  // Там, где изделия разных видов идут вместе («Все», «Новинки», страница камня), они разложены
+  // по видам: колье отдельно, сотуары отдельно и т.д. При сортировке по цене и в поиске — общий список.
+  const grouped =
+    !loading && !searchQuery && sortOrder === 'default' && (categoryQuery === 'Все' || categoryQuery === 'НОВИНКИ');
+  const groups = grouped
+    ? [...categories, ...new Set(filteredProducts.map((p) => p.category).filter((c) => !categories.includes(c)))]
+        .map((cat) => ({ cat, items: filteredProducts.filter((p) => p.category === cat) }))
+        .filter((g) => g.items.length > 0)
+    : [];
+
   // Журнальная раскладка: крупное изделие + четыре рядом, вставка, остальные
   const editorial =
-    !loading && !searchQuery && categoryQuery !== 'СЕРТИФИКАТЫ' && filteredProducts.length >= 5;
+    !loading && !grouped && !searchQuery && categoryQuery !== 'СЕРТИФИКАТЫ' && filteredProducts.length >= 5;
   const spread = editorial ? filteredProducts.slice(0, 5) : [];
   // Фото во вставке «Мастерство» — из этого же раздела: в «Серьгах» не должно оказаться колье.
   // Берём второй снимок изделия (первый уже стоит в карточке); изделия из комплектов пропускаем.
@@ -456,6 +466,28 @@ const CatalogPage = () => {
             </div>
           ))}
         </div>
+      ) : grouped && groups.length > 0 ? (
+        groups.map(({ cat, items }) => (
+          <section key={cat} className={styles.group} aria-labelledby={`group-${cat}`}>
+            <header className={styles.groupHead}>
+              <h2 id={`group-${cat}`} className={styles.groupTitle}>
+                {categoryLabel(cat)}
+              </h2>
+              {categoryQuery === 'Все' && (
+                <button type="button" className={styles.groupLink} onClick={() => pickCategory(cat)}>
+                  Весь раздел
+                </button>
+              )}
+            </header>
+            <div className={`${styles.grid} ${styles.groupGrid}`}>
+              {items.map((product, i) => (
+                <div key={product.listKey || product.id} data-reveal style={{ '--reveal-delay': `${(i % 4) * 70}ms` }}>
+                  <CatalogCard product={product} />
+                </div>
+              ))}
+            </div>
+          </section>
+        ))
       ) : filteredProducts.length > 0 ? (
         <>
           {editorial && (

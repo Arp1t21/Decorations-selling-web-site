@@ -2510,6 +2510,46 @@ async def _prehnite_price_v21(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
 
+# Правки владельца от 30.12.2026 по карточкам разделов: четыре нити одного комплекта — одна карточка
+# в «Колье», а из двух карточек с одинаковым фото остаётся одна. Купить каждое изделие отдельно
+# по-прежнему можно на странице комплекта.
+_OWNER_V22_MARKER = UPLOAD_ROOT / ".owner_v22_done"
+_ONE_CARD_V22 = {
+    "Комплект из гематита и малахита с цепью и кольцом": (
+        {"Колье из малахита", "Колье из гематита, гранёное", "Колье из гематита, кубики", "Цепь"},
+        {"label": "Комплект", "category": "КОЛЬЕ", "title": "Колье из малахита и гематита с цепью"},
+    ),
+    "Многослойный комплект в оттенках зелёного с кианитом, изумрудами, пренитом и нефритом": (
+        {"Колье из фианита с нефритом"}, None,
+    ),
+    "Комплект из изумруда и аметиста": ({"Колье из аметиста"}, None),
+    "Комплект из розового кварца и горного хрусталя": ({"Колье из горного хрусталя"}, None),
+}
+
+
+async def _owner_v22(db: AsyncSession) -> None:
+    if _OWNER_V22_MARKER.exists():
+        return
+    for name, (hide, show) in _ONE_CARD_V22.items():
+        product = (await db.execute(select(Product).where(Product.name == name))).scalars().first()
+        if product is None:
+            continue
+        opts = []
+        for o in product.options:
+            if o["label"] in hide:
+                o = {k: v for k, v in o.items() if k not in ("category", "title", "card")}
+            elif show and o["label"] == show["label"]:
+                o = dict(o, category=show["category"], title=show["title"])
+            opts.append(o)
+        product.options = opts
+    await db.commit()
+    try:
+        _OWNER_V22_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _OWNER_V22_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 _URL_REPLACEMENTS = {
     "https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop",
     "https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop",
@@ -2645,3 +2685,4 @@ async def seed_data(db: AsyncSession):
     await _agate_photos_v19(db)
     await _add_new_v20(db)
     await _prehnite_price_v21(db)
+    await _owner_v22(db)

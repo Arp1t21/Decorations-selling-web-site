@@ -61,15 +61,24 @@ export const productSrcSet = (src) => {
 
 // Изделия из комплектов: каждое (колье, серьги, подвеска…) показывается ещё и в своём разделе.
 // Карточка ведёт на страницу комплекта с уже выбранным изделием (?option=…).
+// Если раздел указан у самого «Комплекта», это одна общая карточка на несколько его изделий:
+// цена — «от» самого недорогого из них (своих карточек у них нет).
+const sharedPrice = (options) => {
+  const prices = options.filter((o) => o.label !== 'Комплект' && !o.category && !o.set_only).map((o) => Number(o.price));
+  return prices.length > 0 ? Math.min(...prices) : null;
+};
+
 export const setItemsOf = (products) =>
   (products || []).flatMap((p) =>
     (Array.isArray(p.options) ? p.options : [])
       .filter((o) => o.category && o.title)
-      .map((o) => ({
+      .map((o) => ({ o, from: o.label === 'Комплект' ? sharedPrice(p.options) : null }))
+      .map(({ o, from }) => ({
         ...p,
         name: o.title,
         // изделие, которое продаётся только в комплекте, показывает цену всего комплекта
-        price: o.set_only ? p.price : o.price,
+        price: o.set_only ? p.price : from ?? o.price,
+        priceFrom: from !== null,
         setOnly: Boolean(o.set_only),
         old_price: null,
         discount_percent: null,

@@ -31,7 +31,8 @@ function CatalogCard({ product, variant }) {
   const isOutOfStock = product.in_stock === false;
   const hasDiscount = Boolean(product.old_price && product.old_price > product.price);
   const fav = isFavorite(product.id);
-  const url = product.setOption
+  // общая карточка на несколько изделий комплекта ведёт на сам комплект
+  const url = product.setOption && !product.priceFrom
     ? `/product/${product.id}?option=${encodeURIComponent(product.setOption)}`
     : `/product/${product.id}`;
 

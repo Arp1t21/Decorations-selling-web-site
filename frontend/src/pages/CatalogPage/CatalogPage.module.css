@@ -394,6 +394,53 @@
   transform: scale(0.97);
 }
 
+/* ── Разделы внутри общего списка ───────────────── */
+
+.group {
+  padding-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.group:last-of-type {
+  padding-bottom: var(--section-y);
+}
+
+.groupHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.groupTitle {
+  font-family: var(--font-serif);
+  font-size: clamp(2.1rem, 4vw, 3.2rem);
+  font-weight: 300;
+  line-height: 1.1;
+}
+
+.groupLink {
+  flex: none;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  color: var(--espresso);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+}
+
+.group .groupGrid {
+  padding-top: clamp(1rem, 2vw, 1.75rem);
+  padding-bottom: 0;
+}
+
 /* ── Кнопка «Наверх» ───────────────────────────── */
 
 .toTop {

@@ -212,7 +212,7 @@ const ProductPage = () => {
     : product?.price;
   const priceFrom = selectedOptions.some((o) => o.price_from);
   const singleTitled =
-    selectedOptions.length === 1 && selectedOptions[0].title ? selectedOptions[0] : null;
+    selectedOptions.length === 1 && selectedOptions[0].title && selectedOptions[0].label !== 'Комплект' ? selectedOptions[0] : null;
   const focusOption = allOptions.find((o) => o.label === focusLabel) || null;
   const focusSetOnly = focusOption && focusOption.set_only ? focusOption : null;
 
