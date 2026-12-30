@@ -2595,6 +2595,31 @@ async def _crystal_set_bracelet_title(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
 
+# Правка владельца от 30.12.2026: в зелёном многослойном комплекте кианит, а не фианит
+_KYANITE_V23_MARKER = UPLOAD_ROOT / ".kyanite_v23_done"
+
+
+async def _kyanite_v23(db: AsyncSession) -> None:
+    if _KYANITE_V23_MARKER.exists():
+        return
+    product = (
+        await db.execute(select(Product).where(
+            Product.name == "Многослойный комплект в оттенках зелёного с кианитом, изумрудами, пренитом и нефритом"
+        ))
+    ).scalars().first()
+    if product is not None:
+        product.options = [
+            {k: v.replace("фианита", "кианита") if k in ("label", "title") and v else v for k, v in o.items()}
+            for o in product.options
+        ]
+    await db.commit()
+    try:
+        _KYANITE_V23_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _KYANITE_V23_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 _URL_REPLACEMENTS = {
     "https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop",
     "https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop",
@@ -2733,3 +2758,4 @@ async def seed_data(db: AsyncSession):
     await _owner_v22(db)
     await _crystal_bracelet_cover(db)
     await _crystal_set_bracelet_title(db)
+    await _kyanite_v23(db)

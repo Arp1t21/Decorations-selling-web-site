@@ -1,7 +1,7 @@
 // Камни для поиска и фильтра каталога. У каждого — основа слова, чтобы находились все формы
 // («бирюза», «с бирюзой», «бирюзовый»). Буква «ё» приравнивается к «е».
 export const STONES = [
-  { key: 'жемчуг', image: 'pearl', title: 'Жемчуг', stems: ['жемчуг'] },
+  { key: 'жемчуг', image: 'pearl', title: 'Жемчуг', stems: ['жемчуг', 'жемчуж'] },
   { key: 'гранат', image: 'garnet', title: 'Гранат', stems: ['гранат'] },
   { key: 'бирюза', image: 'turquoise', title: 'Бирюза', stems: ['бирюз'] },
   { key: 'шпинель', image: 'spinel', title: 'Чёрная шпинель', stems: ['шпинел'] },
@@ -12,9 +12,7 @@ export const STONES = [
   { key: 'аметист', image: 'amethyst', title: 'Аметист', stems: ['аметист'] },
   { key: 'нефрит', image: 'nephrite', title: 'Нефрит', stems: ['нефрит'] },
   { key: 'пренит', image: 'prehnite', title: 'Пренит', stems: ['пренит'] },
-  // accentOnly: в составе это обычно мелкая вставка (комплект из агата с фианитами — это агат),
-  // поэтому состав не учитываем: см. hasStone
-  { key: 'фианит', image: 'zirconia', title: 'Фианит', stems: ['фианит'], accentOnly: true },
+  { key: 'кианит', image: 'kyanite', title: 'Кианит', stems: ['кианит'] },
   { key: 'турквенит', image: 'turquenite', title: 'Турквенит', stems: ['турквенит'] },
   { key: 'кварц', image: 'rose-quartz', title: 'Розовый кварц', stems: ['кварц'] },
   { key: 'хрусталь', image: 'crystal', title: 'Горный хрусталь', stems: ['хрустал'] },
@@ -33,21 +31,13 @@ export const STONES = [
 
 export const normalizeText = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е');
 
-// Текст, по которому определяем камни изделия. У изделия из комплекта состав общий на весь
-// комплект, поэтому смотрим только на его собственное название.
-const stoneText = (p) => normalizeText(p.setOption ? p.name : `${p.name || ''} ${p.material || ''}`);
-
+// Камень определяем только по названию изделия. Состав не учитываем: в нём перечислены и мелкие
+// вставки, и камни соседних изделий комплекта — из-за этого в «Бирюзу» попадал комплект с малахитом,
+// а в «Горный хрусталь» — изумруд с аметистом.
 export const hasStone = (p, key) => {
   const stone = STONES.find((s) => s.key === key);
   if (!stone) return false;
-  if (stone.accentOnly) {
-    // Камень назван в самом изделии («Сотуар из фианита», «Серьги с чёрными фианитами»)
-    // или в комплекте есть изделие, собранное из него
-    const named = (s) => stone.stems.some((st) => normalizeText(s).includes(st));
-    const madeOf = (s) => stone.stems.some((st) => normalizeText(s).includes(`из ${st}`));
-    return named(p.name) || (Array.isArray(p.options) ? p.options : []).some((o) => o.category && madeOf(o.title));
-  }
-  const text = stoneText(p);
+  const text = normalizeText(p.name);
   return stone.stems.some((st) => text.includes(st));
 };
 
