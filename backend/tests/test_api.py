@@ -151,6 +151,7 @@ class AruStoneApiTests(unittest.IsolatedAsyncioTestCase):
         await database.init_db()
         async with database.AsyncSessionLocal() as session:
             await seed.seed_data(session)
+            await auth.load_signing_key(session)
 
     async def _login(self, username: str, password: str, client_ip: str = "127.0.0.2") -> dict:
         status, _, raw = await asgi_request(
@@ -283,6 +284,22 @@ class AruStoneApiTests(unittest.IsolatedAsyncioTestCase):
             client_ip="10.20.30.40",
         )
         self.assertEqual(status_blocked, 429)
+
+    async def test_signing_key_is_unique_and_persistent(self):
+        import jwt
+
+        session = await self._login("admin", "AdminStrongPass123!")
+        token = session["access_token"]
+        with self.assertRaises(jwt.InvalidSignatureError):
+            jwt.decode(token, config.SECRET_KEY, algorithms=[config.ALGORITHM])
+        first = auth._get_signing_key()
+        async with database.AsyncSessionLocal() as db:
+            await auth.load_signing_key(db)  # как после перезапуска сервера
+        self.assertEqual(auth._get_signing_key(), first)
+        status, _, _ = await asgi_request(
+            self.app, "GET", "/api/auth/me", headers={"Authorization": f"Bearer {token}"}
+        )
+        self.assertEqual(status, 200)
 
     async def test_client_ip_comes_from_proxy(self):
         from starlette.requests import Request

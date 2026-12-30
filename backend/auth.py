@@ -1,4 +1,7 @@
+import hashlib
+import hmac
 import ipaddress
+import secrets
 import time
 from collections import defaultdict, deque
 from datetime import datetime, timedelta, timezone
@@ -9,17 +12,44 @@ import jwt
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .config import ACCESS_TOKEN_EXPIRE_MINUTES, ALGORITHM, SECRET_KEY
 from .database import get_db
-from .models import User
+from .models import AppSetting, User
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 optional_oauth2_scheme = OAuth2PasswordBearer(
     tokenUrl="/api/auth/login",
     auto_error=False,
 )
+
+# Ключ подписи входа: SECRET_KEY из .env смешивается со случайной частью, которую сервер
+# создаёт сам и хранит только в своей базе. Знание одного SECRET_KEY доступа не даёт.
+_JWT_SALT_KEY = "jwt_signing_salt"
+_signing_key = ""
+
+
+def _get_signing_key() -> str:
+    if not _signing_key:
+        raise RuntimeError("Ключ подписи не загружен")
+    return _signing_key
+
+
+async def load_signing_key(db: AsyncSession) -> None:
+    """Загружает случайную часть ключа из базы; при первом запуске создаёт её."""
+    global _signing_key
+    row = await db.get(AppSetting, _JWT_SALT_KEY)
+    if row is None or not row.value:
+        db.add(AppSetting(key=_JWT_SALT_KEY, value=secrets.token_hex(32)))
+        try:
+            await db.commit()
+        except IntegrityError:  # ключ одновременно создал другой процесс
+            await db.rollback()
+        row = await db.get(AppSetting, _JWT_SALT_KEY, populate_existing=True)
+    _signing_key = hmac.new(SECRET_KEY.encode(), row.value.encode(), hashlib.sha256).hexdigest()
+
 
 # Sliding-window rate limit buckets keyed by (scope, client_ip)
 _rate_limit_buckets: dict[tuple[str, str], deque[float]] = defaultdict(deque)
@@ -61,7 +91,7 @@ def create_access_token(
         else timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     )
     to_encode.update({"exp": expire})
-    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    return jwt.encode(to_encode, _get_signing_key(), algorithm=ALGORITHM)
 
 
 def build_user_token(user: User) -> str:
@@ -80,7 +110,7 @@ async def _resolve_user_from_token(
 ) -> Optional[User]:
     """Decode JWT and load active user if token and version match."""
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(token, _get_signing_key(), algorithms=[ALGORITHM])
     except jwt.InvalidTokenError:
         return None
 

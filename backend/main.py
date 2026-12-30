@@ -9,6 +9,7 @@ from .config import BASE_DIR, DEFAULT_SECRET_KEY, ENV, SECRET_KEY, UPLOAD_DIR
 from . import database
 from .seed import seed_data
 from . import notify_settings
+from .auth import load_signing_key
 from .logger import logger
 from .routers import auth, products, upload, orders, payments, settings, og
 
@@ -27,6 +28,7 @@ async def lifespan(app: FastAPI):
     async with database.AsyncSessionLocal() as session:
         await seed_data(session)
         await notify_settings.load(session)
+        await load_signing_key(session)
 
     yield
 
