@@ -2642,6 +2642,45 @@ async def _crystal_hearts_photo_v24(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
 
+# Два колье от владельца (30.12.2026, IMG_5215–5217 и IMG_5321–5325), цена обоих — 150 000 ₸
+_NEW_V25_MARKER = UPLOAD_ROOT / ".new_products_v25_done"
+_NEW_V25 = [
+    {
+        "name": "Двухрядное колье из разноцветных бусин",
+        "price": 150000,
+        "description": "Две нити гладких и гранёных бусин: прозрачные, медовые, персиковые и зелёные оттенки в одной тёплой гамме. Можно носить как самостоятельный акцент. По серьгам-кольцам с фото уточните при заказе.",
+        "images": ["/products/two-strand-mix-necklace-1.jpg", "/products/two-strand-mix-necklace-2.jpg", "/products/two-strand-mix-necklace-3.jpg"],
+    },
+    {
+        "name": "Колье с красным сердцем",
+        "price": 150000,
+        "description": "Крупный красный камень в форме сердца в сверкающей окантовке из мелких камней, на тонкой цепочке.",
+        "images": ["/products/red-heart-necklace-1.jpg", "/products/red-heart-necklace-2.jpg", "/products/red-heart-necklace-3.jpg"],
+    },
+]
+
+
+async def _add_new_v25(db: AsyncSession) -> None:
+    if _NEW_V25_MARKER.exists():
+        return
+    for data in _NEW_V25:
+        if (await db.execute(select(Product.id).where(Product.name == data["name"]))).first() is not None:
+            continue
+        product = Product(
+            name=data["name"], price=data["price"], category="КОЛЬЕ", collection="БАЗОВАЯ",
+            description=data["description"], image=data["images"][0], in_stock=True,
+        )
+        product.images = data["images"]
+        db.add(product)
+        await db.flush()
+    await db.commit()
+    try:
+        _NEW_V25_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _NEW_V25_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 _URL_REPLACEMENTS = {
     "https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop",
     "https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop",
@@ -2782,3 +2821,4 @@ async def seed_data(db: AsyncSession):
     await _crystal_set_bracelet_title(db)
     await _kyanite_v23(db)
     await _crystal_hearts_photo_v24(db)
+    await _add_new_v25(db)

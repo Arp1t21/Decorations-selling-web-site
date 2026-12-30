@@ -9,12 +9,14 @@ import FilterDrawer from './FilterDrawer';
 import { pluralGoods } from '../../utils/format';
 import StonePicker from '../../components/StonePicker/StonePicker';
 import { STONES, hasStone, mentionsStone, normalizeText, stoneFromQuery, stonesWithCounts } from '../../utils/stones';
+import { inHarmony } from '../../utils/order';
 import ProductFigure from '../../components/ProductFigure/ProductFigure';
 import { withSetItems, newArrivals } from '../../utils/useStorefront';
 import styles from './CatalogPage.module.css';
 
 const SORTS = [
-  { value: 'default', label: 'Сначала новые' },
+  { value: 'default', label: 'По стилю' },
+  { value: 'new', label: 'Сначала новые' },
   { value: 'price_asc', label: 'Сначала недорогие' },
   { value: 'price_desc', label: 'Сначала дорогие' },
 ];
@@ -262,6 +264,10 @@ const CatalogPage = () => {
     } else if (categoryQuery === 'СЕРТИФИКАТЫ') {
       // Сертификаты по умолчанию идут по возрастанию номинала: 25 000 → 200 000
       result = [...result].sort((a, b) => a.price - b.price);
+    } else if (sortOrder === 'default') {
+      result = inHarmony(result);
+    } else if (sortOrder === 'new') {
+      result = [...result].sort((a, b) => b.id - a.id);
     }
     return result;
   }, [scopedProducts, selectedCollections, selectedStones, priceMin, priceMax, inStockOnly, sortOrder, categoryQuery]);
