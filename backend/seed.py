@@ -2224,7 +2224,7 @@ _NEW_V20 = [
         "category": "БРАСЛЕТЫ",
         "material": "Горный хрусталь, жемчуг",
         "description": "Лёгкий браслет из гранёных прозрачных бусин с мягким переливом. Есть варианты с жемчужинами и с крупным гранёным кристаллом — красиво носить по одному или по несколько сразу. Цена за один браслет; понравившийся вариант укажите в комментарии к заказу.",
-        "images": ["/products/crystal-bracelet-1.jpg", "/products/crystal-bracelet-2.jpg", "/products/crystal-bracelet-3.jpg", "/products/crystal-bracelet-4.jpg"],
+        "images": ["/products/crystal-bracelet-4.jpg", "/products/crystal-bracelet-1.jpg", "/products/crystal-bracelet-2.jpg", "/products/crystal-bracelet-3.jpg"],
     },
     {
         "name": "Браслет из лазурита",
@@ -2550,6 +2550,27 @@ async def _owner_v22(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
 
+# Правка владельца от 30.12.2026: главное фото браслета из горного хрусталя — где браслеты вместе, стопкой
+_CRYSTAL_BRACELET_COVER_MARKER = UPLOAD_ROOT / ".crystal_bracelet_cover_v1_done"
+_CRYSTAL_BRACELET_COVER = "/products/crystal-bracelet-4.jpg"
+
+
+async def _crystal_bracelet_cover(db: AsyncSession) -> None:
+    if _CRYSTAL_BRACELET_COVER_MARKER.exists():
+        return
+    product = (
+        await db.execute(select(Product).where(Product.name == "Браслет из горного хрусталя"))
+    ).scalars().first()
+    if product is not None:
+        product.images = [_CRYSTAL_BRACELET_COVER] + [u for u in product.images if u != _CRYSTAL_BRACELET_COVER]
+    await db.commit()
+    try:
+        _CRYSTAL_BRACELET_COVER_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _CRYSTAL_BRACELET_COVER_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 _URL_REPLACEMENTS = {
     "https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop",
     "https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop",
@@ -2686,3 +2707,4 @@ async def seed_data(db: AsyncSession):
     await _add_new_v20(db)
     await _prehnite_price_v21(db)
     await _owner_v22(db)
+    await _crystal_bracelet_cover(db)
