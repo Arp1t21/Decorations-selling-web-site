@@ -2743,6 +2743,45 @@ async def _amethyst_set_v27(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
 
+# Правки владельца от 30.12.2026 (вечер): рубин-сердце 950 000, двухрядное колье 95 000, колье-сердца —
+# отдельный раздел, бирюзовый комплект продаётся и по отдельности
+_OWNER_V28_MARKER = UPLOAD_ROOT / ".owner_v28_done"
+
+
+async def _owner_v28(db: AsyncSession) -> None:
+    if _OWNER_V28_MARKER.exists():
+        return
+    by_name = {p.name: p for p in (await db.execute(select(Product))).scalars().all()}
+    ruby = by_name.get("Колье с красным сердцем")
+    if ruby is not None:
+        ruby.name = "Колье с рубином-сердцем"
+        ruby.price = 950000
+        ruby.material = "Рубин"
+        ruby.description = "Крупный рубин в форме сердца в сверкающей окантовке из мелких камней, на тонкой цепочке."
+    for product in (ruby, by_name.get("Колье с гранатом-сердцем"), by_name.get("Колье с аметистом-сердцем")):
+        if product is not None:
+            product.category = "КОЛЬЕ-СЕРДЦА"
+    two_strand = by_name.get("Двухрядное колье из разноцветных бусин")
+    if two_strand is not None:
+        two_strand.price = 95000
+    turquoise = by_name.get("Комплект с бирюзой: колье и серьги")
+    if turquoise is not None:
+        turquoise.price = 480000
+        turquoise.options = [
+            {"label": "Комплект", "price": 480000, "image": "/products/turquoise-set-1.jpg"},
+            {"label": "Колье с подвеской", "price": 280000, "image": "/products/turquoise-set-1.jpg",
+             "category": "КОЛЬЕ", "title": "Трёхъярусное колье из бирюзы с кистью"},
+            {"label": "Серьги", "price": 200000, "image": "/products/turquoise-set-2.jpg",
+             "category": "СЕРЬГИ", "title": "Серьги-кисти из бирюзы"},
+        ]
+    await db.commit()
+    try:
+        _OWNER_V28_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _OWNER_V28_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 _URL_REPLACEMENTS = {
     "https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop",
     "https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop",
@@ -2886,3 +2925,4 @@ async def seed_data(db: AsyncSession):
     await _add_new_v25(db)
     await _zirconia_v26(db)
     await _amethyst_set_v27(db)
+    await _owner_v28(db)

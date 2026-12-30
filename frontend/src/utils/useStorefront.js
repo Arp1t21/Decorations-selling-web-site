@@ -116,7 +116,7 @@ const stonesOf = (p) => {
   return STONES.filter((s) => text.includes(s));
 };
 
-const GROUPS = { КОЛЬЕ: 'neck', СОТУАРЫ: 'neck', ПОДВЕСКИ: 'neck' };
+const GROUPS = { КОЛЬЕ: 'neck', 'КОЛЬЕ-СЕРДЦА': 'neck', СОТУАРЫ: 'neck', ПОДВЕСКИ: 'neck' };
 const groupOf = (cat) => GROUPS[cat] || cat;
 
 export const wearWith = (product, products, limit = 4) => {
