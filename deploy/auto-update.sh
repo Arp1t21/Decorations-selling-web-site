@@ -77,6 +77,9 @@ if [ "$USE_DOCKER" = 1 ]; then
     else
       docker-compose up -d --build
     fi
+    # Старые сборки больше не нужны — освобождаем место на диске
+    docker image prune -f >/dev/null 2>&1 || true
+    docker builder prune -f --filter until=168h >/dev/null 2>&1 || true
   fi
 else
   if [ "$FRONT_CHANGED" = 1 ]; then

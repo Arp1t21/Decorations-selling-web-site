@@ -2215,6 +2215,281 @@ async def _update_product_details(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку обновления описаний: {exc}")
 
 
+# Новые изделия от владельца (30.12.2026, IMG_5194–5391): 31 украшение с ценами владельца.
+_NEW_V20_MARKER = UPLOAD_ROOT / ".new_products_v20_done"
+_NEW_V20 = [
+    {
+        "name": "Браслет из горного хрусталя",
+        "price": 36000,
+        "category": "БРАСЛЕТЫ",
+        "material": "Горный хрусталь, жемчуг",
+        "description": "Лёгкий браслет из гранёных прозрачных бусин с мягким переливом. Есть варианты с жемчужинами и с крупным гранёным кристаллом — красиво носить по одному или по несколько сразу. Цена за один браслет; понравившийся вариант укажите в комментарии к заказу.",
+        "images": ["/products/crystal-bracelet-1.jpg", "/products/crystal-bracelet-2.jpg", "/products/crystal-bracelet-3.jpg", "/products/crystal-bracelet-4.jpg"],
+    },
+    {
+        "name": "Браслет из лазурита",
+        "price": 35000,
+        "category": "БРАСЛЕТЫ",
+        "material": "Лазурит",
+        "description": "Браслет из гладких бусин лазурита глубокого синего цвета с природными вкраплениями. Есть варианты с крупными и мелкими бусинами, они красиво сочетаются в паре. Цена за один браслет; размер бусин укажите в комментарии к заказу.",
+        "images": ["/products/lapis-bracelet-1.jpg", "/products/lapis-bracelet-2.jpg"],
+    },
+    {
+        "name": "Браслет с малахитом",
+        "price": 35000,
+        "category": "БРАСЛЕТЫ",
+        "material": "Малахит, чёрные бусины",
+        "description": "Браслет с малахитом насыщенного зелёного оттенка. Есть варианты: чёрные бусины с крупной малахитовой вставкой и тонкие нити из малахита. Цена за один браслет; понравившийся вариант укажите в комментарии к заказу.",
+        "images": ["/products/malachite-bracelet-1.jpg", "/products/malachite-bracelet-2.jpg"],
+    },
+    {
+        "name": "Браслет из гематита с лазуритом",
+        "price": 45000,
+        "category": "БРАСЛЕТЫ",
+        "material": "Гематит, лазурит",
+        "description": "Браслет из гладких зеркальных бусин гематита с тремя крупными гранёными камнями лазурита в центре. Выразительное украшение, которое хорошо смотрится и само по себе.",
+        "images": ["/products/hematite-lapis-bracelet-1.jpg", "/products/hematite-lapis-bracelet-2.jpg", "/products/hematite-lapis-bracelet-3.jpg"],
+    },
+    {
+        "name": "Браслет из агата с лазуритом",
+        "price": 50000,
+        "category": "БРАСЛЕТЫ",
+        "material": "Агат, лазурит",
+        "description": "Браслет из бусин агата тёплого красного оттенка с центральной бусиной лазурита. Серьги-кольца с фото — в подарок к этому украшению.",
+        "images": ["/products/agate-lapis-bracelet-1.jpg"],
+    },
+    {
+        "name": "Многорядный браслет из авантюрина",
+        "price": 75000,
+        "category": "БРАСЛЕТЫ",
+        "material": "Авантюрин",
+        "description": "Объёмный браслет из нескольких нитей гранёного тёмно-синего авантюрина с мерцающими искрами. Застёжка — крупное кольцо, которое становится частью украшения.",
+        "images": ["/products/aventurine-bracelet-1.jpg", "/products/aventurine-bracelet-2.jpg", "/products/aventurine-bracelet-3.jpg"],
+    },
+    {
+        "name": "Многорядный браслет из чёрной шпинели",
+        "price": 85000,
+        "category": "БРАСЛЕТЫ",
+        "material": "Чёрная шпинель",
+        "description": "Браслет из нескольких нитей гранёной чёрной шпинели с ярким блеском граней. Застёжка в виде бусины, усыпанной мелкими камнями.",
+        "images": ["/products/spinel-bracelet-1.jpg", "/products/spinel-bracelet-2.jpg"],
+    },
+    {
+        "name": "Трёхрядный браслет из граната",
+        "price": 95000,
+        "category": "БРАСЛЕТЫ",
+        "material": "Гранат",
+        "description": "Браслет из трёх нитей гранёного граната винного оттенка со вставками-цветками и застёжкой-кольцом. Хорошо сочетается с серьгами-кольцами с гранатом.",
+        "images": ["/products/garnet-star-bracelet-1.jpg", "/products/garnet-star-bracelet-2.jpg", "/products/garnet-star-bracelet-3.jpg"],
+    },
+    {
+        "name": "Серьги-кольца с гранатом",
+        "price": 45000,
+        "category": "СЕРЬГИ",
+        "material": "Гранат",
+        "description": "Гладкие серьги-кольца с подвесками, собранными из гранёных бусин граната. Хорошо сочетаются с трёхрядным браслетом из граната.",
+        "images": ["/products/garnet-hoop-earrings-1.jpg", "/products/garnet-hoop-earrings-2.jpg"],
+    },
+    {
+        "name": "Серьги с рубиновыми каплями и малахитом",
+        "price": 75000,
+        "category": "СЕРЬГИ",
+        "material": "Рубин, малахит",
+        "description": "Длинные серьги с ажурным основанием и подвижными подвесками: капли насыщенного красного цвета и бусины малахита. Подвеска-капля с фото — в подарок к серьгам.",
+        "images": ["/products/ruby-malachite-earrings-1.jpg", "/products/ruby-malachite-earrings-2.jpg", "/products/ruby-malachite-earrings-3.jpg"],
+    },
+    {
+        "name": "Серьги-кисти с чёрной шпинелью",
+        "price": 95000,
+        "category": "СЕРЬГИ",
+        "material": "Чёрная шпинель",
+        "description": "Серьги с пышными кистями из гранёной чёрной шпинели. Камни подвижны и играют на свету при каждом повороте головы.",
+        "images": ["/products/spinel-tassel-earrings-1.jpg", "/products/spinel-tassel-earrings-2.jpg", "/products/spinel-tassel-earrings-3.jpg"],
+    },
+    {
+        "name": "Серьги-кисти с бирюзой",
+        "price": 95000,
+        "category": "СЕРЬГИ",
+        "material": "Бирюза",
+        "description": "Серьги-кольца с кистями из голубой бирюзы в ажурных чернёных шапочках. Хорошо сочетаются с тонким колье из бирюзы.",
+        "images": ["/products/turquoise-tassel-earrings-1.jpg", "/products/turquoise-tassel-earrings-2.jpg"],
+    },
+    {
+        "name": "Тонкое колье из бирюзы",
+        "price": 80000,
+        "category": "КОЛЬЕ",
+        "material": "Бирюза",
+        "description": "Тонкое колье из мелких бусин бирюзы яркого голубого оттенка. Серьги-кисти с фото продаются отдельно.",
+        "images": ["/products/turquoise-strand-necklace-1.jpg", "/products/turquoise-strand-necklace-2.jpg"],
+    },
+    {
+        "name": "Два колье из цирконов",
+        "price": 70000,
+        "category": "КОЛЬЕ",
+        "material": "Циркон",
+        "description": "Пара тонких колье из гранёных цирконов: нежно-розовое и винное. Их можно носить вместе слоями или по отдельности. Цена за оба колье. Серьги-кольца с фото — в подарок к этому украшению.",
+        "images": ["/products/zircon-duo-necklace-1.jpg", "/products/zircon-duo-necklace-2.jpg", "/products/zircon-duo-necklace-3.jpg"],
+    },
+    {
+        "name": "Колье из малахита с центральной бусиной",
+        "price": 90000,
+        "category": "КОЛЬЕ",
+        "material": "Малахит",
+        "description": "Колье из гранёного малахита с природным рисунком и одной гладкой бусиной в центре. Длина регулируется цепочкой.",
+        "images": ["/products/malachite-bead-necklace-1.jpg", "/products/malachite-bead-necklace-2.jpg", "/products/malachite-bead-necklace-3.jpg"],
+    },
+    {
+        "name": "Колье из турквенита с жемчужиной",
+        "price": 115000,
+        "category": "КОЛЬЕ",
+        "material": "Турквенит, жемчуг",
+        "description": "Колье из гранёных бусин турквенита яркого бирюзового оттенка с крупной жемчужиной в центре. Длина регулируется цепочкой. Серьги-кольца с фото — в подарок к этому украшению.",
+        "images": ["/products/turquenite-pearl-necklace-1.jpg", "/products/turquenite-pearl-necklace-2.jpg", "/products/turquenite-pearl-necklace-3.jpg"],
+    },
+    {
+        "name": "Многорядное колье из лазурита, жемчуга и гематита",
+        "price": 125000,
+        "category": "КОЛЬЕ",
+        "material": "Лазурит, жемчуг, гематит",
+        "description": "Четыре ряда разной фактуры: синий лазурит, тёмный жемчуг и гранёный гематит. Объёмное колье, которое само становится центром образа.",
+        "images": ["/products/lapis-pearl-necklace-1.jpg", "/products/lapis-pearl-necklace-2.jpg", "/products/lapis-pearl-necklace-3.jpg", "/products/lapis-pearl-necklace-4.jpg"],
+    },
+    {
+        "name": "Тонкое колье из цитрина",
+        "price": 130000,
+        "category": "КОЛЬЕ",
+        "material": "Цитрин",
+        "description": "Нежное колье из мелких бусин цитрина, 2 мм: от прозрачных до тёплых медовых. Почти невесомое, хорошо смотрится отдельно и в слоях. Серьги-кольца с фото — в подарок к этому украшению.",
+        "images": ["/products/citrine-necklace-1.jpg", "/products/citrine-necklace-2.jpg", "/products/citrine-necklace-3.jpg", "/products/citrine-necklace-4.jpg"],
+    },
+    {
+        "name": "Колье из чёрного жемчуга",
+        "price": 180000,
+        "category": "КОЛЬЕ",
+        "material": "Жемчуг",
+        "description": "Колье из тёмного жемчуга формы «рис» с зеленоватыми, синими и пурпурными переливами. Длина регулируется цепочкой.",
+        "images": ["/products/black-pearl-necklace-1.jpg", "/products/black-pearl-necklace-2.jpg", "/products/black-pearl-necklace-3.jpg", "/products/black-pearl-necklace-4.jpg"],
+    },
+    {
+        "name": "Колье с гранатом-сердцем",
+        "price": 280000,
+        "category": "КОЛЬЕ",
+        "material": "Гранат",
+        "description": "Крупный гранёный гранат в форме сердца на тонкой цепочке. Глубокий тёмно-красный цвет раскрывается на свету.",
+        "images": ["/products/garnet-heart-necklace-1.jpg", "/products/garnet-heart-necklace-2.jpg"],
+    },
+    {
+        "name": "Колье с аметистом-сердцем",
+        "price": 280000,
+        "category": "КОЛЬЕ",
+        "material": "Аметист",
+        "description": "Крупный гранёный аметист в форме сердца на тонкой цепочке. Насыщенный фиолетовый цвет с яркими бликами.",
+        "images": ["/products/amethyst-heart-necklace-1.jpg", "/products/amethyst-heart-necklace-2.jpg"],
+    },
+    {
+        "name": "Сотуар из чёрного агата с кистью",
+        "price": 75000,
+        "category": "СОТУАРЫ",
+        "material": "Агат",
+        "description": "Длинный сотуар из гранёного чёрного агата с подвеской из трёх нитей. Можно носить одной длинной нитью или обернуть в несколько рядов.",
+        "images": ["/products/agate-tassel-sautoir-1.jpg", "/products/agate-tassel-sautoir-2.jpg", "/products/agate-tassel-sautoir-3.jpg"],
+    },
+    {
+        "name": "Сотуар с лазуритом на цепочке",
+        "price": 75000,
+        "category": "СОТУАРЫ",
+        "material": "Лазурит, цепочка",
+        "description": "Длинная цепочка с гранёными камнями лазурита и блестящими бусинами. Можно носить в один ряд или сложить вдвое. Браслеты с фото продаются отдельно. Серьги-кольца с фото — в подарок к этому украшению.",
+        "images": ["/products/lapis-chain-sautoir-1.jpg", "/products/lapis-chain-sautoir-2.jpg"],
+    },
+    {
+        "name": "Сотуар из зелёных цирконов",
+        "price": 90000,
+        "category": "СОТУАРЫ",
+        "material": "Циркон",
+        "description": "Длинная нить из мелких гранёных цирконов нежного оливкового оттенка. Можно носить одной нитью или обернуть в несколько рядов.",
+        "images": ["/products/green-zircon-sautoir-1.jpg", "/products/green-zircon-sautoir-2.jpg", "/products/green-zircon-sautoir-3.jpg", "/products/green-zircon-sautoir-4.jpg"],
+    },
+    {
+        "name": "Сотуар с турмалином и подвеской",
+        "price": 95000,
+        "category": "СОТУАРЫ",
+        "material": "Турмалин, цепочка",
+        "description": "Длинная цепочка с гранёным турмалином в форме зерна: розовым, зелёным, голубым, тёмно-синим и медовым. Подвеска с тремя подвижными нитями завершает украшение.",
+        "images": ["/products/tourmaline-sautoir-1.jpg", "/products/tourmaline-sautoir-2.jpg", "/products/tourmaline-sautoir-3.jpg", "/products/tourmaline-sautoir-4.jpg"],
+    },
+    {
+        "name": "Сотуар с тёмным жемчугом",
+        "price": 150000,
+        "category": "СОТУАРЫ",
+        "material": "Жемчуг",
+        "description": "Длинный сотуар, где жемчужины с серо-синим переливом чередуются с тонкими блестящими трубочками. Можно носить одной нитью или обернуть в несколько рядов.",
+        "images": ["/products/pearl-chain-sautoir-1.jpg", "/products/pearl-chain-sautoir-2.jpg", "/products/pearl-chain-sautoir-3.jpg", "/products/pearl-chain-sautoir-4.jpg"],
+    },
+    {
+        "name": "Кольцо с розовым сапфиром",
+        "price": 250000,
+        "category": "КОЛЬЦА",
+        "material": "Розовый сапфир",
+        "description": "Лаконичное кольцо с розовым сапфиром. Наличие вашего размера уточните перед заказом.",
+        "images": ["/products/pink-sapphire-ring-1.jpg", "/products/pink-sapphire-ring-2.jpg", "/products/pink-sapphire-ring-3.jpg"],
+    },
+    {
+        "name": "Кольцо с сиреневым сапфиром",
+        "price": 250000,
+        "category": "КОЛЬЦА",
+        "material": "Сапфир",
+        "description": "Тонкое кольцо с сапфиром сиреневого оттенка в четырёх крапанах. Наличие вашего размера уточните перед заказом.",
+        "images": ["/products/lavender-sapphire-ring-1.jpg", "/products/lavender-sapphire-ring-2.jpg", "/products/lavender-sapphire-ring-3.jpg"],
+    },
+    {
+        "name": "Кольцо с аметистом",
+        "price": 250000,
+        "category": "КОЛЬЦА",
+        "material": "Аметист",
+        "description": "Кольцо с круглым гранёным аметистом глубокого фиолетового цвета. Наличие вашего размера уточните перед заказом.",
+        "images": ["/products/amethyst-ring-1.jpg", "/products/amethyst-ring-2.jpg", "/products/amethyst-ring-3.jpg"],
+    },
+    {
+        "name": "Кольцо с аметистом и сапфиром",
+        "price": 650000,
+        "category": "КОЛЬЦА",
+        "material": "Аметист, сапфир",
+        "description": "Открытое кольцо с двумя камнями: крупный аметист шахматной огранки и небольшой сапфир напротив. Наличие вашего размера уточните перед заказом.",
+        "images": ["/products/amethyst-sapphire-ring-1.jpg", "/products/amethyst-sapphire-ring-2.jpg", "/products/amethyst-sapphire-ring-3.jpg"],
+    },
+    {
+        "name": "Комплект с аметистом — коллекция «Ару Султан»",
+        "price": 850000,
+        "category": "КОМПЛЕКТЫ",
+        "material": "Аметист",
+        "description": "Комплект коллекции «Ару Султан»: жёсткий браслет и серьги с плавными завитками, напоминающими национальный орнамент, и гранёными аметистами.",
+        "images": ["/products/aru-sultan-amethyst-set-1.jpg", "/products/aru-sultan-amethyst-set-2.jpg", "/products/aru-sultan-amethyst-set-3.jpg"],
+    },
+]
+
+
+async def _add_new_v20(db: AsyncSession) -> None:
+    if _NEW_V20_MARKER.exists():
+        return
+    for data in _NEW_V20:
+        if (await db.execute(select(Product.id).where(Product.name == data["name"]))).first() is not None:
+            continue
+        product = Product(
+            name=data["name"], price=data["price"], category=data["category"], collection="БАЗОВАЯ",
+            material=data["material"], description=data["description"], image=data["images"][0], in_stock=True,
+        )
+        product.images = data["images"]
+        db.add(product)
+        await db.flush()  # сохраняем порядок добавления
+    await db.commit()
+    try:
+        _NEW_V20_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _NEW_V20_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 _URL_REPLACEMENTS = {
     "https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop",
     "https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop",
@@ -2348,3 +2623,4 @@ async def seed_data(db: AsyncSession):
     await _add_new_v17(db)
     await _apply_owner_v18(db)
     await _agate_photos_v19(db)
+    await _add_new_v20(db)
