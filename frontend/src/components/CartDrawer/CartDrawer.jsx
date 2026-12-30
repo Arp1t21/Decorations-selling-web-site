@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { X, Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
+import { X } from '../Icons/Icons';
 import { useCart, cartItemKey, cartItemPrice } from '../../context/CartContext';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
 import { formatPrice, isOneOfAKind } from '../../utils/format';

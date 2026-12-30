@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { CheckCircle2, X } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
+import { X } from '../Icons/Icons';
 import styles from './NotificationBanner.module.css';
 
 export default function NotificationBanner() {

@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { SlidersHorizontal, ChevronDown, Search, X, ArrowUp } from 'lucide-react';
+import { ChevronDown, ArrowUp } from 'lucide-react';
+import { SlidersHorizontal, Search, X } from '../../components/Icons/Icons';
 import { fetchProducts } from '../../services/api';
 import { categories, collections } from '../../data/products';
 import CatalogCard from '../../components/CatalogCard/CatalogCard';
@@ -358,7 +359,7 @@ const CatalogPage = () => {
             onClick={() => setFilterOpen(true)}
             aria-label="Фильтр"
           >
-            <SlidersHorizontal size={18} strokeWidth={1.5} />
+            <SlidersHorizontal size={20} strokeWidth={1.2} />
             <span className={styles.toolLabelDesktop}>Фильтр</span>
             {activeFilterCount > 0 && <span className={styles.badge}>{activeFilterCount}</span>}
           </button>
@@ -376,7 +377,7 @@ const CatalogPage = () => {
             aria-label="Поиск по каталогу"
             aria-expanded={searchOpen}
           >
-            <Search size={18} strokeWidth={1.5} />
+            <Search size={20} strokeWidth={1.2} />
             <span className={styles.toolLabelDesktop}>Поиск</span>
           </button>
 
@@ -439,7 +440,7 @@ const CatalogPage = () => {
               }}
             />
             <button type="button" className={styles.searchClose} onClick={closeSearch} aria-label="Закрыть поиск">
-              <X size={18} strokeWidth={1.5} />
+              <X size={20} strokeWidth={1.2} />
             </button>
           </div>
         )}

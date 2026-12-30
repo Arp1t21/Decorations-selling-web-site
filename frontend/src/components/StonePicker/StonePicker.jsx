@@ -6,7 +6,7 @@ import styles from './StonePicker.module.css';
 const Face = ({ stone }) => (
   <>
     <span className={styles.photo}>
-      <img src={stoneImage(stone)} alt="" width="280" height="280" loading="lazy" decoding="async" />
+      <img src={stoneImage(stone)} alt="" width="400" height="400" loading="lazy" decoding="async" />
     </span>
     <span className={styles.name}>{stone.title}</span>
     <span className={styles.count} aria-label={`изделий: ${stone.count}`}>{stone.count}</span>

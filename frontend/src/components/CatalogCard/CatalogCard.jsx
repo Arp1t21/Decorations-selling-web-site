@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, Pencil } from 'lucide-react';
+import { Pencil } from 'lucide-react';
+import { Heart } from '../Icons/Icons';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useAuth } from '../../context/AuthContext';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
@@ -98,7 +99,7 @@ function CatalogCard({ product, variant }) {
         aria-label={fav ? 'Убрать из избранного' : 'Добавить в избранное'}
         aria-pressed={fav}
       >
-        <Heart size={19} strokeWidth={1.25} fill={fav ? 'currentColor' : 'none'} />
+        <Heart size={22} strokeWidth={1.15} fill={fav ? 'currentColor' : 'none'} />
       </button>
 
       {isAdmin && (

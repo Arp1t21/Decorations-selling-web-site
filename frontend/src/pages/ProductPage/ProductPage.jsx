@@ -12,22 +12,8 @@ import {
   categories as defaultCategories,
   collections as defaultCollections 
 } from '../../services/api';
-import { 
-  Check, 
-  ShieldCheck, 
-  Heart, 
-  Pencil, 
-  Save, 
-  X, 
-  AlertCircle,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Trash2,
-  Plus,
-  Star,
-  GripVertical
-} from 'lucide-react';
+import { Check, Pencil, Save, AlertCircle, ChevronLeft, ChevronRight, Clock, Trash2, Plus, Star, GripVertical } from 'lucide-react';
+import { ShieldCheck, Heart, X } from '../../components/Icons/Icons';
 import CatalogCard from '../../components/CatalogCard/CatalogCard';
 import ProductGallery from './ProductGallery';
 import { wearWith } from '../../utils/useStorefront';

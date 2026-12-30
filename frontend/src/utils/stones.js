@@ -41,8 +41,8 @@ export const hasStone = (p, key) => {
   return stone.stems.some((st) => text.includes(st));
 };
 
-// Крупный план камня для кружка выбора (снят с собственных украшений магазина)
-export const stoneImage = (stone) => `/products/stones/${stone.image}.jpg`;
+// Изображение огранённого камня для кружка выбора (3D-рендер, свой для каждого камня)
+export const stoneImage = (stone) => `/products/gems/${stone.image}.jpg`;
 
 // Камни, которые есть среди изделий, и сколько изделий с каждым; сначала те, где выбор больше
 export const stonesWithCounts = (products) =>

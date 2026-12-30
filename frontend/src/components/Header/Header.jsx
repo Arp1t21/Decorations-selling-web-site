@@ -1,6 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ShoppingBag, Heart, User, X, ShieldCheck, ArrowRight, Search } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { ShoppingBag, Heart, User, X, ShieldCheck, Search } from '../Icons/Icons';
 import { useCart } from '../../context/CartContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useAuth } from '../../context/AuthContext';
@@ -202,18 +203,18 @@ function Header() {
           <div className={styles.right}>
             {isAdmin && (
               <Link to="/admin" className={`${styles.iconLink} ${styles.desktopOnly}`} title="Панель администратора">
-                <ShieldCheck size={19} strokeWidth={1.25} />
+                <ShieldCheck size={22} strokeWidth={1.15} />
               </Link>
             )}
             <Link to="/catalog?search=1" className={styles.iconLink} aria-label="Поиск" title="Поиск">
-              <Search size={19} strokeWidth={1.25} />
+              <Search size={22} strokeWidth={1.15} />
             </Link>
             <Link
               to="/favorites"
               className={`${styles.iconLink} ${styles.desktopOnly}`}
               aria-label={`Избранное${favoritesCount ? `: ${favoritesCount}` : ''}`}
             >
-              <Heart size={19} strokeWidth={1.25} />
+              <Heart size={22} strokeWidth={1.15} />
               {favoritesCount > 0 && <span className={styles.dot}>{favoritesCount}</span>}
             </Link>
             <Link
@@ -222,7 +223,7 @@ function Header() {
               aria-label={isAuthenticated ? 'Личный кабинет' : 'Войти'}
               title={isAuthenticated ? `Личный кабинет (${user?.username})` : 'Вход и регистрация'}
             >
-              <User size={19} strokeWidth={1.25} />
+              <User size={22} strokeWidth={1.15} />
             </Link>
             <button
               type="button"
@@ -230,7 +231,7 @@ function Header() {
               onClick={openCart}
               aria-label={`Корзина${cartCount ? `: ${cartCount}` : ''}`}
             >
-              <ShoppingBag size={19} strokeWidth={1.25} className={styles.bagIcon} />
+              <ShoppingBag size={22} strokeWidth={1.15} className={styles.bagIcon} />
               <span className={styles.bagLabel}>Корзина</span>
               <span className={styles.bagCount}>{cartCount > 0 ? cartCount : ''}</span>
             </button>

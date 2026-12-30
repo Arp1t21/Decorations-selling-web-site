@@ -1,19 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  Eye,
-  EyeOff,
-  LogOut,
-  Upload,
-  Check,
-  AlertCircle,
-  ShieldCheck,
-  ArrowRight,
-  Package,
-  Heart,
-  Lock,
-  User as UserIcon,
-} from 'lucide-react';
+import { Eye, EyeOff, LogOut, Upload, Check, AlertCircle, ArrowRight, Package, Lock } from 'lucide-react';
+import { ShieldCheck, Heart, User as UserIcon } from '../../components/Icons/Icons';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useFavorites } from '../../context/FavoritesContext';
