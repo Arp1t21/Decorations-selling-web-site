@@ -2709,6 +2709,40 @@ async def _zirconia_v26(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
 
+# Правка владельца от 30.12.2026: колье-сердце за 350 000 снято с продажи, сотуар продаётся отдельно за 75 000.
+# Цена комплекта — сумма изделий (65 000 + 75 000), как у остальных комплектов.
+_AMETHYST_SET_V27_MARKER = UPLOAD_ROOT / ".amethyst_set_v27_done"
+
+
+async def _amethyst_set_v27(db: AsyncSession) -> None:
+    if _AMETHYST_SET_V27_MARKER.exists():
+        return
+    product = (
+        await db.execute(select(Product).where(Product.name == "Комплект из аметиста: колье, сотуар и подвеска-сердце"))
+    ).scalars().first()
+    if product is not None:
+        photo = "/products/amethyst-heart-set-{}.jpg".format
+        product.name = "Комплект из аметиста: колье и сотуар"
+        product.price = 140000
+        product.description = (
+            "Колье из мелкого гранёного аметиста насыщенного фиолетового оттенка и длинный сотуар-цепь с гранёными "
+            "бусинами аметиста. Украшения можно носить вместе, создавая многослойный образ, или по отдельности."
+        )
+        product.image = photo(2)
+        product.images = [photo(i) for i in (2, 3, 4, 7, 8)]
+        product.options = [
+            {"label": "Комплект", "price": 140000, "image": photo(2)},
+            {"label": "Колье-классика", "price": 65000, "image": photo(7), "category": "КОЛЬЕ", "title": "Колье из аметиста — классика"},
+            {"label": "Сотуар", "price": 75000, "image": photo(2), "card": photo(4), "category": "СОТУАРЫ", "title": "Сотуар с аметистом на цепочке"},
+        ]
+    await db.commit()
+    try:
+        _AMETHYST_SET_V27_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _AMETHYST_SET_V27_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 _URL_REPLACEMENTS = {
     "https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop",
     "https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop",
@@ -2851,3 +2885,4 @@ async def seed_data(db: AsyncSession):
     await _crystal_hearts_photo_v24(db)
     await _add_new_v25(db)
     await _zirconia_v26(db)
+    await _amethyst_set_v27(db)
