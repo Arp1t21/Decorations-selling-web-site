@@ -2073,6 +2073,7 @@
 }
 
 .optionLabel {
+  padding-right: 0.9rem;
   font-size: 0.72rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -2089,9 +2090,25 @@
   color: var(--espresso);
 }
 
+/* Три варианта — в один ряд, остальные — по два, чтобы отметка в углу не наезжала на подпись */
 @media (min-width: 1100px) {
-  .options:not(.optionsWide) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .options:not(.optionsWide):has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Длинные подписи («индивидуальный подбор») на телефоне помещаются в свою кнопку */
+@media (max-width: 480px) {
+  .optionsWide .optionLabel {
+    letter-spacing: 0.03em;
+  }
+}
+
+@media (max-width: 380px) {
+  .optionsWide .optionLabel {
+    padding-right: 0.4rem;
+    font-size: 0.64rem;
+    letter-spacing: 0;
   }
 }
 
@@ -2107,7 +2124,9 @@
 /* Ссылка «Из комплекта …» под названием изделия из комплекта */
 .fromSetLink {
   display: inline-block;
+  text-align: left;
   margin-top: 0.4rem;
+  margin-bottom: 0.5rem;
   padding: 0;
   border: 0;
   background: none;

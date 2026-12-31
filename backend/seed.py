@@ -3058,6 +3058,38 @@ async def _owner_v33(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
 
+# Правка владельца от 31.12.2026 (12:50): колье (85) и серьги (65) из бордового агата продаются
+# и отдельно; к комплекту и чёрному сотуару добавлены фото на бюсте
+_BORDEAUX_AGATE_V34_MARKER = UPLOAD_ROOT / ".bordeaux_agate_v34_done"
+
+
+async def _bordeaux_agate_v34(db: AsyncSession) -> None:
+    if _BORDEAUX_AGATE_V34_MARKER.exists():
+        return
+    by_name = {p.name: p for p in (await db.execute(select(Product))).scalars().all()}
+    kit = by_name.get("Комплект из бордового агата: колье и серьги")
+    if kit is not None:
+        kit.options = [
+            {"label": "Комплект", "price": kit.price, "image": kit.image},
+            {"label": "Колье", "price": 85000, "image": "/products/bordeaux-agate-set-4.jpg",
+             "category": "КОЛЬЕ", "title": "Колье из бордового агата"},
+            {"label": "Серьги", "price": 65000, "image": "/products/bordeaux-agate-earrings-1.jpg",
+             "category": "СЕРЬГИ", "title": "Серьги с чёрными фианитами"},
+        ]
+        extra = ["/products/bordeaux-agate-set-4.jpg", "/products/bordeaux-agate-earrings-2.jpg"]
+        kit.images = [*kit.images, *[i for i in extra if i not in kit.images]]
+    sautoir = by_name.get("Сотуар из чёрного агата с кистью")
+    if sautoir is not None:
+        extra = ["/products/agate-tassel-sautoir-4.jpg", "/products/agate-tassel-sautoir-5.jpg"]
+        sautoir.images = [*sautoir.images, *[i for i in extra if i not in sautoir.images]]
+    await db.commit()
+    try:
+        _BORDEAUX_AGATE_V34_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _BORDEAUX_AGATE_V34_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 _URL_REPLACEMENTS = {
     "https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop",
     "https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop",
@@ -3207,3 +3239,4 @@ async def seed_data(db: AsyncSession):
     await _owner_v31(db)
     await _owner_v32(db)
     await _owner_v33(db)
+    await _bordeaux_agate_v34(db)
