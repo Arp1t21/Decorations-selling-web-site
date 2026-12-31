@@ -11,7 +11,7 @@ import StonePicker from '../../components/StonePicker/StonePicker';
 import { STONES, hasStone, mentionsStone, normalizeText, stoneFromQuery, stonesWithCounts } from '../../utils/stones';
 import { inHarmony } from '../../utils/order';
 import ProductFigure from '../../components/ProductFigure/ProductFigure';
-import { withSetItems, newArrivals } from '../../utils/useStorefront';
+import { withSetItems, newArrivals, onSale } from '../../utils/useStorefront';
 import styles from './CatalogPage.module.css';
 
 const SORTS = [
@@ -21,7 +21,8 @@ const SORTS = [
   { value: 'price_desc', label: 'Сначала дорогие' },
 ];
 
-const CATEGORY_OPTIONS = ['Все', ...categories];
+// «Новинки» и «Аутлет» — подборки, а не категории товаров
+const CATEGORY_OPTIONS = ['Все', ...categories.flatMap((c) => (c === 'НОВИНКИ' ? [c, 'АУТЛЕТ'] : [c]))];
 
 const categoryLabel = (cat) =>
   cat === 'Все' ? 'Все украшения' : cat.charAt(0) + cat.slice(1).toLowerCase();
@@ -30,6 +31,7 @@ const categoryLabel = (cat) =>
 const HEADINGS = {
   Все: ['Коллекция', 'Украшения ручной работы. Каждое изделие собрано вручную в Астане.'],
   СЕРТИФИКАТЫ: ['Подарочные сертификаты', 'Номиналом от 25 000 до 200 000 ₸, в фирменном конверте.'],
+  АУТЛЕТ: ['Аутлет', 'Украшения из коллекции по сниженной цене.'],
   НОВИНКИ: ['Новинки', 'Последние украшения из мастерской — то, что появилось совсем недавно.'],
   КОМПЛЕКТЫ: ['Комплекты', 'Готовые комплекты ручной работы — целиком или любые изделия из них на выбор.'],
   'КОЛЬЕ-СЕРДЦА': ['Колье-сердца', 'Один крупный камень в форме сердца на тонкой цепочке.'],
@@ -197,6 +199,8 @@ const CatalogPage = () => {
 
     if (categoryQuery === 'НОВИНКИ') {
       result = newArrivals(result);
+    } else if (categoryQuery === 'АУТЛЕТ') {
+      result = onSale(result);
     } else if (categoryQuery === 'Все') {
       if (byStone || queryStone) result = stoneProducts;
       // Сертификаты показываются только в своём разделе (и находятся через поиск)
@@ -316,13 +320,17 @@ const CatalogPage = () => {
     (c) =>
       c === 'Все' ||
       (c === categoryQuery && productsList.length > 0) ||
-      (c === 'НОВИНКИ' ? withStone(newArrivals(productsList)).length > 0 : everyItem.some((p) => p.category === c))
+      (c === 'НОВИНКИ'
+        ? withStone(newArrivals(productsList)).length > 0
+        : c === 'АУТЛЕТ'
+          ? withStone(onSale(productsList)).length > 0
+          : everyItem.some((p) => p.category === c))
   );
 
   // Там, где изделия разных видов идут вместе («Все», «Новинки», страница камня), они разложены
   // по видам: колье отдельно, сотуары отдельно и т.д. При сортировке по цене и в поиске — общий список.
   const grouped =
-    !loading && !searchQuery && sortOrder === 'default' && (categoryQuery === 'Все' || categoryQuery === 'НОВИНКИ');
+    !loading && !searchQuery && sortOrder === 'default' && ['Все', 'НОВИНКИ', 'АУТЛЕТ'].includes(categoryQuery);
   const groups = grouped
     ? [...categories, ...new Set(filteredProducts.map((p) => p.category).filter((c) => !categories.includes(c)))]
         .map((cat) => ({ cat, items: filteredProducts.filter((p) => p.category === cat) }))

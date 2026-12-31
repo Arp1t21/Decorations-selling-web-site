@@ -2810,6 +2810,72 @@ async def _prehnite_earrings_v29(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
 
+# Новые изделия от владельца (31.12.2026, IMG_5436–5449), «Два колье» — шпинель, а не циркон,
+# скидка 25 % на два колье (раздел «Аутлет» собирается по old_price)
+_OWNER_V30_MARKER = UPLOAD_ROOT / ".owner_v30_done"
+_NEW_V30 = [
+    {
+        "name": "Серьги-кольца с каплями бирюзы", "price": 55000, "category": "СЕРЬГИ", "material": "Бирюза",
+        "description": "Лёгкие серьги-кольца с гладкими подвесками-каплями из бирюзы яркого голубого оттенка.",
+        "images": ["/products/turquoise-drop-earrings-1.jpg", "/products/turquoise-drop-earrings-2.jpg"],
+    },
+    {
+        "name": "Серьги-кольца с гранёной бирюзой", "price": 85000, "category": "СЕРЬГИ", "material": "Бирюза",
+        "description": "Серьги-кольца с крупными гранёными подвесками из бирюзы. У каждой подвески свой рисунок камня.",
+        "images": ["/products/turquoise-nugget-earrings-1.jpg", "/products/turquoise-nugget-earrings-2.jpg", "/products/turquoise-nugget-earrings-3.jpg"],
+    },
+    {
+        "name": "Серьги-кисти из пренита", "price": 115000, "category": "СЕРЬГИ", "material": "Пренит",
+        "description": "Длинные серьги с пышными кистями из пренита: оттенок плавно переходит от почти прозрачного к тёмному серо-зелёному. Шапочки усыпаны мелкими сверкающими камнями.",
+        "images": ["/products/prehnite-tassel-earrings-1.jpg", "/products/prehnite-tassel-earrings-2.jpg"],
+    },
+    {
+        "name": "Кольцо с кистью из бирюзы", "price": 150000, "category": "КОЛЬЦА", "material": "Бирюза",
+        "description": "Гладкое кольцо с подвижной кистью из гранёной бирюзы под ажурным куполом. Хорошо сочетается с серьгами-кистями из голубой бирюзы. Наличие вашего размера уточните перед заказом.",
+        "images": ["/products/turquoise-tassel-ring-1.jpg", "/products/turquoise-tassel-ring-2.jpg"],
+    },
+    {
+        "name": "Серьги-кисти из голубой бирюзы", "price": 200000, "category": "СЕРЬГИ", "material": "Бирюза",
+        "description": "Серьги с пышными кистями из гранёной голубой бирюзы под ажурными куполами. Бусины подвижны и красиво рассыпаются при движении.",
+        "images": ["/products/sky-turquoise-tassel-earrings-1.jpg", "/products/sky-turquoise-tassel-earrings-2.jpg", "/products/sky-turquoise-tassel-earrings-3.jpg"],
+    },
+]
+_SALE_V30 = {
+    "Многорядное колье из лазурита, жемчуга и гематита": (125000, 93750),
+    "Двухрядное колье из разноцветных бусин": (95000, 71250),
+}
+
+
+async def _owner_v30(db: AsyncSession) -> None:
+    if _OWNER_V30_MARKER.exists():
+        return
+    by_name = {p.name: p for p in (await db.execute(select(Product))).scalars().all()}
+    spinel = by_name.get("Два колье из цирконов")
+    if spinel is not None:
+        spinel.name = "Два колье из шпинели"
+        spinel.material = "Шпинель"
+        spinel.description = (spinel.description or "").replace("гранёных цирконов", "гранёной шпинели")
+    for name, (old, new) in _SALE_V30.items():
+        if name in by_name:
+            by_name[name].old_price, by_name[name].price, by_name[name].discount_percent = old, new, 25
+    for data in _NEW_V30:
+        if data["name"] in by_name:
+            continue
+        product = Product(
+            name=data["name"], price=data["price"], category=data["category"], collection="БАЗОВАЯ",
+            material=data["material"], description=data["description"], image=data["images"][0], in_stock=True,
+        )
+        product.images = data["images"]
+        db.add(product)
+        await db.flush()
+    await db.commit()
+    try:
+        _OWNER_V30_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _OWNER_V30_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 _URL_REPLACEMENTS = {
     "https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop",
     "https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop",
@@ -2955,3 +3021,4 @@ async def seed_data(db: AsyncSession):
     await _amethyst_set_v27(db)
     await _owner_v28(db)
     await _prehnite_earrings_v29(db)
+    await _owner_v30(db)

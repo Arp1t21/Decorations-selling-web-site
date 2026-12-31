@@ -6,7 +6,7 @@ import { useCart } from '../../context/CartContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useAuth } from '../../context/AuthContext';
 import { categories as allCategories } from '../../data/products';
-import { useStorefrontProducts, categoryTitle, cardSrc, withSetItems, newArrivals } from '../../utils/useStorefront';
+import { useStorefrontProducts, categoryTitle, cardSrc, withSetItems, newArrivals, onSale } from '../../utils/useStorefront';
 import aruStoneLogo from '../../assets/aru-stone-logo.svg';
 import styles from './Header.module.css';
 
@@ -79,6 +79,7 @@ function Header() {
   const menu = useMemo(() => {
     const all = withSetItems(products).filter((p) => p.category !== 'СЕРТИФИКАТЫ');
     const fresh = newArrivals(products);
+    const sale = onSale(products);
     const best = (list) =>
       [...list].sort((a, b) => (b.images?.length || 0) - (a.images?.length || 0) || b.id - a.id)[0];
     const entry = (key, title, href, list, pick = best(list)) => ({
@@ -97,6 +98,7 @@ function Header() {
     const collections = [
       // для новинок — отдельное изделие, чтобы фото не повторяло плитку «Комплекты»
       fresh.length && entry('НОВИНКИ', 'Новинки', `/catalog?category=${encodeURIComponent('НОВИНКИ')}`, fresh, best(fresh.filter((p) => p.category !== 'КОМПЛЕКТЫ')) || best(fresh)),
+      sale.length && entry('АУТЛЕТ', 'Аутлет', `/catalog?category=${encodeURIComponent('АУТЛЕТ')}`, sale),
       sets.length && entry('КОМПЛЕКТЫ', 'Комплекты', `/catalog?category=${encodeURIComponent('КОМПЛЕКТЫ')}`, sets),
       entry('ВСЕ', 'Вся коллекция', '/catalog', products.filter((p) => p.category !== 'СЕРТИФИКАТЫ')),
     ].filter(Boolean);
@@ -179,6 +181,11 @@ function Header() {
               >
                 Новинки
               </Link>
+              {menu.byKey['АУТЛЕТ'] && (
+                <Link to={menu.byKey['АУТЛЕТ'].href} className={styles.navLink} onMouseEnter={closeMegaSoon}>
+                  Аутлет
+                </Link>
+              )}
               <Link
                 to={`/catalog?category=${encodeURIComponent('СЕРТИФИКАТЫ')}`}
                 className={styles.navLink}

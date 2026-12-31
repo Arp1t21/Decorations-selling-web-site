@@ -96,6 +96,11 @@ export const setItemsOf = (products) =>
 // Товары для разделов каталога: свои изделия раздела + изделия из комплектов этого раздела
 export const withSetItems = (products) => [...(products || []), ...setItemsOf(products)];
 
+// «Аутлет»: всё, у чего есть старая цена выше новой. Раздел собирается сам — отдельной категории
+// у товара нет, он остаётся и в своём обычном разделе.
+export const onSale = (products) =>
+  (products || []).filter((p) => p.old_price && p.old_price > p.price && p.category !== 'СЕРТИФИКАТЫ');
+
 // «Новинки»: последние добавленные украшения (сертификаты не считаем)
 export const NEW_ARRIVALS_COUNT = 12;
 export const newArrivals = (products, count = NEW_ARRIVALS_COUNT) =>

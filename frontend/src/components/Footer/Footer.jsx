@@ -18,6 +18,7 @@ function Footer() {
             <span className={styles.colTitle}>Украшения</span>
             <Link to="/catalog">Вся коллекция</Link>
             <Link to="/catalog?category=НОВИНКИ">Новинки</Link>
+            <Link to="/catalog?category=АУТЛЕТ">Аутлет</Link>
             <Link to="/catalog?category=КОМПЛЕКТЫ">Комплекты</Link>
             <Link to="/catalog?category=КОЛЬЕ">Колье</Link>
             <Link to="/catalog?category=КОЛЬЕ-СЕРДЦА">Колье-сердца</Link>

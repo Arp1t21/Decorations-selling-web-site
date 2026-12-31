@@ -4,7 +4,7 @@ export const STONES = [
   { key: 'жемчуг', image: 'pearl', title: 'Жемчуг', stems: ['жемчуг', 'жемчуж'] },
   { key: 'гранат', image: 'garnet', title: 'Гранат', stems: ['гранат'] },
   { key: 'бирюза', image: 'turquoise', title: 'Бирюза', stems: ['бирюз'] },
-  { key: 'шпинель', image: 'spinel', title: 'Чёрная шпинель', stems: ['шпинел'] },
+  { key: 'шпинель', image: 'spinel', title: 'Шпинель', stems: ['шпинел'] },
   { key: 'коралл', image: 'coral', title: 'Коралл', stems: ['коралл'] },
   { key: 'танзанит', image: 'tanzanite', title: 'Танзанит', stems: ['танзанит'] },
   { key: 'малахит', image: 'malachite', title: 'Малахит', stems: ['малахит'] },
