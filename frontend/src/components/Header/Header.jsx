@@ -188,7 +188,7 @@ function Header() {
               )}
               <Link
                 to={`/catalog?category=${encodeURIComponent('СЕРТИФИКАТЫ')}`}
-                className={styles.navLink}
+                className={`${styles.navLink} ${styles.navMid}`}
                 onMouseEnter={closeMegaSoon}
               >
                 Сертификаты

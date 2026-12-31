@@ -52,7 +52,7 @@
 .desktopNav {
   display: flex;
   align-items: center;
-  gap: 2.4rem;
+  gap: 1.9rem;
 }
 
 .navLink {
@@ -698,14 +698,16 @@
   }
 }
 
-/* На узких ПК «О бренде» остаётся в выпадающем меню */
-@media (max-width: 1199px) {
+/* На узких ПК «О бренде», а затем и «Сертификаты» остаются в выпадающем меню «Украшения» */
+@media (max-width: 1439px) {
   .navWide {
     display: none;
   }
+}
 
-  .desktopNav {
-    gap: 1.9rem;
+@media (max-width: 1239px) {
+  .navMid {
+    display: none;
   }
 }
 
