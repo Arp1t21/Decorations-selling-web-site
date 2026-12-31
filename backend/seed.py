@@ -2876,6 +2876,110 @@ async def _owner_v30(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
 
+# Вторая партия от владельца за 31.12.2026 (12:02–12:06). Там, где камень в сообщении не назван,
+# название и материал нейтральные — в разделы камней такие изделия не попадают.
+_OWNER_V31_MARKER = UPLOAD_ROOT / ".owner_v31_done"
+_NEW_V31 = [
+    {
+        "name": "Серьги с голубыми каплями", "price": 65000, "category": "СЕРЬГИ", "material": "Голубые вставки, мелкие бусины",
+        "description": "Лёгкие длинные серьги с ажурным переплетением и тремя подвижными подвесками-каплями яркого голубого оттенка.",
+        "images": ["/products/chandelier-blue-drop-earrings-1.jpg", "/products/chandelier-blue-drop-earrings-2.jpg", "/products/chandelier-blue-drop-earrings-3.jpg"],
+    },
+    {
+        "name": "Серьги-соты с белыми бусинами", "price": 75000, "category": "СЕРЬГИ", "material": "Белые бусины",
+        "description": "Длинные вечерние серьги: ажурные ромбы из колечек и подвижные нити белых бусин разной длины.",
+        "images": ["/products/honeycomb-earrings-1.jpg", "/products/honeycomb-earrings-2.jpg", "/products/honeycomb-earrings-3.jpg"],
+    },
+    {
+        "name": "Серьги с голубым агатом и цепочками", "price": 55000, "category": "СЕРЬГИ", "material": "Агат",
+        "description": "Длинные серьги с фактурными квадратами, двумя бусинами из голубого агата и подвижными цепочками.",
+        "images": ["/products/agate-blue-chain-earrings-1.jpg", "/products/agate-blue-chain-earrings-2.jpg", "/products/agate-blue-chain-earrings-3.jpg"],
+    },
+    {
+        "name": "Серьги с голубым и чёрным агатом", "price": 65000, "category": "СЕРЬГИ", "material": "Агат",
+        "description": "Контрастные серьги: гладкий голубой камень в оправе и удлинённая гранёная капля чёрного цвета.",
+        "images": ["/products/agate-blue-black-earrings-1.jpg", "/products/agate-blue-black-earrings-2.jpg"],
+    },
+    {
+        "name": "Серьги-кольца с рубинами", "price": 50000, "category": "СЕРЬГИ", "material": "Рубин",
+        "description": "Серьги-кольца с бахромой из тонких цепочек, на концах которых — мелкие рубины.",
+        "images": ["/products/ruby-fringe-hoops-1.jpg", "/products/ruby-fringe-hoops-2.jpg"],
+    },
+    {
+        "name": "Серьги-круги с бирюзой", "price": 65000, "category": "СЕРЬГИ", "material": "Бирюза",
+        "description": "Крупные серьги-круги из плавно закрученных линий с бирюзой в центре. На камне виден тёмный рисунок прожилок.",
+        "images": ["/products/turquoise-orbit-earrings-1.jpg", "/products/turquoise-orbit-earrings-2.jpg"],
+    },
+    {
+        "name": "Серьги-кольца с двойной гранёной бирюзой", "price": 120000, "category": "СЕРЬГИ", "material": "Бирюза",
+        "description": "Длинные серьги-кольца: по две крупные гранёные бусины бирюзы с рисунком прожилок на каждой.",
+        "images": ["/products/turquoise-double-nugget-earrings-1.jpg", "/products/turquoise-double-nugget-earrings-2.jpg", "/products/turquoise-double-nugget-earrings-3.jpg"],
+    },
+    {
+        "name": "Серьги-узлы с жемчугом, холодный тон", "price": 75000, "category": "СЕРЬГИ", "material": "Жемчуг",
+        "description": "Объёмные серьги-узлы холодного светлого тона с подвижной жемчужиной. Есть такие же в тёплом тоне. Цена за одну пару.",
+        "images": ["/products/pearl-knot-earrings-cool-1.jpg", "/products/pearl-knot-earrings-cool-2.jpg", "/products/pearl-knot-earrings-cool-3.jpg"],
+    },
+    {
+        "name": "Серьги-узлы с жемчугом, тёплый тон", "price": 75000, "category": "СЕРЬГИ", "material": "Жемчуг",
+        "description": "Объёмные серьги-узлы тёплого тона с подвижной жемчужиной. Есть такие же в холодном тоне. Цена за одну пару.",
+        "images": ["/products/pearl-knot-earrings-warm-1.jpg", "/products/pearl-knot-earrings-warm-2.jpg", "/products/pearl-knot-earrings-warm-3.jpg"],
+    },
+    {
+        "name": "Браслет из жемчуга", "price": 90000, "category": "БРАСЛЕТЫ", "material": "Жемчуг",
+        "description": "Браслет из крупного жемчуга с мягким сиянием. Хорошо сочетается с длинным сотуаром и серьгами-узлами с жемчугом.",
+        "images": ["/products/pearl-bracelet-1.jpg", "/products/pearl-bracelet-2.jpg"],
+    },
+    {
+        "name": "Сотуар из жемчуга", "price": 180000, "category": "СОТУАРЫ", "material": "Жемчуг",
+        "description": "Длинная нить жемчуга, на фото уложена в два ряда. Хорошо сочетается с браслетом и серьгами из жемчуга.",
+        "images": ["/products/pearl-long-sautoir-1.jpg", "/products/pearl-long-sautoir-2.jpg", "/products/pearl-long-sautoir-3.jpg"],
+    },
+    {
+        "name": "Браслет из изумрудных кубиков", "price": 150000, "category": "БРАСЛЕТЫ", "material": "Изумруд",
+        "description": "Тонкий браслет из небольших кубиков изумруда: оттенки переходят от светлой мяты к глубокому зелёному.",
+        "images": ["/products/emerald-cube-bracelet-1.jpg", "/products/emerald-cube-bracelet-2.jpg"],
+    },
+    {
+        "name": "Серьги-веточки с изумрудом", "price": 120000, "category": "СЕРЬГИ", "material": "Изумруд",
+        "description": "Длинные серьги с ажурными веточками и подвижными нитями из кубиков изумруда.",
+        "images": ["/products/emerald-branch-earrings-1.jpg", "/products/emerald-branch-earrings-2.jpg"],
+    },
+    {
+        "name": "Сотуар-веточка с изумрудом", "price": 160000, "category": "СОТУАРЫ", "material": "Изумруд, цепочка",
+        "description": "Сотуар на тонкой цепочке с кубиками изумруда. Внизу — ажурная веточка и подвеска из изумруда.",
+        "images": ["/products/emerald-branch-sautoir-1.jpg", "/products/emerald-branch-sautoir-2.jpg", "/products/emerald-branch-sautoir-3.jpg"],
+    },
+]
+
+
+async def _owner_v31(db: AsyncSession) -> None:
+    if _OWNER_V31_MARKER.exists():
+        return
+    by_name = {p.name: p for p in (await db.execute(select(Product))).scalars().all()}
+    drops = by_name.get("Серьги-кольца с каплями бирюзы")
+    if drops is not None:
+        drops.name = "Серьги-кольца с голубыми каплями"
+        drops.material = "Голубые вставки"
+        drops.description = "Лёгкие серьги-кольца с гладкими подвесками-каплями яркого голубого оттенка."
+    for data in _NEW_V31:
+        if data["name"] in by_name:
+            continue
+        product = Product(
+            name=data["name"], price=data["price"], category=data["category"], collection="БАЗОВАЯ",
+            material=data["material"], description=data["description"], image=data["images"][0], in_stock=True,
+        )
+        product.images = data["images"]
+        db.add(product)
+        await db.flush()
+    await db.commit()
+    try:
+        _OWNER_V31_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _OWNER_V31_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 _URL_REPLACEMENTS = {
     "https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop",
     "https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop",
@@ -3022,3 +3126,4 @@ async def seed_data(db: AsyncSession):
     await _owner_v28(db)
     await _prehnite_earrings_v29(db)
     await _owner_v30(db)
+    await _owner_v31(db)
