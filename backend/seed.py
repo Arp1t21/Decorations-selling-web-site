@@ -3033,6 +3033,31 @@ async def _owner_v32(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
 
+# Серьги от владельца за 31.12.2026 (12:44, «рубин 50»)
+_OWNER_V33_MARKER = UPLOAD_ROOT / ".owner_v33_done"
+
+
+async def _owner_v33(db: AsyncSession) -> None:
+    if _OWNER_V33_MARKER.exists():
+        return
+    name = "Серьги-кольца с рубиновой каплей"
+    if (await db.execute(select(Product.id).where(Product.name == name))).first() is None:
+        images = [f"/products/ruby-drop-hoops-{i}.jpg" for i in (1, 2, 3)]
+        product = Product(
+            name=name, price=50000, category="СЕРЬГИ", collection="БАЗОВАЯ", material="Рубин",
+            description="Гладкие серьги-кольца с подвижной каплей рубина. Держатель подвески украшен мелкими сверкающими камнями.",
+            image=images[0], in_stock=True,
+        )
+        product.images = images
+        db.add(product)
+    await db.commit()
+    try:
+        _OWNER_V33_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _OWNER_V33_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 _URL_REPLACEMENTS = {
     "https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop",
     "https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop",
@@ -3181,3 +3206,4 @@ async def seed_data(db: AsyncSession):
     await _owner_v30(db)
     await _owner_v31(db)
     await _owner_v32(db)
+    await _owner_v33(db)
