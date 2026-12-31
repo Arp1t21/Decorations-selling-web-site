@@ -2980,6 +2980,59 @@ async def _owner_v31(db: AsyncSession) -> None:
         logger.warning(f"Не удалось сохранить отметку: {exc}")
 
 
+# Третья партия от владельца за 31.12.2026 (12:38–12:39)
+_OWNER_V32_MARKER = UPLOAD_ROOT / ".owner_v32_done"
+_NEW_V32 = [
+    {
+        "name": "Серьги-венки с цветами", "price": 45000, "category": "СЕРЬГИ", "material": None,
+        "description": "Лёгкие ажурные серьги в виде венков: тонкие переплетённые веточки с мелкими цветами.",
+        "images": ["/products/flower-wreath-earrings-1.jpg", "/products/flower-wreath-earrings-2.jpg", "/products/flower-wreath-earrings-3.jpg"],
+    },
+    {
+        "name": "Двухрядное колье из розовых цирконов", "price": 65000, "category": "КОЛЬЕ", "material": "Циркон",
+        "description": "Тонкое колье из мелких гранёных цирконов нежного розового оттенка, уложенных в два ряда. Серьги-венки с фото продаются отдельно.",
+        "images": ["/products/pink-zircon-necklace-1.jpg", "/products/pink-zircon-necklace-2.jpg"],
+    },
+    {
+        "name": "Колье с нефритом и цирконами", "price": 65000, "category": "КОЛЬЕ", "material": "Нефрит, циркон",
+        "description": "Тонкая нить оливковых цирконов с крупными гранёными бусинами нефрита в центре.",
+        "images": ["/products/nephrite-zircon-necklace-1.jpg", "/products/nephrite-zircon-necklace-2.jpg", "/products/nephrite-zircon-necklace-3.jpg"],
+    },
+    {
+        "name": "Колье-галстук с аметистом", "price": 85000, "category": "КОЛЬЕ", "material": "Аметист, цепочка",
+        "description": "Колье-галстук на фактурной цепочке с гранёными аметистами и светлыми бусинами. Длинный подвижный конец завершает светлая капля.",
+        "images": ["/products/amethyst-lariat-necklace-1.jpg", "/products/amethyst-lariat-necklace-2.jpg", "/products/amethyst-lariat-necklace-3.jpg", "/products/amethyst-lariat-necklace-4.jpg"],
+    },
+    {
+        "name": "Колье с агатовой подвеской и цирконами", "price": 110000, "category": "КОЛЬЕ", "material": "Агат, циркон",
+        "description": "Нить тёмных гранёных цирконов со сверкающей подвеской: голубой камень и удлинённая чёрная капля. Цена за колье, по серьгам с фото уточните при заказе.",
+        "images": ["/products/agate-zircon-pendant-necklace-1.jpg", "/products/agate-zircon-pendant-necklace-2.jpg", "/products/agate-zircon-pendant-necklace-3.jpg"],
+    },
+]
+
+
+async def _owner_v32(db: AsyncSession) -> None:
+    if _OWNER_V32_MARKER.exists():
+        return
+    existing = set((await db.execute(select(Product.name))).scalars().all())
+    for data in _NEW_V32:
+        if data["name"] in existing:
+            continue
+        product = Product(
+            name=data["name"], price=data["price"], category=data["category"], collection="БАЗОВАЯ",
+            material=data["material"], description=data["description"], image=data["images"][0], in_stock=True,
+        )
+        product.images = data["images"]
+        db.add(product)
+        await db.flush()
+    await db.commit()
+    try:
+        _OWNER_V32_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _OWNER_V32_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 _URL_REPLACEMENTS = {
     "https://images.unsplash.com/photo-1515562141589-67f0d569b6e5?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&h=700&fit=crop",
     "https://images.unsplash.com/photo-1599459183200-59c3fd3c3c3e?w=600&h=700&fit=crop": "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=600&h=700&fit=crop",
@@ -3127,3 +3180,4 @@ async def seed_data(db: AsyncSession):
     await _prehnite_earrings_v29(db)
     await _owner_v30(db)
     await _owner_v31(db)
+    await _owner_v32(db)

@@ -102,7 +102,7 @@ export const onSale = (products) =>
   (products || []).filter((p) => p.old_price && p.old_price > p.price && p.category !== 'СЕРТИФИКАТЫ');
 
 // «Новинки»: последние добавленные украшения (сертификаты не считаем)
-export const NEW_ARRIVALS_COUNT = 20;
+export const NEW_ARRIVALS_COUNT = 24;
 export const newArrivals = (products, count = NEW_ARRIVALS_COUNT) =>
   [...(products || [])]
     .filter((p) => p.category !== 'СЕРТИФИКАТЫ')

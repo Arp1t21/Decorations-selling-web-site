@@ -1,7 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { ShoppingBag, Heart, User, X, ShieldCheck, Search } from '../Icons/Icons';
+import { ShoppingBag, Heart, User, ShieldCheck, Search } from '../Icons/Icons';
 import { useCart } from '../../context/CartContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useAuth } from '../../context/AuthContext';
@@ -48,6 +48,16 @@ function Header() {
     return () => ro.disconnect();
   }, []);
 
+  // Мобильное меню раскрывается из-под шапки: запоминаем, где её нижний край сейчас
+  const placeMenu = () => {
+    const bottom = headerRef.current?.getBoundingClientRect().bottom ?? 0;
+    document.documentElement.style.setProperty('--menu-top', `${Math.round(bottom)}px`);
+  };
+  const toggleMenu = () => {
+    placeMenu();
+    setMenuOpen((v) => !v);
+  };
+
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 24);
@@ -67,9 +77,13 @@ function Header() {
     if (!menuOpen) return undefined;
     document.body.style.overflow = 'hidden';
     const onKey = (e) => e.key === 'Escape' && setMenuOpen(false);
+    // Повернули телефон или растянули окно — шторка остаётся ровно под шапкой
+    const onResize = () => (window.innerWidth > 1023 ? setMenuOpen(false) : placeMenu());
+    window.addEventListener('resize', onResize);
     document.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = '';
+      window.removeEventListener('resize', onResize);
       document.removeEventListener('keydown', onKey);
     };
   }, [menuOpen]);
@@ -155,7 +169,7 @@ function Header() {
 
       <header
         ref={headerRef}
-        className={`${styles.header} ${scrolled ? styles.scrolled : ''} ${megaOpen ? styles.megaActive : ''}`}
+        className={`${styles.header} ${scrolled ? styles.scrolled : ''} ${megaOpen ? styles.megaActive : ''} ${menuOpen ? styles.menuActive : ''}`}
         onMouseLeave={closeMegaSoon}
       >
         <div className={styles.bar}>
@@ -163,8 +177,8 @@ function Header() {
             <button
               type="button"
               className={styles.burger}
-              onClick={() => setMenuOpen(true)}
-              aria-label="Открыть меню"
+              onClick={toggleMenu}
+              aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
               aria-expanded={menuOpen}
             >
               <span />
@@ -243,7 +257,10 @@ function Header() {
             <button
               type="button"
               className={styles.bag}
-              onClick={openCart}
+              onClick={() => {
+                setMenuOpen(false);
+                openCart();
+              }}
               aria-label={`Корзина${cartCount ? `: ${cartCount}` : ''}`}
             >
               <ShoppingBag size={22} strokeWidth={1.15} className={styles.bagIcon} />
@@ -324,27 +341,18 @@ function Header() {
         </div>
       </header>
 
-      {/* Мобильное меню на весь экран */}
-      <div className={`${styles.drawer} ${menuOpen ? styles.drawerOpen : ''}`} aria-hidden={!menuOpen}>
-        <div className={styles.drawerHead}>
-          <img src={aruStoneLogo} alt="Aru Stone" className={styles.drawerLogo} />
-          <button
-            type="button"
-            className={styles.drawerClose}
-            onClick={() => setMenuOpen(false)}
-            aria-label="Закрыть меню"
-          >
-            <X size={22} strokeWidth={1.25} />
-          </button>
-        </div>
+      {/* Лёгкое затемнение страницы под выпадающим меню на компьютере */}
+      <div className={`${styles.scrim} ${megaOpen ? styles.scrimOn : ''}`} aria-hidden="true" />
 
+      {/* Мобильное меню: шторка под шапкой */}
+      <div className={`${styles.drawer} ${menuOpen ? styles.drawerOpen : ''}`} aria-hidden={!menuOpen}>
         <nav
           className={styles.drawerNav}
           aria-label="Меню"
           // закрываем и тогда, когда нажали на уже открытый раздел (адрес не меняется)
           onClick={(e) => e.target.closest('a') && setMenuOpen(false)}
         >
-          <div className={styles.drawerTiles} style={{ '--i': 0 }}>
+          <div className={styles.drawerTiles}>
             {menu.collections
               .filter((e) => e.key !== 'ВСЕ')
               .map((e) => (
@@ -357,7 +365,7 @@ function Header() {
               ))}
           </div>
 
-          <div className={styles.drawerKinds} style={{ '--i': 1 }}>
+          <div className={styles.drawerKinds}>
             <div className={styles.drawerKindsHead}>
               <span>Украшения</span>
               <Link to="/catalog">Смотреть все</Link>
@@ -371,7 +379,7 @@ function Header() {
             </ul>
           </div>
 
-          <div className={styles.drawerSmall} style={{ '--i': 2 }}>
+          <div className={styles.drawerSmall}>
             <Link to="/favorites">
               Избранное{favoritesCount > 0 ? ` (${favoritesCount})` : ''}
             </Link>

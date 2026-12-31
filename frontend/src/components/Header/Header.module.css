@@ -28,7 +28,8 @@
 }
 
 .scrolled,
-.megaActive {
+.megaActive,
+.menuActive {
   border-bottom-color: var(--line);
 }
 
@@ -200,10 +201,23 @@
   display: block;
   height: 1px;
   background: var(--espresso);
+  transition:
+    transform 460ms var(--ease-drawer),
+    clip-path 460ms var(--ease-drawer);
 }
 
 .burger span:last-child {
-  width: 65%;
+  clip-path: inset(0 35% 0 0);
+}
+
+/* Две линии плавно складываются в крестик */
+.menuActive .burger span:first-child {
+  transform: translateY(4px) rotate(45deg);
+}
+
+.menuActive .burger span:last-child {
+  clip-path: inset(0);
+  transform: translateY(-4px) rotate(-45deg);
 }
 
 /* ── Выпадающее меню «Украшения» ─────────────── */
@@ -214,22 +228,48 @@
   top: 100%;
   background: var(--ivory);
   border-bottom: 1px solid var(--line);
-  opacity: 0;
-  transform: translateY(-6px);
+  /* раскрывается сверху вниз, как шторка; закрывается быстрее, чем открывается */
+  clip-path: inset(0 0 100% 0);
   visibility: hidden;
   pointer-events: none;
   transition:
-    opacity 260ms var(--ease-out),
-    transform 260ms var(--ease-out),
-    visibility 0s linear 260ms;
+    clip-path 280ms var(--ease-drawer),
+    visibility 0s linear 280ms;
 }
 
 .megaOpen {
-  opacity: 1;
-  transform: none;
+  clip-path: inset(0);
   visibility: visible;
   pointer-events: auto;
-  transition-delay: 0s;
+  transition:
+    clip-path 560ms var(--ease-drawer),
+    visibility 0s;
+}
+
+/* Содержимое едет вместе со шторкой чуть медленнее её — появляется глубина */
+.megaInner {
+  transform: translateY(-28px);
+  transition: transform 280ms var(--ease-drawer);
+}
+
+.megaOpen .megaInner {
+  transform: none;
+  transition-duration: 560ms;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 190;
+  background: var(--espresso);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms var(--ease-out);
+}
+
+.scrimOn {
+  opacity: 0.22;
+  transition-duration: 560ms;
 }
 
 .megaInner {
@@ -285,7 +325,9 @@
   color: var(--espresso);
   text-decoration: none;
   white-space: nowrap;
-  transition: color 200ms ease;
+  transition:
+    color 200ms ease,
+    transform 320ms var(--ease-out);
 }
 
 .megaService {
@@ -373,6 +415,7 @@
 
   .megaGroups .megaList a:hover {
     color: var(--espresso);
+    transform: translateX(6px);
   }
 
   .megaService a:hover {
@@ -384,53 +427,30 @@
   }
 }
 
-/* ── Мобильное меню на весь экран ────────────── */
+/* ── Мобильное меню: шторка из-под шапки ─────── */
 .drawer {
   position: fixed;
-  inset: 0;
-  z-index: 1000;
+  top: var(--menu-top, 64px);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 190;
   display: flex;
   flex-direction: column;
   background: var(--ivory);
-  opacity: 0;
+  clip-path: inset(0 0 100% 0);
   visibility: hidden;
-  transform: translateY(-8px);
   transition:
-    opacity 350ms var(--ease-out),
-    transform 350ms var(--ease-out),
-    visibility 0s linear 350ms;
+    clip-path 400ms var(--ease-drawer),
+    visibility 0s linear 400ms;
 }
 
 .drawerOpen {
-  opacity: 1;
+  clip-path: inset(0);
   visibility: visible;
-  transform: none;
-  transition-delay: 0s;
-}
-
-.drawerHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 68px;
-  padding: 0 var(--gutter);
-  border-bottom: 1px solid var(--line);
-}
-
-.drawerLogo {
-  height: 20px;
-  width: auto;
-}
-
-.drawerClose {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  margin-right: -8px;
-  border: 0;
-  background: none;
-  cursor: pointer;
+  transition:
+    clip-path 780ms var(--ease-drawer),
+    visibility 0s;
 }
 
 .drawerNav {
@@ -474,6 +494,15 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform: scale(1.14);
+  transition: transform 400ms var(--ease-drawer);
+}
+
+/* Фото плавно «садятся» в рамку, пока опускается шторка */
+.drawerOpen .drawerTileImg img {
+  transform: none;
+  transition-duration: 1300ms;
+  transition-timing-function: var(--ease-out);
 }
 
 .drawerTileTitle {
@@ -552,23 +581,47 @@
   opacity: 0.55;
 }
 
-/* Три группы меню появляются по очереди */
+/* Одно движение: ведёт шторка, группы догоняют её — чем ниже, тем короче ход */
 .drawerTiles,
 .drawerKinds,
-.drawerSmall {
+.drawerSmall,
+.drawerFoot {
   opacity: 0;
-  transform: translateY(10px);
   transition:
-    opacity 300ms var(--ease-out),
-    transform 300ms var(--ease-out);
+    opacity 180ms var(--ease-out),
+    transform 400ms var(--ease-drawer);
+}
+
+.drawerTiles {
+  transform: translateY(-36px);
+}
+
+.drawerKinds {
+  transform: translateY(-26px);
+}
+
+.drawerSmall {
+  transform: translateY(-14px);
 }
 
 .drawerOpen .drawerTiles,
 .drawerOpen .drawerKinds,
-.drawerOpen .drawerSmall {
+.drawerOpen .drawerSmall,
+.drawerOpen .drawerFoot {
   opacity: 1;
   transform: none;
-  transition-delay: calc(40ms + var(--i, 0) * 50ms);
+  transition:
+    opacity 480ms var(--ease-out),
+    transform 860ms var(--ease-out);
+}
+
+.drawerOpen .drawerKinds {
+  transition-delay: 90ms;
+}
+
+.drawerOpen .drawerSmall,
+.drawerOpen .drawerFoot {
+  transition-delay: 150ms;
 }
 
 .drawerFoot {
@@ -669,14 +722,32 @@
   }
 }
 
+/* Меньше движения: только мягкое появление */
 @media (prefers-reduced-motion: reduce) {
   .drawer,
+  .mega {
+    clip-path: none;
+    opacity: 0;
+    transition: opacity 200ms ease, visibility 0s linear 200ms;
+  }
+
+  .drawerOpen,
+  .megaOpen {
+    opacity: 1;
+    transition: opacity 200ms ease, visibility 0s;
+  }
+
+  .megaInner,
   .drawerTiles,
   .drawerKinds,
   .drawerSmall,
+  .drawerTileImg img,
   .megaPreviewImg img,
-  .mega {
-    transition-duration: 1ms !important;
-    transition-delay: 0ms !important;
+  .megaGroups .megaList a:hover {
+    transform: none;
+  }
+
+  .burger span {
+    transition: none;
   }
 }
