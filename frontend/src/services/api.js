@@ -130,6 +130,12 @@ export async function fetchProductById(id) {
   }
 }
 
+// Товар изменили в админке — меню и разделы витрины перечитывают список сразу, без ожидания
+const productsChanged = (result) => {
+  window.dispatchEvent(new Event('aru-products-changed'));
+  return result;
+};
+
 export async function createProduct(productData) {
   return apiRequest(
     '/products',
@@ -142,7 +148,7 @@ export async function createProduct(productData) {
       body: JSON.stringify(productData),
     },
     'Не удалось создать товар'
-  );
+  ).then(productsChanged);
 }
 
 export async function updateProduct(id, productData) {
@@ -157,7 +163,7 @@ export async function updateProduct(id, productData) {
       body: JSON.stringify(productData),
     },
     'Не удалось обновить товар'
-  );
+  ).then(productsChanged);
 }
 
 export async function deleteProduct(id) {
@@ -171,7 +177,7 @@ export async function deleteProduct(id) {
     },
     'Не удалось удалить товар'
   );
-  return true;
+  return productsChanged(true);
 }
 
 export async function uploadImage(file) {

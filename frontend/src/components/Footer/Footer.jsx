@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
+import { useStorefrontProducts, onSale } from '../../utils/useStorefront';
 import styles from './Footer.module.css';
 
 function Footer() {
   const year = new Date().getFullYear();
+  const { products } = useStorefrontProducts();
   return (
     <footer className={styles.footer}>
       <div className={styles.inner}>
@@ -18,7 +20,7 @@ function Footer() {
             <span className={styles.colTitle}>Украшения</span>
             <Link to="/catalog">Вся коллекция</Link>
             <Link to="/catalog?category=НОВИНКИ">Новинки</Link>
-            <Link to="/catalog?category=АУТЛЕТ">Аутлет</Link>
+            {onSale(products).length > 0 && <Link to="/catalog?category=АУТЛЕТ">Аутлет</Link>}
             <Link to="/catalog?category=КОМПЛЕКТЫ">Комплекты</Link>
             <Link to="/catalog?category=КОЛЬЕ">Колье</Link>
             <Link to="/catalog?category=КОЛЬЕ-СЕРДЦА">Колье-сердца</Link>

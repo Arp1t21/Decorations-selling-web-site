@@ -39,6 +39,7 @@ import {
   formatDateTime,
   ORDER_STATUS_META,
 } from '../../utils/format';
+import { changeDiscountField, resolveDiscount } from '../../utils/discount';
 import styles from './AdminDashboard.module.css';
 import NotificationsPanel from './NotificationsPanel';
 
@@ -103,6 +104,10 @@ export default function AdminDashboard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [formData, setFormData] = useState(EMPTY_FORM);
+  // Цена, старая цена и процент скидки связаны: меняешь одно — остальное пересчитывается
+  const setDiscountField = (field, value) =>
+    setFormData((prev) => ({ ...prev, ...changeDiscountField(prev, field, value) }));
+  const discountPreview = resolveDiscount(formData);
   const [imageUrlDraft, setImageUrlDraft] = useState('');
   const [modalError, setModalError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -380,8 +385,8 @@ export default function AdminDashboard() {
       return;
     }
 
-    let numOldPrice = formData.old_price !== '' ? Number(formData.old_price) : null;
-    let numDiscount = formData.discount_percent !== '' ? Number(formData.discount_percent) : null;
+    const numOldPrice = formData.old_price !== '' ? Number(formData.old_price) : null;
+    const numDiscount = formData.discount_percent !== '' ? Number(formData.discount_percent) : null;
 
     if (numDiscount !== null && (!Number.isFinite(numDiscount) || numDiscount < 0 || numDiscount > 99)) {
       setModalError('Скидка должна быть в диапазоне от 0 до 99%');
@@ -391,26 +396,14 @@ export default function AdminDashboard() {
       setModalError('Старая цена должна быть больше нуля');
       return;
     }
-    if (numDiscount === 0) {
-      numOldPrice = null;
-      numDiscount = null;
-    } else if (numOldPrice !== null && numOldPrice <= numPrice) {
-      numOldPrice = null;
-      numDiscount = null;
-    } else if (numOldPrice && numOldPrice > numPrice) {
-      numDiscount = Math.max(1, Math.min(99, Math.round(((numOldPrice - numPrice) / numOldPrice) * 100)));
-    } else if (numDiscount && numDiscount > 0 && numDiscount < 100) {
-      numOldPrice = Math.round(numPrice / (1 - numDiscount / 100));
-    }
+    const deal = resolveDiscount(formData);
 
     const cleanImages = formData.images.map((u) => u.trim()).filter(Boolean).slice(0, 10);
     const primaryImage = cleanImages[0] || null;
 
     const payload = {
       name: cleanName,
-      price: Math.round(numPrice),
-      old_price: numOldPrice ? Math.round(numOldPrice) : null,
-      discount_percent: numDiscount ? Math.round(numDiscount) : null,
+      ...deal,
       category: formData.category,
       collection: formData.collection.trim() || 'БАЗОВАЯ',
       description: formData.description.trim() || null,
@@ -1023,25 +1016,7 @@ export default function AdminDashboard() {
                     type="number"
                     min="1"
                     value={formData.price}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setFormData((prev) => {
-                        const next = { ...prev, price: val };
-                        const p = Number(val);
-                        const oldP = Number(prev.old_price);
-                        if (prev.old_price !== '' && Number.isFinite(p) && p > 0) {
-                          if (oldP <= p) {
-                            next.old_price = '';
-                            next.discount_percent = '';
-                          } else {
-                            next.discount_percent = String(
-                              Math.max(1, Math.min(99, Math.round(((oldP - p) / oldP) * 100)))
-                            );
-                          }
-                        }
-                        return next;
-                      });
-                    }}
+                    onChange={(e) => setDiscountField('price', e.target.value)}
                     className={styles.modalInput}
                     required
                   />
@@ -1056,26 +1031,7 @@ export default function AdminDashboard() {
                     type="number"
                     min="1"
                     value={formData.old_price}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setFormData((prev) => {
-                        const next = { ...prev, old_price: val };
-                        if (val === '') {
-                          next.discount_percent = '';
-                        } else {
-                          const p = Number(prev.price);
-                          const oldP = Number(val);
-                          if (p > 0 && oldP > p) {
-                            next.discount_percent = String(
-                              Math.max(1, Math.min(99, Math.round(((oldP - p) / oldP) * 100)))
-                            );
-                          } else if (p > 0 && oldP <= p) {
-                            next.discount_percent = '';
-                          }
-                        }
-                        return next;
-                      });
-                    }}
+                    onChange={(e) => setDiscountField('old_price', e.target.value)}
                     className={styles.modalInput}
                     placeholder="Для зачеркнутой цены"
                   />
@@ -1091,26 +1047,17 @@ export default function AdminDashboard() {
                     min="0"
                     max="99"
                     value={formData.discount_percent}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setFormData((prev) => {
-                        const next = { ...prev, discount_percent: val };
-                        if (val === '' || Number(val) <= 0) {
-                          next.old_price = '';
-                        } else {
-                          const p = Number(prev.price);
-                          const disc = Number(val);
-                          if (p > 0 && disc > 0 && disc < 100) {
-                            next.old_price = String(Math.round(p / (1 - disc / 100)));
-                          }
-                        }
-                        return next;
-                      });
-                    }}
+                    onChange={(e) => setDiscountField('discount_percent', e.target.value)}
                     className={styles.modalInput}
                     placeholder="0–99"
                   />
                 </div>
+
+                <p className={styles.modalHint}>
+                  {discountPreview.old_price
+                    ? `Было ${formatPrice(discountPreview.old_price)}, стало ${formatPrice(discountPreview.price)}. Украшение само появится в разделе «Аутлет».`
+                    : 'Введите процент — новая цена посчитается сама, а украшение появится в разделе «Аутлет».'}
+                </p>
 
                 <div className={styles.modalField}>
                   <label className={styles.modalLabel} htmlFor="prod-category">

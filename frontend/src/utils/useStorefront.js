@@ -31,13 +31,21 @@ export function useStorefrontProducts() {
 
   useEffect(() => {
     let active = true;
-    loadStorefront().then((list) => {
-      if (!active) return;
-      setProducts(list);
-      setLoaded(true);
-    });
+    const load = () =>
+      loadStorefront().then((list) => {
+        if (!active) return;
+        setProducts(list);
+        setLoaded(true);
+      });
+    const reload = () => {
+      cacheAt = 0;
+      load();
+    };
+    load();
+    window.addEventListener('aru-products-changed', reload);
     return () => {
       active = false;
+      window.removeEventListener('aru-products-changed', reload);
     };
   }, []);
 

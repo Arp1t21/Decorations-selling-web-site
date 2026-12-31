@@ -20,6 +20,7 @@ import { wearWith } from '../../utils/useStorefront';
 import { categoryTitle } from '../../utils/useStorefront';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
 import { formatPrice, formatExpectedDate, descriptionParagraphs, isOneOfAKind } from '../../utils/format';
+import { changeDiscountField, resolveDiscount } from '../../utils/discount';
 import styles from './ProductPage.module.css';
 
 // Варианты покупки в форме редактирования: «Комплект — 110000» по строке
@@ -76,6 +77,22 @@ const ProductPage = () => {
   const [focusLabel, setFocusLabel] = useState(null);
   const [editOldPrice, setEditOldPrice] = useState('');
   const [editDiscountPercent, setEditDiscountPercent] = useState('');
+  // Цена, старая цена и процент скидки связаны: меняешь одно — остальное пересчитывается
+  const setDiscountField = (field, value) => {
+    const next = changeDiscountField(
+      { price: editPrice, old_price: editOldPrice, discount_percent: editDiscountPercent },
+      field,
+      value
+    );
+    setEditPrice(next.price);
+    setEditOldPrice(next.old_price);
+    setEditDiscountPercent(next.discount_percent);
+  };
+  const discountPreview = resolveDiscount({
+    price: editPrice,
+    old_price: editOldPrice,
+    discount_percent: editDiscountPercent,
+  });
 
   // Drag and Drop состояния для фотографий
   const [draggedIdx, setDraggedIdx] = useState(null);
@@ -233,13 +250,12 @@ const ProductPage = () => {
     setPicked(next);
     setFocusLabel(next.includes(label) ? label : next[next.length - 1]);
   };
-  const hasProductDiscount = Boolean(
-    (product?.old_price && product?.old_price > product?.price) || 
-    (product?.discount_percent && product?.discount_percent > 0)
-  );
-  const productDiscountPercent = product?.discount_percent 
-    ? product.discount_percent 
-    : (product?.old_price && product?.price ? Math.round(((product.old_price - product.price) / product.old_price) * 100) : null);
+  // Скидка относится к товару целиком: у комплекта она видна, пока выбран весь комплект
+  const wholeProduct = !hasOptions || (picked.length === 1 && picked[0] === SET_LABEL);
+  const hasProductDiscount = Boolean(product?.old_price && product.old_price > product.price && wholeProduct);
+  const productDiscountPercent = hasProductDiscount
+    ? Math.round(((product.old_price - product.price) / product.old_price) * 100)
+    : null;
 
   const hasSpecifications = Boolean(
     product && (product.material || product.weight || product.length || product.size || product.extra_details)
@@ -440,14 +456,13 @@ const ProductPage = () => {
       setFeedbackMessage({ type: 'error', text: 'Укажите корректную стоимость товара больше нуля' });
       return;
     }
-    const numPrice = Math.round(rawPrice);
     if (editImages.length === 0) {
       setFeedbackMessage({ type: 'error', text: 'Добавьте хотя бы одну фотографию товара' });
       return;
     }
 
-    let numOldPrice = editOldPrice !== '' ? Math.round(Number(editOldPrice)) : null;
-    let numDiscount = editDiscountPercent !== '' ? Math.round(Number(editDiscountPercent)) : null;
+    const numOldPrice = editOldPrice !== '' ? Math.round(Number(editOldPrice)) : null;
+    const numDiscount = editDiscountPercent !== '' ? Math.round(Number(editDiscountPercent)) : null;
 
     if (numDiscount !== null && (!Number.isFinite(numDiscount) || numDiscount < 0 || numDiscount > 99)) {
       setFeedbackMessage({ type: 'error', text: 'Скидка должна быть в диапазоне от 0 до 99%' });
@@ -462,21 +477,9 @@ const ProductPage = () => {
     setFeedbackMessage({ type: '', text: '' });
 
     try {
-      if (numDiscount === 0) {
-        numOldPrice = null;
-        numDiscount = null;
-      } else if (numOldPrice !== null && numOldPrice <= numPrice) {
-        numOldPrice = null;
-        numDiscount = null;
-      } else if (numOldPrice && numOldPrice > numPrice) {
-        numDiscount = Math.max(1, Math.min(99, Math.round(((numOldPrice - numPrice) / numOldPrice) * 100)));
-      } else if (numDiscount && numDiscount > 0 && numDiscount < 100) {
-        numOldPrice = Math.round(numPrice / (1 - numDiscount / 100));
-      }
-
       const updatedData = {
         name: editName.trim(),
-        price: numPrice,
+        ...resolveDiscount({ price: editPrice, old_price: editOldPrice, discount_percent: editDiscountPercent }),
         category: editCategory,
         collection: editCollection.trim() || 'БАЗОВАЯ',
         description: editDescription.trim() || null,
@@ -494,8 +497,6 @@ const ProductPage = () => {
           // фото, раздел и название изделия сохраняются — меняются только название варианта и цена
           return prev ? { ...prev, ...o } : o;
         }),
-        old_price: numOldPrice,
-        discount_percent: numDiscount,
       };
 
       const result = await updateProduct(product.id, updatedData);
@@ -843,22 +844,7 @@ const ProductPage = () => {
                   <input
                     type="number"
                     value={editPrice}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setEditPrice(val);
-                      const p = Number(val);
-                      const oldP = Number(editOldPrice);
-                      if (editOldPrice !== '' && Number.isFinite(p) && p > 0) {
-                        if (oldP <= p) {
-                          setEditOldPrice('');
-                          setEditDiscountPercent('');
-                        } else {
-                          setEditDiscountPercent(
-                            String(Math.max(1, Math.min(99, Math.round(((oldP - p) / oldP) * 100))))
-                          );
-                        }
-                      }
-                    }}
+                    onChange={(e) => setDiscountField('price', e.target.value)}
                     className={styles.inlinePriceInput}
                     placeholder="15000"
                     min="1"
@@ -879,19 +865,7 @@ const ProductPage = () => {
                     <input
                       type="number"
                       value={editOldPrice}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setEditOldPrice(val);
-                        if (val === '') {
-                          setEditDiscountPercent('');
-                        } else if (editPrice && Number(val) > Number(editPrice)) {
-                          setEditDiscountPercent(
-                            String(Math.max(1, Math.min(99, Math.round(((Number(val) - Number(editPrice)) / Number(val)) * 100))))
-                          );
-                        } else if (editPrice && Number(val) <= Number(editPrice)) {
-                          setEditDiscountPercent('');
-                        }
-                      }}
+                      onChange={(e) => setDiscountField('old_price', e.target.value)}
                       className={styles.inlinePriceInput}
                       placeholder="Напр.: 35000"
                       min="1"
@@ -902,15 +876,7 @@ const ProductPage = () => {
                     <input
                       type="number"
                       value={editDiscountPercent}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setEditDiscountPercent(val);
-                        if (val === '' || Number(val) <= 0) {
-                          setEditOldPrice('');
-                        } else if (editPrice && Number(val) > 0 && Number(val) < 100) {
-                          setEditOldPrice(String(Math.round(Number(editPrice) / (1 - Number(val) / 100))));
-                        }
-                      }}
+                      onChange={(e) => setDiscountField('discount_percent', e.target.value)}
                       className={styles.inlinePriceInput}
                       placeholder="Напр.: 20"
                       min="0"
@@ -919,7 +885,9 @@ const ProductPage = () => {
                   </div>
                 </div>
                 <span className={styles.helperNoticeText}>
-                  Если указать старую цену выше текущей, на карточке и странице товара появится скидочный бейдж и перечеркнутая цена.
+                  {discountPreview.old_price
+                    ? `Было ${formatPrice(discountPreview.old_price)}, стало ${formatPrice(discountPreview.price)}. Украшение само появится в разделе «Аутлет».`
+                    : 'Введите процент — новая цена посчитается сама, а украшение появится в разделе «Аутлет».'}
                 </span>
               </div>
 
@@ -1091,11 +1059,11 @@ const ProductPage = () => {
 
               {/* Цена (со скидкой, если она есть) */}
               <div className={styles.priceContainer}>
-                <span className={`${styles.price} ${hasProductDiscount && !hasOptions ? styles.priceWithDiscount : ''}`}>
+                <span className={`${styles.price} ${hasProductDiscount ? styles.priceWithDiscount : ''}`}>
                   {priceFrom ? 'от ' : ''}
                   {formatPrice(displayPrice)}
                 </span>
-                {hasProductDiscount && !hasOptions && product.old_price && (
+                {hasProductDiscount && (
                   <span className={styles.discountMetaInline}>
                     <span className={styles.oldPrice}>{formatPrice(product.old_price)}</span>
                     <span className={styles.discountBadge}>−{productDiscountPercent}%</span>

@@ -34,14 +34,21 @@ def _validate_safe_url(value: Optional[str]) -> Optional[str]:
     return cleaned
 
 
-def _validate_safe_url_list(values: Optional[List[str]]) -> Optional[List[str]]:
+def _validate_product_photo(value: Optional[str]) -> Optional[str]:
+    """Фото товара: снимок из сборки сайта (/products/имя.jpg, /certificates/имя.jpg) или обычный безопасный адрес."""
+    if isinstance(value, str) and re.fullmatch(r"/(products|certificates)/[A-Za-z0-9_-]+\.jpg", value.strip()):
+        return value.strip()
+    return _validate_safe_url(value)
+
+
+def _validate_product_photos(values: Optional[List[str]]) -> Optional[List[str]]:
     if values is None:
         return None
     cleaned_list: List[str] = []
     for item in values:
         if item is None:
             continue
-        validated = _validate_safe_url(str(item))
+        validated = _validate_product_photo(str(item))
         if validated:
             cleaned_list.append(validated)
     return cleaned_list[:10]
@@ -153,17 +160,12 @@ class ProductOption(BaseModel):
     @field_validator("card")
     @classmethod
     def validate_option_card(cls, v: Optional[str]) -> Optional[str]:
-        if isinstance(v, str) and re.fullmatch(r"/products/[A-Za-z0-9_-]+\.jpg", v.strip()):
-            return v.strip()
-        return _validate_safe_url(v)
+        return _validate_product_photo(v)
 
     @field_validator("image")
     @classmethod
     def validate_option_image(cls, v: Optional[str]) -> Optional[str]:
-        # фото магазина из сборки сайта: /products/имя.jpg
-        if isinstance(v, str) and re.fullmatch(r"/products/[A-Za-z0-9_-]+\.jpg", v.strip()):
-            return v.strip()
-        return _validate_safe_url(v)
+        return _validate_product_photo(v)
 
 
 class ProductBase(BaseModel):
@@ -190,12 +192,12 @@ class ProductCreate(ProductBase):
     @field_validator("image")
     @classmethod
     def validate_product_image(cls, v: Optional[str]) -> Optional[str]:
-        return _validate_safe_url(v)
+        return _validate_product_photo(v)
 
     @field_validator("images")
     @classmethod
     def validate_product_images(cls, v: Optional[List[str]]) -> List[str]:
-        return _validate_safe_url_list(v) or []
+        return _validate_product_photos(v) or []
 
 
 class ProductUpdate(BaseModel):
@@ -220,12 +222,12 @@ class ProductUpdate(BaseModel):
     @field_validator("image")
     @classmethod
     def validate_update_image(cls, v: Optional[str]) -> Optional[str]:
-        return _validate_safe_url(v)
+        return _validate_product_photo(v)
 
     @field_validator("images")
     @classmethod
     def validate_update_images(cls, v: Optional[List[str]]) -> Optional[List[str]]:
-        return _validate_safe_url_list(v)
+        return _validate_product_photos(v)
 
 
 class ProductResponse(ProductBase):

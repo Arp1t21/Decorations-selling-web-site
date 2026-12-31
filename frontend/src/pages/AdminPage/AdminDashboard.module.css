@@ -929,6 +929,14 @@
   gap: 0.35rem;
 }
 
+.modalHint {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #57534e;
+}
+
 .modalLabel {
   font-size: 0.7rem;
   font-weight: 600;

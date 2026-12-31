@@ -36,6 +36,11 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-soft: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-glide: cubic-bezier(0.4, 0, 0.1, 1); /* меню: мягкий разгон и долгое оседание */
+  --menu-in: 700ms;
+  --menu-out: 480ms;
+  --mega-in: 560ms;
+  --mega-out: 380ms;
 
   /* Совместимость со старыми модулями */
   --color-ink: var(--espresso);

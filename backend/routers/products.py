@@ -76,6 +76,28 @@ def _normalize_discount(
     return None, None
 
 
+SET_LABEL = "Комплект"
+
+
+def _set_option_price(product: Product) -> Optional[int]:
+    return next((o["price"] for o in product.options if o["label"] == SET_LABEL), None)
+
+
+def _sync_set_price(product: Product, previous_price: Optional[int] = None) -> None:
+    """
+    Цена комплекта хранится и у товара, и у варианта «Комплект». Держим их равными, иначе после
+    скидки в каталоге будет одна цена, а в корзине другая. Главнее то, что изменили; если
+    изменили и то и другое — цена товара.
+    """
+    set_price = _set_option_price(product)
+    if set_price is None or set_price == product.price:
+        return
+    if previous_price is not None and product.price == previous_price:
+        product.price = set_price
+        return
+    product.options = [{**o, "price": product.price} if o["label"] == SET_LABEL else o for o in product.options]
+
+
 def _collect_local_product_urls(product: Product) -> Set[str]:
     urls: Set[str] = set()
     if product.image and product.image.startswith("/uploads/products/"):
@@ -236,6 +258,7 @@ async def create_new_product(
 
     new_product = Product(**data)
     new_product.images = images_list[:10]
+    _sync_set_price(new_product)
 
     db.add(new_product)
     await db.commit()
@@ -273,8 +296,12 @@ async def update_product_params(
     update_dict = product_update.model_dump(exclude_unset=True)
     images_list = update_dict.pop("images", None)
 
+    previous_price = product.price
     for field, value in update_dict.items():
         setattr(product, field, value)
+    _sync_set_price(product, previous_price)
+    if product.price != previous_price:
+        explicit_fields.add("price")
 
     if images_list is not None:
         cleaned_images = [img.strip() for img in images_list if img and img.strip()][:10]

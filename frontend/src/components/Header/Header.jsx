@@ -34,6 +34,7 @@ function Header() {
   const isHome = location.pathname === '/';
   const [pastHero, setPastHero] = useState(!isHome);
   const headerRef = useRef(null);
+  const drawerRef = useRef(null);
   const closeTimer = useRef(null);
 
   // Высота шапки в CSS-переменной: под неё прилипает панель каталога
@@ -50,13 +51,27 @@ function Header() {
 
   // Мобильное меню раскрывается из-под шапки: запоминаем, где её нижний край сейчас
   const placeMenu = () => {
-    const bottom = headerRef.current?.getBoundingClientRect().bottom ?? 0;
-    document.documentElement.style.setProperty('--menu-top', `${Math.round(bottom)}px`);
+    const bottom = headerRef.current?.getBoundingClientRect().bottom ?? 64;
+    // прямо на элементе: переменная на всей странице пересчитала бы стили каждого элемента
+    if (drawerRef.current) drawerRef.current.style.top = `${Math.round(bottom)}px`;
   };
   const toggleMenu = () => {
     placeMenu();
     setMenuOpen((v) => !v);
   };
+  // Палец только коснулся кнопки — меню уже отрисовывается за краем, и к началу движения
+  // браузеру остаётся лишь сдвигать готовый слой. Не открыли или закрыли — слой убираем.
+  const [menuWarm, setMenuWarm] = useState(false);
+  const warmMenu = () => {
+    placeMenu();
+    setDrawerSeen(true);
+    setMenuWarm(true);
+  };
+  useEffect(() => {
+    if (menuOpen || !menuWarm) return undefined;
+    const t = setTimeout(() => setMenuWarm(false), 1200);
+    return () => clearTimeout(t);
+  }, [menuOpen, menuWarm]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -177,6 +192,7 @@ function Header() {
             <button
               type="button"
               className={styles.burger}
+              onPointerDown={warmMenu}
               onClick={toggleMenu}
               aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
               aria-expanded={menuOpen}
@@ -277,66 +293,69 @@ function Header() {
           onMouseLeave={closeMegaSoon}
           aria-hidden={!megaOpen}
         >
-          <div className={styles.megaInner} onClick={(e) => e.target.closest('a') && setMegaOpen(false)}>
-            <div className={styles.megaNav}>
-              <div className={styles.megaGroups}>
-                <div>
-                  <span className={styles.megaHead}>Коллекции</span>
-                  <ul className={styles.megaList}>
-                    {menu.collections.map((e) => (
-                      <li key={e.key}>
-                        <Link to={e.href} tabIndex={tab} onMouseEnter={() => setPreviewKey(e.key)} onFocus={() => setPreviewKey(e.key)}>
-                          {e.title}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+          <div className={styles.megaPanel}>
+            <div className={styles.megaInner} onClick={(e) => e.target.closest('a') && setMegaOpen(false)}>
+              <div className={styles.megaNav}>
+                <div className={styles.megaGroups}>
+                  <div>
+                    <span className={styles.megaHead}>Коллекции</span>
+                    <ul className={styles.megaList}>
+                      {menu.collections.map((e) => (
+                        <li key={e.key}>
+                          <Link to={e.href} tabIndex={tab} onMouseEnter={() => setPreviewKey(e.key)} onFocus={() => setPreviewKey(e.key)}>
+                            {e.title}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <span className={styles.megaHead}>Украшения</span>
+                    <ul className={`${styles.megaList} ${styles.megaTwo}`} style={{ '--rows': Math.ceil(menu.list.length / 2) }}>
+                      {menu.list.map((e) => (
+                        <li key={e.key}>
+                          <Link to={e.href} tabIndex={tab} onMouseEnter={() => setPreviewKey(e.key)} onFocus={() => setPreviewKey(e.key)}>
+                            {e.title}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
-                <div>
-                  <span className={styles.megaHead}>Украшения</span>
-                  <ul className={`${styles.megaList} ${styles.megaTwo}`} style={{ '--rows': Math.ceil(menu.list.length / 2) }}>
-                    {menu.list.map((e) => (
-                      <li key={e.key}>
-                        <Link to={e.href} tabIndex={tab} onMouseEnter={() => setPreviewKey(e.key)} onFocus={() => setPreviewKey(e.key)}>
-                          {e.title}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+
+                <ul className={styles.megaService}>
+                  <li><Link to="/delivery" tabIndex={tab}>Доставка и оплата</Link></li>
+                  <li><Link to="/about" tabIndex={tab}>О бренде</Link></li>
+                  <li><a href={PHONE_HREF} tabIndex={tab}>{PHONE}</a></li>
+                  <li><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" tabIndex={tab}>Instagram</a></li>
+                </ul>
               </div>
 
-              <ul className={styles.megaService}>
-                <li><Link to="/delivery" tabIndex={tab}>Доставка и оплата</Link></li>
-                <li><Link to="/about" tabIndex={tab}>О бренде</Link></li>
-                <li><a href={PHONE_HREF} tabIndex={tab}>{PHONE}</a></li>
-                <li><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" tabIndex={tab}>Instagram</a></li>
-              </ul>
-            </div>
-
-            {preview && (
-              <Link to={preview.href} className={styles.megaPreview} tabIndex={-1} aria-hidden="true">
-                <span className={styles.megaPreviewImg}>
-                  {megaSeen &&
-                    previewList.map((e) => (
-                      <img
-                        key={e.key}
-                        src={e.image}
-                        alt=""
-                        className={e.key === preview.key ? styles.megaPreviewOn : ''}
-                        decoding="async"
-                      />
-                    ))}
-                </span>
-                <span className={styles.megaPreviewCaption}>
-                  <span className={styles.megaPreviewTitle}>{preview.title}</span>
-                  <span className={styles.megaPreviewMeta}>
-                    Смотреть
-                    <ArrowRight size={13} strokeWidth={1.25} />
+              {preview && (
+                <Link to={preview.href} className={styles.megaPreview} tabIndex={-1} aria-hidden="true">
+                  <span className={styles.megaPreviewImg}>
+                    {previewList
+                      .filter((e) => megaSeen || (drawerSeen && e.key === preview.key))
+                      .map((e) => (
+                        <img
+                          key={e.key}
+                          src={e.image}
+                          alt=""
+                          className={e.key === preview.key ? styles.megaPreviewOn : ''}
+                          decoding="async"
+                        />
+                      ))}
                   </span>
-                </span>
-              </Link>
-            )}
+                  <span className={styles.megaPreviewCaption}>
+                    <span className={styles.megaPreviewTitle}>{preview.title}</span>
+                    <span className={styles.megaPreviewMeta}>
+                      Смотреть
+                      <ArrowRight size={13} strokeWidth={1.25} />
+                    </span>
+                  </span>
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       </header>
@@ -345,54 +364,62 @@ function Header() {
       <div className={`${styles.scrim} ${megaOpen ? styles.scrimOn : ''}`} aria-hidden="true" />
 
       {/* Мобильное меню: шторка под шапкой */}
-      <div className={`${styles.drawer} ${menuOpen ? styles.drawerOpen : ''}`} aria-hidden={!menuOpen}>
-        <nav
-          className={styles.drawerNav}
-          aria-label="Меню"
-          // закрываем и тогда, когда нажали на уже открытый раздел (адрес не меняется)
-          onClick={(e) => e.target.closest('a') && setMenuOpen(false)}
-        >
-          <div className={styles.drawerTiles}>
-            {menu.collections
-              .filter((e) => e.key !== 'ВСЕ')
-              .map((e) => (
-                <Link key={e.key} to={e.href} className={styles.drawerTile}>
-                  <span className={styles.drawerTileImg}>
-                    {drawerSeen && e.image && <img src={e.image} alt="" decoding="async" />}
-                  </span>
-                  <span className={styles.drawerTileTitle}>{e.title}</span>
+      <div
+        className={`${styles.drawer} ${menuWarm ? styles.drawerWarm : ''} ${menuOpen ? styles.drawerOpen : ''}`}
+        ref={drawerRef}
+        inert={!menuOpen}
+      >
+        <div className={styles.drawerPanel}>
+          <div className={styles.drawerInner}>
+            <nav
+              className={styles.drawerNav}
+              aria-label="Меню"
+              // закрываем и тогда, когда нажали на уже открытый раздел (адрес не меняется)
+              onClick={(e) => e.target.closest('a') && setMenuOpen(false)}
+            >
+              <div className={styles.drawerTiles}>
+                {menu.collections
+                  .filter((e) => e.key !== 'ВСЕ')
+                  .map((e) => (
+                    <Link key={e.key} to={e.href} className={styles.drawerTile}>
+                      <span className={styles.drawerTileImg}>
+                        {drawerSeen && e.image && <img src={e.image} alt="" decoding="async" />}
+                      </span>
+                      <span className={styles.drawerTileTitle}>{e.title}</span>
+                    </Link>
+                  ))}
+              </div>
+
+              <div className={styles.drawerKinds}>
+                <div className={styles.drawerKindsHead}>
+                  <span>Украшения</span>
+                  <Link to="/catalog">Смотреть все</Link>
+                </div>
+                <ul className={styles.drawerList} style={{ '--rows': Math.ceil(menu.list.length / 2) }}>
+                  {menu.list.map((e) => (
+                    <li key={e.key}>
+                      <Link to={e.href}>{e.title}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className={styles.drawerSmall}>
+                <Link to="/favorites">
+                  Избранное{favoritesCount > 0 ? ` (${favoritesCount})` : ''}
                 </Link>
-              ))}
-          </div>
+                <Link to="/about">О бренде</Link>
+                <Link to={accountPath}>{isAuthenticated ? 'Личный кабинет' : 'Войти'}</Link>
+                <Link to="/delivery">Доставка и оплата</Link>
+                {isAdmin && <Link to="/admin">Панель администратора</Link>}
+              </div>
+            </nav>
 
-          <div className={styles.drawerKinds}>
-            <div className={styles.drawerKindsHead}>
-              <span>Украшения</span>
-              <Link to="/catalog">Смотреть все</Link>
+            <div className={styles.drawerFoot}>
+              <a href={PHONE_HREF}>{PHONE}</a>
+              <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">@aru_stone</a>
             </div>
-            <ul className={styles.drawerList} style={{ '--rows': Math.ceil(menu.list.length / 2) }}>
-              {menu.list.map((e) => (
-                <li key={e.key}>
-                  <Link to={e.href}>{e.title}</Link>
-                </li>
-              ))}
-            </ul>
           </div>
-
-          <div className={styles.drawerSmall}>
-            <Link to="/favorites">
-              Избранное{favoritesCount > 0 ? ` (${favoritesCount})` : ''}
-            </Link>
-            <Link to="/about">О бренде</Link>
-            <Link to={accountPath}>{isAuthenticated ? 'Личный кабинет' : 'Войти'}</Link>
-            <Link to="/delivery">Доставка и оплата</Link>
-            {isAdmin && <Link to="/admin">Панель администратора</Link>}
-          </div>
-        </nav>
-
-        <div className={styles.drawerFoot}>
-          <a href={PHONE_HREF}>{PHONE}</a>
-          <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">@aru_stone</a>
         </div>
       </div>
     </>

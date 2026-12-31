@@ -648,6 +648,79 @@ class AruStoneApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(st_patch, 200)
         self.assertEqual(json.loads(raw_patch)["status"], "paid")
 
+    async def test_store_photos_are_editable_but_other_paths_are_not(self):
+        """Украшение с фото из сборки сайта сохраняется в админке; чужие пути по-прежнему отклоняются."""
+        admin_session = await self._login("admin", "AdminStrongPass123!")
+        headers = {"Authorization": f"Bearer {admin_session['access_token']}"}
+        photos = ["/products/agate-set-1.jpg", "/products/agate-set-2.jpg"]
+        st, _, raw = await asgi_request(
+            self.app, "POST", "/api/products", headers=headers,
+            json_body={"name": "Колье из агата", "price": 95000, "category": "КОЛЬЕ", "collection": "БАЗОВАЯ",
+                       "image": photos[0], "images": photos},
+        )
+        self.assertEqual(st, 201)
+        url = f"/api/products/{json.loads(raw)['id']}"
+        st, _, raw = await asgi_request(
+            self.app, "PUT", url, headers=headers,
+            json_body={"price": 71250, "old_price": 95000, "discount_percent": 25, "image": photos[0], "images": photos},
+        )
+        body = json.loads(raw)
+        self.assertEqual((st, body["images"], body["old_price"], body["discount_percent"]), (200, photos, 95000, 25))
+        st, _, _ = await asgi_request(
+            self.app, "PUT", url, headers=headers, json_body={"image": "/certificates/certificate-50000.jpg"},
+        )
+        self.assertEqual(st, 200)
+        for bad in ("/products/../secret.jpg", "/products/a/b.jpg", "/etc/passwd", "javascript:alert(1)", "/products/x.svg"):
+            st, _, _ = await asgi_request(self.app, "PUT", url, headers=headers, json_body={"image": bad, "images": [bad]})
+            self.assertEqual(st, 422, bad)
+
+    async def test_set_discount_keeps_set_price_in_sync(self):
+        """Скидка на комплект меняет и цену варианта «Комплект» — в каталоге и в заказе одна цена."""
+        admin_session = await self._login("admin", "AdminStrongPass123!")
+        headers = {"Authorization": f"Bearer {admin_session['access_token']}"}
+        options = [
+            {"label": "Комплект", "price": 150000},
+            {"label": "Колье", "price": 85000, "category": "КОЛЬЕ", "title": "Колье из агата"},
+            {"label": "Серьги", "price": 65000, "category": "СЕРЬГИ", "title": "Серьги с агатом"},
+        ]
+        st, _, raw = await asgi_request(
+            self.app, "POST", "/api/products", headers=headers,
+            json_body={
+                "name": "Комплект из агата", "price": 150000, "category": "КОМПЛЕКТЫ",
+                "collection": "БАЗОВАЯ", "image": "https://example.com/set.jpg", "options": options,
+            },
+        )
+        self.assertEqual(st, 201)
+        url = f"/api/products/{json.loads(raw)['id']}"
+
+        def set_price(body):
+            return next(o["price"] for o in body["options"] if o["label"] == "Комплект")
+
+        # скидка 20 %: меняется цена товара — вариант «Комплект» следует за ней, изделия не трогаем
+        st, _, raw = await asgi_request(
+            self.app, "PUT", url, headers=headers,
+            json_body={"price": 120000, "old_price": 150000, "discount_percent": 20, "options": options},
+        )
+        body = json.loads(raw)
+        self.assertEqual((st, body["price"], body["old_price"], set_price(body)), (200, 120000, 150000, 120000))
+        self.assertEqual([o["price"] for o in body["options"][1:]], [85000, 65000])
+
+        # поменяли только цену варианта «Комплект» — цена товара и процент следуют за ней
+        changed = [{**o, "price": 135000} if o["label"] == "Комплект" else o for o in body["options"]]
+        st, _, raw = await asgi_request(self.app, "PUT", url, headers=headers, json_body={"options": changed})
+        body = json.loads(raw)
+        self.assertEqual(
+            (body["price"], body["old_price"], body["discount_percent"], set_price(body)), (135000, 150000, 10, 135000)
+        )
+
+        # скидку убрали — цена прежняя, из «Аутлета» украшение уходит
+        st, _, raw = await asgi_request(
+            self.app, "PUT", url, headers=headers,
+            json_body={"price": 150000, "old_price": None, "discount_percent": None},
+        )
+        body = json.loads(raw)
+        self.assertEqual((body["price"], body["old_price"], body["discount_percent"], set_price(body)), (150000, None, None, 150000))
+
     async def test_webhook_security_url_validation_orphan_cleanup_and_discount_sort(self):
         admin_session = await self._login("  admin  ", "AdminStrongPass123!")
         admin_headers = {"Authorization": f"Bearer {admin_session['access_token']}"}
