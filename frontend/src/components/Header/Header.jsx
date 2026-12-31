@@ -14,6 +14,12 @@ const PHONE = '+7 (775) 999-91-52';
 const PHONE_HREF = 'tel:+77759999152';
 const INSTAGRAM = 'https://www.instagram.com/aru_stone/';
 
+// Порядок видов в меню — два столбика: сначала то, что носят на шее, затем остальное
+const KIND_ORDER = ['КОЛЬЕ', 'КОЛЬЕ-СЕРДЦА', 'СОТУАРЫ', 'ПОДВЕСКИ', 'СЕРЬГИ', 'БРАСЛЕТЫ', 'КОЛЬЦА'];
+const kindRank = (c) => (KIND_ORDER.includes(c) ? KIND_ORDER.indexOf(c) : KIND_ORDER.length);
+// Обложка плитки «Комплекты»: снята на том же фоне, что и соседние
+const SETS_COVER = 'Комплект из граната — коллекция «Шаңырақ»';
+
 function Header() {
   const { getCartCount, openCart } = useCart();
   const { getFavoritesCount } = useFavorites();
@@ -91,6 +97,7 @@ function Header() {
     });
     const kinds = allCategories
       .filter((c) => !['НОВИНКИ', 'КОМПЛЕКТЫ', 'СЕРТИФИКАТЫ'].includes(c))
+      .sort((a, b) => kindRank(a) - kindRank(b))
       .map((c) => entry(c, categoryTitle(c), `/catalog?category=${encodeURIComponent(c)}`, all.filter((p) => p.category === c)))
       .filter((e) => e.count > 0);
     const sets = all.filter((p) => p.category === 'КОМПЛЕКТЫ' && !p.setOption);
@@ -98,15 +105,16 @@ function Header() {
     const collections = [
       // для новинок — отдельное изделие, чтобы фото не повторяло плитку «Комплекты»
       fresh.length && entry('НОВИНКИ', 'Новинки', `/catalog?category=${encodeURIComponent('НОВИНКИ')}`, fresh, best(fresh.filter((p) => p.category !== 'КОМПЛЕКТЫ')) || best(fresh)),
+      sets.length && entry('КОМПЛЕКТЫ', 'Комплекты', `/catalog?category=${encodeURIComponent('КОМПЛЕКТЫ')}`, sets, sets.find((p) => p.name === SETS_COVER) || best(sets)),
       sale.length && entry('АУТЛЕТ', 'Аутлет', `/catalog?category=${encodeURIComponent('АУТЛЕТ')}`, sale),
-      sets.length && entry('КОМПЛЕКТЫ', 'Комплекты', `/catalog?category=${encodeURIComponent('КОМПЛЕКТЫ')}`, sets),
       entry('ВСЕ', 'Вся коллекция', '/catalog', products.filter((p) => p.category !== 'СЕРТИФИКАТЫ')),
     ].filter(Boolean);
     const gift = certs.length
       ? entry('СЕРТИФИКАТЫ', 'Подарочные сертификаты', `/catalog?category=${encodeURIComponent('СЕРТИФИКАТЫ')}`, certs, certs[0])
       : null;
+    const list = gift ? [...kinds, { ...gift, title: 'Сертификаты' }] : kinds;
     const byKey = Object.fromEntries([...collections, ...kinds, ...(gift ? [gift] : [])].map((e) => [e.key, e]));
-    return { collections, kinds, gift, byKey };
+    return { collections, list, byKey };
   }, [products]);
 
   // Раздел, фото которого сейчас показано в выпадающем меню
@@ -252,60 +260,41 @@ function Header() {
           onMouseLeave={closeMegaSoon}
           aria-hidden={!megaOpen}
         >
-          <div className={styles.megaInner}>
+          <div className={styles.megaInner} onClick={(e) => e.target.closest('a') && setMegaOpen(false)}>
             <div className={styles.megaNav}>
-              <div className={styles.megaGroup}>
-                <span className={styles.megaEyebrow}>Коллекции</span>
-                <ul className={styles.megaPrimary}>
-                  {menu.collections.map((e) => (
-                    <li key={e.key}>
-                      <Link to={e.href} tabIndex={tab} onMouseEnter={() => setPreviewKey(e.key)} onFocus={() => setPreviewKey(e.key)}>
-                        {e.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className={styles.megaGroup}>
-                <span className={styles.megaEyebrow}>Украшения</span>
-                <ul className={styles.megaSecondary}>
-                  {menu.kinds.map((e) => (
-                    <li key={e.key}>
-                      <Link to={e.href} tabIndex={tab} onMouseEnter={() => setPreviewKey(e.key)} onFocus={() => setPreviewKey(e.key)}>
-                        <span>{e.title}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className={styles.megaGroup}>
-                {menu.gift && (
-                  <>
-                    <span className={styles.megaEyebrow}>Подарок</span>
-                    <ul className={styles.megaSecondary}>
-                      <li>
-                        <Link
-                          to={menu.gift.href}
-                          tabIndex={tab}
-                          onMouseEnter={() => setPreviewKey(menu.gift.key)}
-                          onFocus={() => setPreviewKey(menu.gift.key)}
-                        >
-                          <span>Сертификаты</span>
+              <div className={styles.megaGroups}>
+                <div>
+                  <span className={styles.megaHead}>Коллекции</span>
+                  <ul className={styles.megaList}>
+                    {menu.collections.map((e) => (
+                      <li key={e.key}>
+                        <Link to={e.href} tabIndex={tab} onMouseEnter={() => setPreviewKey(e.key)} onFocus={() => setPreviewKey(e.key)}>
+                          {e.title}
                         </Link>
                       </li>
-                    </ul>
-                  </>
-                )}
-                <span className={`${styles.megaEyebrow} ${styles.megaEyebrowGap}`}>Сервис</span>
-                <ul className={styles.megaService}>
-                  <li><Link to="/delivery" tabIndex={tab}>Доставка и оплата</Link></li>
-                  <li><Link to="/about" tabIndex={tab}>О бренде</Link></li>
-                  <li><a href={PHONE_HREF} tabIndex={tab}>{PHONE}</a></li>
-                  <li><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" tabIndex={tab}>Instagram</a></li>
-                </ul>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <span className={styles.megaHead}>Украшения</span>
+                  <ul className={`${styles.megaList} ${styles.megaTwo}`} style={{ '--rows': Math.ceil(menu.list.length / 2) }}>
+                    {menu.list.map((e) => (
+                      <li key={e.key}>
+                        <Link to={e.href} tabIndex={tab} onMouseEnter={() => setPreviewKey(e.key)} onFocus={() => setPreviewKey(e.key)}>
+                          {e.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
+
+              <ul className={styles.megaService}>
+                <li><Link to="/delivery" tabIndex={tab}>Доставка и оплата</Link></li>
+                <li><Link to="/about" tabIndex={tab}>О бренде</Link></li>
+                <li><a href={PHONE_HREF} tabIndex={tab}>{PHONE}</a></li>
+                <li><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" tabIndex={tab}>Instagram</a></li>
+              </ul>
             </div>
 
             {preview && (
@@ -349,7 +338,12 @@ function Header() {
           </button>
         </div>
 
-        <nav className={styles.drawerNav} aria-label="Меню">
+        <nav
+          className={styles.drawerNav}
+          aria-label="Меню"
+          // закрываем и тогда, когда нажали на уже открытый раздел (адрес не меняется)
+          onClick={(e) => e.target.closest('a') && setMenuOpen(false)}
+        >
           <div className={styles.drawerTiles} style={{ '--i': 0 }}>
             {menu.collections
               .filter((e) => e.key !== 'ВСЕ')
@@ -363,34 +357,28 @@ function Header() {
               ))}
           </div>
 
-          <span className={styles.drawerEyebrow} style={{ '--i': 1 }}>Украшения</span>
-          <ul className={styles.drawerRows}>
-            {[menu.byKey['ВСЕ'], ...menu.kinds].filter(Boolean).map((e, i) => (
-              <li key={e.key} style={{ '--i': i + 2 }}>
-                <Link to={e.href} className={styles.drawerRow}>
-                  <span>{e.title}</span>
-                  <ArrowRight size={16} strokeWidth={1.25} className={styles.drawerArrow} />
-                </Link>
-              </li>
-            ))}
-            {menu.gift && (
-              <li style={{ '--i': menu.kinds.length + 3 }}>
-                <Link to={menu.gift.href} className={styles.drawerRow}>
-                  <span>Подарочные сертификаты</span>
-                  <ArrowRight size={16} strokeWidth={1.25} className={styles.drawerArrow} />
-                </Link>
-              </li>
-            )}
-          </ul>
+          <div className={styles.drawerKinds} style={{ '--i': 1 }}>
+            <div className={styles.drawerKindsHead}>
+              <span>Украшения</span>
+              <Link to="/catalog">Смотреть все</Link>
+            </div>
+            <ul className={styles.drawerList} style={{ '--rows': Math.ceil(menu.list.length / 2) }}>
+              {menu.list.map((e) => (
+                <li key={e.key}>
+                  <Link to={e.href}>{e.title}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-          <div className={styles.drawerSmall} style={{ '--i': menu.kinds.length + 4 }}>
+          <div className={styles.drawerSmall} style={{ '--i': 2 }}>
             <Link to="/favorites">
               Избранное{favoritesCount > 0 ? ` (${favoritesCount})` : ''}
             </Link>
-            <Link to={accountPath}>{isAuthenticated ? 'Личный кабинет' : 'Войти'}</Link>
-            {isAdmin && <Link to="/admin">Панель администратора</Link>}
             <Link to="/about">О бренде</Link>
+            <Link to={accountPath}>{isAuthenticated ? 'Личный кабинет' : 'Войти'}</Link>
             <Link to="/delivery">Доставка и оплата</Link>
+            {isAdmin && <Link to="/admin">Панель администратора</Link>}
           </div>
         </nav>
 
