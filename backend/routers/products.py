@@ -208,6 +208,17 @@ async def list_products(
     return Response(content=body, media_type="application/json")
 
 
+@router.get("/resolve/{key}", response_model=ProductResponse)
+async def resolve_product_by_key(key: str, db: AsyncSession = Depends(get_db)):
+    """Изделие по адресу на сайте: по названию (/jewelry/<название>) или по старому номеру."""
+    from ..slugs import resolve_product
+
+    product = await resolve_product(db, key)
+    if not product:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Изделие не найдено")
+    return product
+
+
 @router.get("/{product_id}", response_model=ProductResponse)
 async def get_product(product_id: int, db: AsyncSession = Depends(get_db)):
     """Получение детальной информации о конкретном товаре по ID"""

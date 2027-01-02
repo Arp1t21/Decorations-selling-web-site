@@ -87,26 +87,16 @@ def _product_price(product: Product) -> tuple[int, str]:
     return product.price, _price(product.price)
 
 
-_TRANSLIT = {
-    "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "e", "ж": "zh", "з": "z", "и": "i", "й": "y",
-    "к": "k", "л": "l", "м": "m", "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u", "ф": "f",
-    "х": "h", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "sch", "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "yu", "я": "ya",
-    "ә": "a", "ғ": "g", "қ": "k", "ң": "n", "ө": "o", "ұ": "u", "ү": "u", "һ": "h", "і": "i",
-}
+from ..slugs import product_path as _slug_path, resolve_product
 
 
 def product_path(product_id: int, name: str) -> str:
-    """Тот же красивый адрес, что строит сайт: /jewelry/kolye-iz-granata-12."""
-    import re
-
-    text = "".join(_TRANSLIT.get(ch, ch) for ch in (name or "").lower().replace("ье", "ye"))
-    slug = "-".join(re.sub(r"[^a-z0-9]+", "-", text).strip("-").split("-")[:8])
-    return f"/jewelry/{slug + '-' if slug else ''}{product_id}"
+    return _slug_path(name)
 
 
 @router.get("/product/{product_id}", response_class=HTMLResponse, include_in_schema=False)
-async def product_preview(product_id: int, db: AsyncSession = Depends(get_db)):
-    product = (await db.execute(select(Product).where(Product.id == product_id))).scalars().first()
+async def product_preview(product_id: str, db: AsyncSession = Depends(get_db)):
+    product = await resolve_product(db, product_id)
     if product is None:
         return HTMLResponse(
             _page("Aru Stone — украшения ручной работы в Астане",
@@ -114,7 +104,7 @@ async def product_preview(product_id: int, db: AsyncSession = Depends(get_db)):
                   f"{SITE}/catalog", f"{SITE}/logo-512.png"),
             status_code=404,
         )
-    url = f"{SITE}{product_path(product_id, product.name)}"
+    url = f"{SITE}{product_path(product.id, product.name)}"
     price, price_text = _product_price(product)
     parts = [price_text, product.material, _short(product.description)]
     description = " · ".join(p for p in parts[:2] if p) + (". " + parts[2] if parts[2] else "")
@@ -148,19 +138,19 @@ def _default_head() -> str:
     )
 
 
-async def _find(db: AsyncSession, product_id: int) -> Product | None:
-    return (await db.execute(select(Product).where(Product.id == product_id))).scalars().first()
+async def _find(db: AsyncSession, product_id: str) -> Product | None:
+    return await resolve_product(db, product_id)
 
 
 @router.get("/head/product/{product_id}", response_class=HTMLResponse, include_in_schema=False)
-async def product_head(product_id: int, db: AsyncSession = Depends(get_db)):
+async def product_head(product_id: str, db: AsyncSession = Depends(get_db)):
     product = await _find(db, product_id)
     if product is None:
         return HTMLResponse(_default_head())
     import json
 
     e = lambda s: html.escape(s or "", quote=True)  # noqa: E731
-    url = f"{SITE}{product_path(product_id, product.name)}"
+    url = f"{SITE}{product_path(product.id, product.name)}"
     price, price_text = _product_price(product)
     title = f"{product.name} — купить в Астане | Aru Stone"
     desc = f"{product.name}. {price_text}. " + _short(product.description, 140)
@@ -202,7 +192,7 @@ async def product_head(product_id: int, db: AsyncSession = Depends(get_db)):
 
 
 @router.get("/body/product/{product_id}", response_class=HTMLResponse, include_in_schema=False)
-async def product_body(product_id: int, db: AsyncSession = Depends(get_db)):
+async def product_body(product_id: str, db: AsyncSession = Depends(get_db)):
     product = await _find(db, product_id)
     e = lambda s: html.escape(s or "", quote=True)  # noqa: E731
     if product is None:

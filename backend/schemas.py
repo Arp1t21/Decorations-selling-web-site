@@ -234,6 +234,7 @@ class ProductResponse(ProductBase):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    slug: str = ""  # адрес на сайте: /jewelry/<slug>
     image: str
     images: List[str] = Field(default_factory=list)
     options: List[ProductOption] = Field(default_factory=list)

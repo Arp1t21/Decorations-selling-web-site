@@ -109,6 +109,14 @@ async function fetchProductsRaw(params = {}, options = {}) {
   return initialProducts;
 }
 
+// Изделие по адресу на сайте (/jewelry/<название>) или по старому номеру
+export async function fetchProductByKey(key) {
+  const res = await fetch(`${API_BASE}/products/resolve/${encodeURIComponent(key)}`, { signal: AbortSignal.timeout(5000) });
+  if (res.ok) return res.json();
+  if (res.status === 404) return null;
+  throw new Error('Не удалось загрузить изделие');
+}
+
 export async function fetchProductById(id) {
   try {
     const res = await fetch(`${API_BASE}/products/${id}`, {

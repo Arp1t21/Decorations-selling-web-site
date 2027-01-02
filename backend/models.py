@@ -131,6 +131,12 @@ class Product(Base):
             clean.append(item)
         self.options_json = json.dumps(clean[:8], ensure_ascii=False) if clean else None
 
+    @property
+    def slug(self):
+        from .slugs import slugify
+
+        return slugify(self.name)
+
     def option_price(self, label):
         """Цена варианта по названию или None, если такого варианта нет."""
         for opt in self.options:

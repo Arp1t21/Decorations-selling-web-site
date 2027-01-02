@@ -5,7 +5,7 @@ import { useFavorites } from '../../context/FavoritesContext';
 import { useAuth } from '../../context/AuthContext';
 import { 
   fetchProducts,
-  fetchProductById,
+  fetchProductByKey,
   updateProduct, 
   deleteProduct,
   uploadImage,
@@ -22,7 +22,7 @@ import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallb
 import { formatPrice, formatExpectedDate, descriptionParagraphs, isOneOfAKind } from '../../utils/format';
 import { changeDiscountField, resolveDiscount } from '../../utils/discount';
 import styles from './ProductPage.module.css';
-import { idFromSlug, productPath } from '../../utils/productUrl';
+import { matchesKey, productPath } from '../../utils/productUrl';
 
 // Варианты покупки в форме редактирования: «Комплект — 110000» по строке
 const optionsToText = (options) =>
@@ -40,8 +40,7 @@ const textToOptions = (text) =>
     .slice(0, 8);
 
 const ProductPage = () => {
-  const { id: idParam } = useParams();
-  const id = idFromSlug(idParam);
+  const { id: key } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { addToCart, openCart } = useCart();
@@ -123,7 +122,7 @@ const ProductPage = () => {
       setIsEditing(false);
     }
 
-    Promise.allSettled([fetchProductById(id), fetchProducts({}, { fallbackOnError: true, storefront: true })])
+    Promise.allSettled([fetchProductByKey(key), fetchProducts({}, { fallbackOnError: true, storefront: true })])
       .then(([itemRes, listRes]) => {
         if (!active) return;
         const fetchedItem = itemRes.status === 'fulfilled' ? itemRes.value : null;
@@ -138,7 +137,7 @@ const ProductPage = () => {
     return () => {
       active = false;
     };
-  }, [id, isEditFromUrl]);
+  }, [key, isEditFromUrl]);
 
   // Нижняя панель покупки на телефоне: появляется, когда основная кнопка ушла с экрана
   useEffect(() => {
@@ -150,9 +149,12 @@ const ProductPage = () => {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [loadingProduct, isEditing, id]);
+  }, [loadingProduct, isEditing, key]);
 
-  const product = directProduct || productsList.find((p) => p.id === parseInt(id, 10));
+  const product =
+    (directProduct && matchesKey(directProduct, key) ? directProduct : null) ||
+    productsList.find((p) => matchesKey(p, key)) ||
+    directProduct;
 
   // Старые ссылки /product/12 и ссылки со старым названием тихо меняем на красивый адрес
   // (без перезагрузки и без новой записи в истории)
