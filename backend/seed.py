@@ -3096,6 +3096,27 @@ _URL_REPLACEMENTS = {
 }
 
 
+# 02.01: нефритовый комплект продаётся только целиком — 150 000, без выбора изделий;
+# колье и серьги из него отдельными карточками больше не показываются.
+_NEPHRITE_V35_MARKER = UPLOAD_ROOT / ".nephrite_set_v35_done"
+
+
+async def _nephrite_set_v35(db: AsyncSession) -> None:
+    if _NEPHRITE_V35_MARKER.exists():
+        return
+    for product in (await db.execute(select(Product).where(Product.name == "Классический комплект-трансформер с нефритом"))).scalars().all():
+        product.price = 150000
+        product.options = []
+        product.old_price = None
+        product.discount_percent = None
+    await db.commit()
+    try:
+        _NEPHRITE_V35_MARKER.parent.mkdir(parents=True, exist_ok=True)
+        _NEPHRITE_V35_MARKER.write_text("ok", encoding="utf-8")
+    except OSError as exc:
+        logger.warning(f"Не удалось сохранить отметку: {exc}")
+
+
 async def seed_data(db: AsyncSession):
     """Инициализация администратора и первоначального каталога товаров (безопасно при --workers > 1)."""
     bind = db.get_bind()
@@ -3240,3 +3261,4 @@ async def seed_data(db: AsyncSession):
     await _owner_v32(db)
     await _owner_v33(db)
     await _bordeaux_agate_v34(db)
+    await _nephrite_set_v35(db)
