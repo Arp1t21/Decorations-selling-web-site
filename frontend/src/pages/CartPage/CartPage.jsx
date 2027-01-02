@@ -8,6 +8,7 @@ import CheckoutSteps from '../CheckoutPage/CheckoutSteps';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
 import { formatPrice, isOneOfAKind } from '../../utils/format';
 import styles from './CartPage.module.css';
+import { productPath } from '../../utils/productUrl';
 
 const CartPage = () => {
   const {
@@ -55,7 +56,7 @@ const CartPage = () => {
             <div className={styles.itemsList}>
               {cartItems.map((item) => { const { product, quantity, option } = item; const key = cartItemKey(item); const unit = cartItemPrice(item); return (
                 <div key={key} className={styles.cartItem}>
-                  <Link to={`/product/${product.id}`} className={styles.itemImageLink}>
+                  <Link to={productPath(product)} className={styles.itemImageLink}>
                     <img
               loading="lazy"
               decoding="async"
@@ -68,7 +69,7 @@ const CartPage = () => {
 
                   <div className={styles.itemDetails}>
                     <div className={styles.itemCollection}>Коллекция {product.collection}</div>
-                    <Link to={`/product/${product.id}`} className={styles.itemNameLink}>
+                    <Link to={productPath(product)} className={styles.itemNameLink}>
                       <h3 className={styles.itemName}>{product.name}</h3>
                     </Link>
                     {option && <div className={styles.itemOption}>{option.label}</div>}

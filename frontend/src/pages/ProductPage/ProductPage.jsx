@@ -22,6 +22,7 @@ import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallb
 import { formatPrice, formatExpectedDate, descriptionParagraphs, isOneOfAKind } from '../../utils/format';
 import { changeDiscountField, resolveDiscount } from '../../utils/discount';
 import styles from './ProductPage.module.css';
+import { idFromSlug, productPath } from '../../utils/productUrl';
 
 // Варианты покупки в форме редактирования: «Комплект — 110000» по строке
 const optionsToText = (options) =>
@@ -39,7 +40,8 @@ const textToOptions = (text) =>
     .slice(0, 8);
 
 const ProductPage = () => {
-  const { id } = useParams();
+  const { id: idParam } = useParams();
+  const id = idFromSlug(idParam);
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { addToCart, openCart } = useCart();
@@ -151,6 +153,16 @@ const ProductPage = () => {
   }, [loadingProduct, isEditing, id]);
 
   const product = directProduct || productsList.find((p) => p.id === parseInt(id, 10));
+
+  // Старые ссылки /product/12 и ссылки со старым названием тихо меняем на красивый адрес
+  // (без перезагрузки и без новой записи в истории)
+  useEffect(() => {
+    if (!product) return;
+    const pretty = productPath(product);
+    if (window.location.pathname !== pretty) {
+      window.history.replaceState(window.history.state, '', pretty + window.location.search + window.location.hash);
+    }
+  }, [product]);
 
   // Получаем список фотографий товара (до 10 штук)
   const productImages = product 

@@ -6,6 +6,7 @@ import { useCart, cartItemKey, cartItemPrice } from '../../context/CartContext';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
 import { formatPrice, isOneOfAKind } from '../../utils/format';
 import styles from './CartDrawer.module.css';
+import { productPath } from '../../utils/productUrl';
 
 const FREE_DELIVERY_FROM = 50000;
 
@@ -88,7 +89,7 @@ function CartDrawer() {
                 const img = (Array.isArray(product.images) && product.images[0]) || product.image;
                 return (
                   <li key={key} className={styles.item}>
-                    <Link to={`/product/${product.id}`} className={styles.thumb} onClick={closeCart}>
+                    <Link to={productPath(product)} className={styles.thumb} onClick={closeCart}>
                       <img
                         src={cardSrc(img) || FALLBACK_JEWELRY_IMAGE}
                         alt={product.name}
@@ -97,7 +98,7 @@ function CartDrawer() {
                       />
                     </Link>
                     <div className={styles.meta}>
-                      <Link to={`/product/${product.id}`} className={styles.name} onClick={closeCart}>
+                      <Link to={productPath(product)} className={styles.name} onClick={closeCart}>
                         {product.name}
                       </Link>
                       {option && <span className={styles.option}>{option.label}</span>}

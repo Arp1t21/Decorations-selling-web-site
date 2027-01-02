@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
 import { formatPrice, formatProductPrice, formatExpectedDate } from '../../utils/format';
 import styles from './CatalogCard.module.css';
+import { productPath } from '../../utils/productUrl';
 
 // Для собственных фото товаров (папка /products/) рядом лежит облегчённая копия
 // «-card.jpg»: в каталоге грузим её, а 4K-оригинал — только на странице товара
@@ -33,8 +34,8 @@ function CatalogCard({ product, variant }) {
   const fav = isFavorite(product.id);
   // общая карточка на несколько изделий комплекта ведёт на сам комплект
   const url = product.setOption && !product.priceFrom
-    ? `/product/${product.id}?option=${encodeURIComponent(product.setOption)}`
-    : `/product/${product.id}`;
+    ? productPath(product, product.setOption)
+    : productPath(product);
 
   const onTrackScroll = (e) => {
     const el = e.currentTarget;

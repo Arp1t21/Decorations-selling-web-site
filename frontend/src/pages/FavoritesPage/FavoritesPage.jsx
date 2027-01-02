@@ -8,6 +8,7 @@ import { Heart, ShoppingBag } from '../../components/Icons/Icons';
 import { handleImageError, FALLBACK_JEWELRY_IMAGE } from '../../utils/imageFallback';
 import { formatProductPrice } from '../../utils/format';
 import styles from './FavoritesPage.module.css';
+import { productPath } from '../../utils/productUrl';
 
 function pluralizeItems(count) {
   const mod100 = count % 100;
@@ -77,7 +78,7 @@ const FavoritesPage = () => {
 
           return (
             <div key={product.id} className={styles.itemCard}>
-              <Link to={`/product/${product.id}`} className={styles.imageLink}>
+              <Link to={productPath(product)} className={styles.imageLink}>
                 <img
               loading="lazy"
               decoding="async"
@@ -90,7 +91,7 @@ const FavoritesPage = () => {
 
               <div className={styles.details}>
                 <span className={styles.collection}>Коллекция {product.collection}</span>
-                <Link to={`/product/${product.id}`} className={styles.nameLink}>
+                <Link to={productPath(product)} className={styles.nameLink}>
                   <h3 className={styles.name}>{product.name}</h3>
                 </Link>
                 <div className={styles.price}>{formatProductPrice(product)}</div>

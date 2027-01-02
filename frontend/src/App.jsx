@@ -63,7 +63,7 @@ function preloadPage(pathname) {
   const loader =
     p === '/' ? load.home
     : p.startsWith('/catalog') ? load.catalog
-    : p.startsWith('/product/') ? load.product
+    : p.startsWith('/product/') || p.startsWith('/jewelry/') ? load.product
     : p === '/about' ? load.about
     : p === '/cart' ? load.cart
     : p === '/favorites' ? load.favorites
@@ -220,6 +220,7 @@ function AppLayout() {
           <Routes location={shown}>
             <Route path="/" element={<HomePage />} />
             <Route path="/catalog" element={<CatalogPage />} />
+            <Route path="/jewelry/:id" element={<ProductPage />} />
             <Route path="/product/:id" element={<ProductPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/cart" element={<CartPage />} />

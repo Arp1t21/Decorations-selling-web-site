@@ -42,6 +42,7 @@ import {
 import { changeDiscountField, resolveDiscount } from '../../utils/discount';
 import styles from './AdminDashboard.module.css';
 import NotificationsPanel from './NotificationsPanel';
+import { productPath } from '../../utils/productUrl';
 
 const EMPTY_FORM = {
   name: '',
@@ -668,7 +669,7 @@ export default function AdminDashboard() {
                                 onError={handleImageError()}
                               />
                               <div className={styles.productText}>
-                                <Link to={`/product/${product.id}`} className={styles.productNameLink}>
+                                <Link to={productPath(product)} className={styles.productNameLink}>
                                   {product.name}
                                 </Link>
                                 <div className={styles.productSubMeta}>
@@ -706,7 +707,7 @@ export default function AdminDashboard() {
                           <td className={styles.alignRight}>
                             <div className={styles.rowActions}>
                               <Link
-                                to={`/product/${product.id}`}
+                                to={productPath(product)}
                                 className={styles.iconGhostBtn}
                                 title="Открыть на витрине"
                                 aria-label="Открыть карточку товара"

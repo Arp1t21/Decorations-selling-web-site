@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useStorefrontProducts, productSrcSet } from '../../utils/useStorefront';
 import { formatProductPrice } from '../../utils/format';
 import styles from './ProductFigure.module.css';
+import { productPath } from '../../utils/productUrl';
 
 // Редакционное фото изделия. Снимок всегда представляет именно своё изделие:
 // подпись — его название и цена, нажатие ведёт на его страницу.
@@ -23,7 +24,7 @@ function ProductFigure({ image, sizes = '50vw', ratio = '3 / 4', eager = false, 
 
   return (
     <figure className={`${styles.figure} ${className}`}>
-      <Link to={`/product/${product.id}`} className={styles.link} aria-label={product.name}>
+      <Link to={productPath(product)} className={styles.link} aria-label={product.name}>
         <div className={styles.frame} style={{ aspectRatio: ratio }}>
           <img
             src={/^\/products\/[^/]+\.jpg$/.test(image) ? image.replace(/\.jpg$/, '-lg.jpg') : image}

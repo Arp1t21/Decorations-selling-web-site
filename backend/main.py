@@ -114,11 +114,13 @@ async def sitemap():
             ("/catalog?category=СЕРТИФИКАТЫ", "0.6"),
             ("/about", "0.6"), ("/delivery", "0.4")]
     async with database.AsyncSessionLocal() as db:
-        result = await db.execute(select(Product.id, Product.category))
-        for pid, category in result.all():
+        from .routers.og import product_path
+
+        result = await db.execute(select(Product.id, Product.category, Product.name))
+        for pid, category, name in result.all():
             if category in ("КАФФЫ",):
                 continue
-            urls.append((f"/product/{pid}", "0.7"))
+            urls.append((product_path(pid, name), "0.7"))
     body = ['<?xml version="1.0" encoding="UTF-8"?>',
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for path, prio in urls:
